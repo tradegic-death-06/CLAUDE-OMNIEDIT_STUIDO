@@ -132,6 +132,7 @@ def analyze_music(timeline: Dict[str,Any], music: Dict[str,Any] | None) -> Dict[
             "absolute_offset_ms":round(abs(grid["offset_ms"]),3),
             "bar_number":grid["bar_number"],"beat_in_bar":grid["beat_in_bar"],
             "subdivision_index":grid["subdivision_index"],
+            "subdivision_count":grid["subdivision_count"],
             "nearest_accent_seconds":nearest_accent,
             "distance_to_accent_ms":round(abs(t-nearest_accent)*1000,3) if nearest_accent is not None else None,
             "nearest_phrase_id":nearest_phrase["id"] if nearest_phrase else None,
