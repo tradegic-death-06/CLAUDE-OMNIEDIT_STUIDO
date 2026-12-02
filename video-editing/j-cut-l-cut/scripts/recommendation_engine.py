@@ -1,0 +1,7 @@
+"""Non-prescriptive editorial review prompts."""
+OPTIONS={"LONG_AUDIO_LEAD":["Audition a shorter lead and a straight cut.","Check whether early sound reveals a source or plot detail too soon.","Compare the lead with the outgoing shot's final visual beat."],"LONG_AUDIO_TAIL":["Compare a shorter tail with the full outgoing phrase.","Check whether the new image adds a meaningful reaction or visual layer.","Listen for masking of incoming dialogue and effects."],"SPEAKER_HANDOFF_OVERLAP":["Check the exact word and breath at the handoff.","Audition the incoming speaker later if turn-taking is unclear.","Retain overlap when interruption or simultaneous speech is intentional."],"SCENE_CROSSING_AUDIO":["Check acoustic perspective and room tone on both sides.","Decide whether sound belongs to outgoing scene, incoming scene or a deliberate bridge."],"AUDIO_OVERLAP":["Audition dialogue, ambience, music and effects separately.","Check routing, gain automation and crossfade behaviour in the NLE."]}
+def build_recommendations(findings):
+    result=[]
+    for f in findings:
+        if f["code"] in OPTIONS: result.append({"finding_code":f["code"],"transition":f.get("transition"),"objective":"Inspect the audible and visual consequence of this timing condition.","review_options":OPTIONS[f["code"]],"caution":"Do not change timing solely to remove a diagnostic; preserve editorial intent."})
+    return result
