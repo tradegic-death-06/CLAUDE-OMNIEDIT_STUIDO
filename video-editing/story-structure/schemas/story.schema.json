@@ -1,35 +1,91 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/omniedit/story-outline.schema.json",
+  "$id": "urn:omniedit:story-outline:schema:1.0",
   "title": "Story Outline",
   "type": "object",
-  "required": ["title", "format", "scenes"],
+  "required": [
+    "title",
+    "format",
+    "scenes"
+  ],
   "properties": {
-    "title": {"type": "string", "minLength": 1},
-    "format": {"type": "string", "minLength": 1},
-    "central_question": {"type": "string"},
-    "logline": {"type": "string"},
-    "audience": {"type": "string"},
-    "intended_duration_seconds": {"type": "number", "minimum": 0},
-    "point_of_view": {"type": "string"},
-    "theme": {"type": "string"},
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "format": {
+      "type": "string",
+      "minLength": 1
+    },
+    "central_question": {
+      "type": "string"
+    },
+    "logline": {
+      "type": "string"
+    },
+    "audience": {
+      "type": "string"
+    },
+    "intended_duration_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "point_of_view": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string"
+    },
     "scenes": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "title", "summary"],
+        "required": [
+          "id",
+          "title",
+          "summary"
+        ],
         "properties": {
-          "id": {"type": "string", "minLength": 1},
-          "title": {"type": "string", "minLength": 1},
-          "summary": {"type": "string", "minLength": 1},
-          "function": {"type": "string"},
-          "duration_seconds": {"type": "number", "minimum": 0},
-          "goal": {"type": "string"},
-          "obstacle": {"type": "string"},
-          "change": {"type": "string"},
-          "consequence": {"type": "string"},
-          "evidence": {"type": "array", "items": {"type": "string"}},
-          "notes": {"type": "string"}
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "function": {
+            "type": "string"
+          },
+          "duration_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "goal": {
+            "type": "string"
+          },
+          "obstacle": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "consequence": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string"
+          }
         },
         "additionalProperties": true
       }
