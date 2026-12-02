@@ -73,7 +73,7 @@ def _meter_segments(music: Dict[str,Any], start: float, end: float,
         if right<=left: raise ValueError(f"meter_map[{i}] end must exceed start")
         if isinstance(beats,bool) or not isinstance(beats,int) or beats<1: raise ValueError(f"meter_map[{i}].beats_per_bar must be a positive integer")
         if isinstance(unit,bool) or not isinstance(unit,int) or unit<1: raise ValueError(f"meter_map[{i}].unit must be a positive integer")
-        anchor=_finite(item.get("beat_anchor_seconds",left),f"meter_map[{i}].beat_anchor_seconds")
+        anchor=_finite(item["beat_anchor_seconds"],f"meter_map[{i}].beat_anchor_seconds") if item.get("beat_anchor_seconds") is not None else None
         result.append({"start_seconds":left,"end_seconds":right,"beats_per_bar":beats,
             "unit":unit,"beat_anchor_seconds":anchor})
     result.sort(key=lambda x:x["start_seconds"])
@@ -121,7 +121,7 @@ def analyze_music(timeline: Dict[str,Any], music: Dict[str,Any] | None) -> Dict[
     for cut in timeline.get("cuts",[]):
         t=float(cut["time_seconds"]); segment=_segment_at(segments,t)
         meter_segment=_segment_at(meter_segments,t)
-        grid=_nearest_grid(t,segment,meter_segment["beats_per_bar"],subdivision,meter_segment.get("beat_anchor_seconds",segment["offset_seconds"]))
+        grid=_nearest_grid(t,segment,meter_segment["beats_per_bar"],subdivision,meter_segment["beat_anchor_seconds"] if meter_segment["beat_anchor_seconds"] is not None else segment["offset_seconds"])
         nearest_accent=min(accent_times,key=lambda x:abs(x-t)) if accent_times else None
         nearest_phrase=min(phrase_rows,key=lambda p:min(abs(t-p["start_seconds"]),abs(t-p["end_seconds"]))) if phrase_rows else None
         cut_rows.append({"from_shot":cut["from_shot"],"to_shot":cut["to_shot"],
