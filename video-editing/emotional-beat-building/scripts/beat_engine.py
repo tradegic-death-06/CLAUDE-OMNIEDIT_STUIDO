@@ -40,6 +40,12 @@ def normalize_beats(project: dict[str, Any]) -> list[dict[str, Any]]:
         raise ValueError("title must be a non-empty string.")
     if not _finite_number(duration) or duration <= 0:
         raise ValueError("duration_seconds must be a finite positive number.")
+    if "context" in project and not isinstance(project["context"], str):
+        raise ValueError("context must be a string.")
+    resolution = project.get("intended_resolution")
+    allowed_resolutions = {"release", "resolved", "unresolved", "ambiguous", "cyclical", "open"}
+    if resolution is not None and (not isinstance(resolution, str) or resolution not in allowed_resolutions):
+        raise ValueError("intended_resolution has an unsupported value.")
     raw = project.get("beats")
     if not isinstance(raw, list) or not raw:
         raise ValueError("beats must be a non-empty list.")

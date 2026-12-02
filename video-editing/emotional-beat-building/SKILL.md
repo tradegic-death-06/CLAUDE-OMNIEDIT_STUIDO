@@ -2,9 +2,9 @@
 
 ## Purpose and governing principle
 
-Emotional Beat Building helps an editor design and inspect the emotional architecture of a sequence. Emotion is not limited to sadness or crying. A sequence may move through anger, joy, fear, tension, surprise, confusion, relief, hope, nostalgia, disgust, pride, affection, grief or mixed states. The editor defines the intended emotional meaning; the toolkit organises supplied annotations and tests their temporal structure.
+This skill supports the design and structural review of emotional progression across a video sequence. Emotion is not limited to sadness or crying. A sequence may move through anger, rage, joy, excitement, fear, tension, surprise, confusion, relief, hope, nostalgia, disgust, pride, affection, grief or mixed states. The editor defines the intended emotional meaning; the toolkit organises supplied annotations and tests their temporal structure.
 
-**Governing principle:** analyse declared editorial intent and observable annotations; do not claim to detect private emotional states or guarantee audience response.
+**Governing principle:** analyse declared editorial intent and observable annotations. Do not claim to detect private emotional states or guarantee audience response.
 
 A loud soundtrack is not proof of anger. Rapid cutting is not proof of excitement. A smile is not proof of happiness. A slow shot is not proof of sadness. Context, performance, juxtaposition, story information, sound-image relationships and audience interpretation all matter.
 
@@ -14,17 +14,18 @@ A loud soundtrack is not proof of anger. Rapid cutting is not proof of excitemen
 2. Write the intended emotional journey in plain language before assigning technical values.
 3. Divide the sequence into meaningful emotional beats. A beat is a unit of changing emotional meaning, not automatically one shot.
 4. For each beat, annotate intended emotion(s), intensity, start/end, narrative function and evidence.
-5. Identify transitions: gradual build, escalation, release, reversal, contrast, interruption, unresolved overlap or deliberate ambiguity.
-6. Annotate performance cues only when observed: pause, reaction, gesture, line delivery, breath, gaze or other relevant event. Describe the cue; do not diagnose the performer.
-7. Annotate visual and sound intentions separately. Record whether they reinforce, counterpoint or complicate the target emotion.
-8. Run the toolkit, inspect findings, then review the actual sequence in context.
-9. Revise timing and relationships based on playback, not numeric output alone.
+5. Group beats into named sections where useful; sections must be ordered, non-overlapping ranges.
+6. Identify transitions: gradual build, escalation, release, reversal, contrast, interruption, unresolved overlap or deliberate ambiguity.
+7. Annotate performance cues only when observed: pause, reaction, gesture, line delivery, breath, gaze or other relevant event.
+8. Annotate visual and sound intentions separately. Record whether they reinforce, counterpoint or complicate the target emotion.
+9. Run the toolkit, inspect findings, then review the actual sequence in context.
+10. Revise timing and relationships based on playback, not numeric output alone.
 
-## Emotion model
+## Emotion and intensity model
 
-The default vocabulary includes anger, joy, sadness, fear, tension, surprise, confusion, relief, hope, nostalgia, disgust, pride, affection, grief, anticipation and calm. Custom labels are allowed when configured. Multiple labels can coexist in one beat. The model stores optional valence and arousal coordinates for editorial comparison; these are coarse descriptive dimensions, not a universal psychology or objective emotion scale.
+The default vocabulary includes anger, joy, sadness, fear, tension, surprise, confusion, relief, hope, nostalgia, disgust, pride, affection, grief, anticipation and calm. Custom labels are allowed. Multiple labels can coexist in one beat. Optional valence/arousal profiles are coarse descriptive coordinates for comparing configured labels, not universal psychological measurements.
 
-Intensity is an editor-supplied value from 0 (subdued) to 10 (very pronounced). It is not a measured audience response. A high intensity does not mean a beat is better.
+Intensity is an editor-supplied value from 0 (subdued) to 10 (very pronounced). It is not a measured audience response. High intensity does not mean a beat is better. The duration-weighted mean covers annotated beat time only; unannotated gaps are excluded and reported separately through coverage metrics.
 
 ## JSON input
 
@@ -42,36 +43,29 @@ The canonical example is `templates/emotional-sequence.json`. Minimum structure:
       "emotions": ["calm"],
       "intensity": 2,
       "purpose": "Establish restraint"
-    },
-    {
-      "id": "B02",
-      "start_seconds": 5,
-      "end_seconds": 10,
-      "emotions": ["suspicion", "tension"],
-      "intensity": 5,
-      "purpose": "Introduce doubt",
-      "transition_rationale": "A new piece of information changes the relationship"
     }
   ]
 }
 ~~~
 
-Optional beat fields:
-- `transition_rationale`: human explanation for an abrupt or important change.
-- `performance`: list of annotations with `time_seconds`, `type`, optional `duration_seconds`, `note`.
-- `visual_cues` and `sound_cues`: lists of supplied labels or descriptions.
-- `narrative_function`: e.g. setup, escalation, reversal, consequence, release or unresolved ending.
-
 Optional top-level fields:
 - `context`: narrative and editorial context.
-- `sections`: named ranges with intended emotional purpose.
+- `intended_resolution`: one of `release`, `resolved`, `unresolved`, `ambiguous`, `cyclical` or `open`. Ending diagnostics use this declared intention rather than assuming every sequence must resolve.
+- `sections`: ordered, non-overlapping named ranges with an optional purpose.
 - `emotion_profiles`: project-specific valence/arousal coordinates.
 
-All times must be numeric seconds relative to the same sequence start. Beats must have positive duration, fit inside the sequence, and be ordered without overlap. Gaps are allowed but are reported for review.
+Optional beat fields:
+- `transition_rationale`: human explanation for an emotional change.
+- `narrative_function`: e.g. setup, escalation, reversal, consequence, release or unresolved ending.
+- `performance`: annotations with `time_seconds`, `type`, optional `duration_seconds` and `note`. Markers and their durations must fit within the beat.
+- `visual_cues` and `sound_cues`: supplied labels or descriptions.
+- `audiovisual_relationship`: `reinforces`, `counterpoint`, `complicates` or `unspecified`.
+
+All times must be finite numeric seconds relative to the same sequence start. Beats and sections must have positive duration, fit inside the sequence, and be ordered without overlap. Gaps between beats are allowed.
 
 ## Python toolkit
 
-Run from this skill directory. The toolkit uses only Python's standard library and requires Python 3.10 or newer.
+Run from this skill directory. Python 3.10+; standard library only.
 
 ~~~bash
 python -m scripts.report_engine templates/emotional-sequence.json --profiles config/emotional_profiles.json --format markdown --output emotional-report.md
@@ -85,35 +79,37 @@ python -m unittest discover -s tests -v
 ~~~python
 import json
 from pathlib import Path
-from scripts.report_engine import analyze_project, render_markdown
+from scripts.emotional_engine import analyze_project
+from scripts.report_engine import render_markdown
 
-project = json.loads(
-    Path("templates/emotional-sequence.json").read_text(encoding="utf-8")
+project = json.loads(Path("templates/emotional-sequence.json").read_text(encoding="utf-8"))
+profile_config = json.loads(Path("config/emotional_profiles.json").read_text(encoding="utf-8"))
+report = analyze_project(
+    project,
+    profiles=profile_config["default_emotions"],
+    settings=profile_config["diagnostics"],
 )
-report = analyze_project(project)
 Path("emotional-report.json").write_text(
     json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
 )
-Path("emotional-report.md").write_text(
-    render_markdown(report), encoding="utf-8"
-)
+Path("emotional-report.md").write_text(render_markdown(report), encoding="utf-8")
 for finding in report["findings"]:
     print(finding["severity"], finding["code"], finding["message"])
 ~~~
 
-### Inspecting a beat transition
+### Inspecting a transition
 
 ~~~python
 from scripts.emotion_transition_engine import compare_beats
 
-left = {"emotions": ["calm"], "intensity": 2}
-right = {"emotions": ["anger"], "intensity": 9}
+left = {"id": "A", "start_seconds": 0, "end_seconds": 3, "emotions": ["anger"], "intensity": 3}
+right = {"id": "B", "start_seconds": 3, "end_seconds": 6, "emotions": ["anger"], "intensity": 8}
 transition = compare_beats(left, right)
-print(transition["transition_type"])
+print(transition["transition_type"])  # continuity_with_escalation
 print(transition["intensity_delta"])
 ~~~
 
-### Supplying performance and sound/visual annotations
+### Example performance and audiovisual annotation
 
 ~~~json
 {
@@ -123,59 +119,53 @@ print(transition["intensity_delta"])
   "emotions": ["anger", "fear"],
   "intensity": 8,
   "performance": [
-    {
-      "time_seconds": 16.2,
-      "type": "pause",
-      "duration_seconds": 0.6,
-      "note": "A held pause before the reply"
-    },
-    {
-      "time_seconds": 17.1,
-      "type": "line_delivery",
-      "note": "Voice becomes more forceful"
-    }
+    {"time_seconds": 16.2, "type": "pause", "duration_seconds": 0.6, "note": "Held pause before reply"},
+    {"time_seconds": 17.1, "type": "line_delivery", "note": "Voice becomes more forceful"}
   ],
   "visual_cues": ["tight_framing", "restricted_movement"],
   "sound_cues": ["music_drops_out", "room_tone"],
+  "audiovisual_relationship": "counterpoint",
   "transition_rationale": "Fear and anger coexist after the revelation"
 }
 ~~~
 
-The annotations describe supplied editorial observations. They do not establish a diagnosis or guarantee an audience reaction.
+These fields describe supplied editorial observations. They do not establish a diagnosis or guarantee audience reaction.
 
-## Module map
+## Analysis and diagnostic model
 
-- `scripts/beat_engine.py`: validates, normalises and indexes emotional beats.
-- `scripts/intensity_engine.py`: calculates duration-weighted intensity, local changes and peaks.
-- `scripts/emotion_transition_engine.py`: compares adjacent emotion sets and intensity changes.
-- `scripts/performance_emotion_engine.py`: checks supplied performance annotations against beat boundaries.
-- `scripts/audiovisual_emotion_engine.py`: summarises supplied visual/sound cue labels and explicit alignment intent.
-- `scripts/progression_engine.py`: builds the ordered emotional progression and phase descriptions.
-- `scripts/diagnostics_engine.py`: creates evidence-linked structural findings.
-- `scripts/recommendation_engine.py`: turns findings into bounded editorial review prompts.
-- `scripts/emotional_engine.py`: orchestrates analysis.
-- `scripts/report_engine.py`: CLI and JSON/Markdown rendering.
+- **Beat validation:** finite timestamps and intensity, unique IDs, normalized emotion labels, valid cue structures and in-beat performance markers.
+- **Section mapping:** named ranges are validated and linked to every beat they intersect.
+- **Transition analysis:** distinguishes continuation, same-emotion escalation/release, mixed-state shifts, sharp escalation/release and emotional contrast. Optional profile shifts compare configured valence/arousal centroids.
+- **Intensity analysis:** reports annotated-time weighted mean, peak(s), range, local change rate, annotation coverage and unannotated duration.
+- **Progression analysis:** describes the relative intensity shape without imposing a mandatory rise-peak-release formula.
+- **Diagnostics:** gaps, unexplained emotion-set changes, short-window intensity spikes, configured valence reversals, repeated peaks, low annotation coverage, flat intensity across changing mood labels, declared-resolution mismatch, missing performance metadata and audiovisual counterpoint.
+- **Recommendations:** each prompt retains the finding code and evidence that triggered it.
 
-## Diagnostic interpretation
-
-Findings are prompts, not automatic corrections. Examples include:
-- `EMOTIONAL_GAP`: an unannotated interval exists between beats.
-- `UNEXPLAINED_EMOTIONAL_REVERSAL`: adjacent beats change emotion sharply without a supplied rationale.
-- `INTENSITY_SPIKE`: intensity changes sharply over a short interval.
-- `REPEATED_PEAKS`: multiple nearby beats share the sequence's maximum intensity.
-- `UNANNOTATED_PERFORMANCE`: a beat has no supplied performance cues; this is a reminder to review, not proof of missing acting.
-- `AUDIOVISUAL_COUNTERPOINT`: supplied cue intent is explicitly marked as counterpoint; it is not automatically an error.
+Diagnostic settings are in `config/emotional_profiles.json`. Thresholds are review triggers, not universal editing laws.
 
 ## Editorial safeguards
 
 - Never equate editing metrics with emotional truth.
-- Do not flatten mixed emotions into a single label.
-- Do not force every sequence into a rise-peak-release curve. Quiet, cyclical, fragmented and unresolved structures are valid.
+- Preserve mixed emotions instead of forcing a single label.
+- Do not force every sequence into a rise-peak-release arc. Quiet, cyclical, fragmented and unresolved structures are valid.
 - Do not remove silence, breaths, pauses or reactions solely to increase intensity.
 - Do not assume music must mirror the picture. Counterpoint may be intentional.
 - For documentary, interview and real-person material, preserve context and avoid using reaction shots or sound design to imply an unsupported state.
-- Keep the audience's interpretive freedom; distinguish intended effect from verified effect.
+- Distinguish intended effect from verified audience response.
+
+## Module map
+
+- `scripts/beat_engine.py`: beat and section validation/normalisation.
+- `scripts/intensity_engine.py`: weighted intensity, coverage, peaks and local slopes.
+- `scripts/emotion_transition_engine.py`: emotion-set, intensity and profile transition analysis.
+- `scripts/performance_emotion_engine.py`: supplied performance marker review.
+- `scripts/audiovisual_emotion_engine.py`: supplied visual/sound cue relationships.
+- `scripts/progression_engine.py`: progression shape and beat phases.
+- `scripts/diagnostics_engine.py`: evidence-linked structural findings.
+- `scripts/recommendation_engine.py`: actionable editorial review prompts.
+- `scripts/emotional_engine.py`: analysis orchestration and section mapping.
+- `scripts/report_engine.py`: CLI and JSON/Markdown rendering.
 
 ## Limitations
 
-No video or audio decoding, face or expression analysis, speech recognition, waveform analysis, audience testing, psychological diagnosis, automatic emotion classification, native NLE parsing, timeline modification or media export. The software validates and analyses structured annotations only.
+No video/audio decoding, facial-expression analysis, speech recognition, waveform analysis, audience testing, psychological diagnosis, automatic emotion classification, native NLE parsing, timeline modification or media export. The software validates and analyses structured annotations only.

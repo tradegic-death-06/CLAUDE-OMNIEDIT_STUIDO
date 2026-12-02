@@ -1,14 +1,15 @@
 # Emotional Beat Building
 
-An advanced editorial decision-support skill for designing, mapping and diagnosing emotional progression across a video sequence.
+An advanced editorial decision-support toolkit for designing, mapping and diagnosing emotional progression across video sequences.
 
 ## Capabilities
-- Model multiple emotions, including anger, joy, sadness, fear, tension, surprise, confusion, relief, hope, nostalgia, disgust and pride.
-- Represent mixed emotional states and deliberate mood changes.
-- Map emotional beats to sequence-relative time, intended intensity and narrative function.
-- Analyse progression, peaks, releases, transitions and contrast.
-- Relate human-supplied performance, visual and sound annotations to emotional beats.
-- Generate evidence-linked diagnostics and editorial review prompts.
+- Model multiple and mixed emotions, including anger, joy, sadness, fear, tension, surprise, confusion, relief, hope, nostalgia, disgust, pride, affection and grief.
+- Map timecoded beats, sections, narrative functions and intended emotional intensity.
+- Distinguish emotional change from intensity escalation or release, including shifts that retain the same emotion.
+- Analyse progression, peaks, local intensity slopes, annotation coverage and declared resolution.
+- Compare optional valence/arousal profiles without treating them as psychological measurements.
+- Review supplied performance, visual and sound annotations.
+- Generate evidence-linked diagnostics and bounded editorial recommendations.
 - Export JSON and Markdown reports.
 
 ## Toolkit
@@ -22,9 +23,9 @@ python -m unittest discover -s tests -v
 ```
 
 ## Input contract
-The input contains a title, positive sequence duration, and ordered emotional beats. Each beat has a unique ID, start/end seconds, one or more emotion labels, intensity from 0 to 10, and optional purpose, transition rationale, performance annotations and audiovisual cues. All times use one sequence-relative timebase.
+Provide a title, finite positive sequence duration and ordered non-overlapping beats. Each beat requires a unique ID, valid start/end seconds, one or more emotion labels and an intensity from 0 to 10. Optional sections are ordered, non-overlapping named time ranges. All times use one sequence-relative timebase. Gaps are permitted and reported; the weighted intensity mean excludes unannotated gaps and reports annotation coverage separately.
 
 ## Important boundary
-The toolkit does not watch footage, recognise facial expressions, infer a person's internal state, measure audience emotion, analyse waveforms, or modify an editing timeline. Emotion labels and annotations are editorial hypotheses supplied by a human. The report describes those inputs and flags structural questions; it does not declare what viewers must feel.
+The toolkit does not watch footage, recognise facial expressions, infer a person's internal state, measure audience emotion, analyse waveforms or modify an editing timeline. Emotion labels, intensity values and cues are editorial annotations supplied by a human. Findings are review prompts, not automatic edit decisions.
 
 See [SKILL.md](./SKILL.md) for the operating method and [references/](./references/) for the editorial framework.
