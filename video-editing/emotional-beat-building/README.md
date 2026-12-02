@@ -15,8 +15,8 @@ An advanced editorial decision-support skill for designing, mapping and diagnosi
 Python 3.10+, standard library only. Run commands from this directory:
 
 ```bash
-python scripts/report_engine.py templates/emotional-sequence.json --format markdown --output emotional-report.md
-python scripts/report_engine.py templates/emotional-sequence.json --format json --output emotional-report.json
+python -m scripts.report_engine templates/emotional-sequence.json --profiles config/emotional_profiles.json --format markdown --output emotional-report.md
+python -m scripts.report_engine templates/emotional-sequence.json --profiles config/emotional_profiles.json --format json --output emotional-report.json
 python -m compileall -q scripts tests
 python -m unittest discover -s tests -v
 ```
