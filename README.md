@@ -1,36 +1,132 @@
-# OMNIEDIT_STUDIO_CLAUDE
-A comprehensive skill library for Animation and Video Editing, covering foundational principles, advanced techniques, creative workflows, and professional practices. Organized into two collections, OMNIEDIT-STUDIO makes specialized knowledge easier to explore, learn, and expand.
+# OMNIEDIT STUDIO — Claude Skill Library
 
+A growing, practical skill library for **Claude**, focused on Animation and Video Editing. Each skill is designed to combine clear instructions, reusable workflows, technical references, and—where useful—working Python scripts and JSON configuration.
 
+## Repository links
 
-OMNIEDIT-STUDIO is a comprehensive, organized collection of animation and video-editing skills, techniques, workflows, creative methods, and professional knowledge. Built as a large-scale skill library, it brings together essential foundations, advanced concepts, specialized techniques, and professional-level practices across both fields. The repository is structured into two dedicated collections—Animation and Video Editing—to make learning, exploring, discovering, and accessing individual skills easier. Its goal is to create a continuously organized and expandable knowledge resource for creators, editors, animators, and anyone interested in mastering visual storytelling and digital content production.
+- **GitHub repository:** https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO
+- **HTTPS clone URL:** https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO.git
+
+### Clone the repository
+
+Run this in a terminal:
+
+```bash
+git clone https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO.git
+cd CLAUDE-OMNIEDIT_STUIDO
+```
+
+This downloads the complete repository to your computer. Cloning alone does not automatically install every skill into Claude; use the relevant installation method below.
+
+## Use the skills in Claude
+
+### Claude.ai — upload a skill
+
+Claude.ai custom Skills are uploaded as ZIP files. To prepare Core Editing from the cloned repository:
+
+**macOS / Linux**
+
+```bash
+cd CLAUDE-OMNIEDIT_STUIDO/video-editing
+zip -r core-editing.zip core-editing
+```
+
+**Windows PowerShell**
+
+```powershell
+Compress-Archive -Path .\video-editing\core-editing -DestinationPath .\core-editing.zip -Force
+```
+
+Then:
+
+1. Open Claude and go to **Customize → Skills**.
+2. Choose **Create skill → Upload a skill**.
+3. Upload `core-editing.zip`.
+4. Enable the skill in your Skills list.
+
+The ZIP must contain the complete skill folder, including `SKILL.md` and its supporting files. Availability of custom Skills depends on your Claude plan and enabled features.
+
+### Claude Code — install the skill locally
+
+Claude Code discovers personal skills from `~/.claude/skills/`. After cloning the repository, copy the skill folder there.
+
+**macOS / Linux**
+
+```bash
+mkdir -p ~/.claude/skills
+cp -R video-editing/core-editing ~/.claude/skills/core-editing
+```
+
+**Windows PowerShell**
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+Copy-Item -Recurse .\video-editing\core-editing "$HOME\.claude\skills\core-editing"
+```
+
+Restart or reload your Claude Code session if needed, then check that Core Editing is available.
+
+### Update your local copy
+
+To download the latest repository changes:
+
+```bash
+cd CLAUDE-OMNIEDIT_STUIDO
+git pull
+```
+
+If you have copied a skill into Claude Code's personal skills folder, copy the updated skill folder there again. If you uploaded a ZIP to Claude.ai, create and upload a fresh ZIP when you want to replace the installed version.
 
 ## Repository structure
 
 ```text
-.
+CLAUDE-OMNIEDIT_STUIDO/
 ├── animation/
 │   └── README.md
 ├── video-editing/
-│   └── README.md
+│   ├── README.md
+│   └── core-editing/
+│       ├── SKILL.md
+│       ├── scripts/
+│       ├── config/
+│       ├── schemas/
+│       ├── tests/
+│       └── references/
 ├── CONTRIBUTING.md
 └── README.md
 ```
 
-## Collections
+## Skill collections
 
-- **[Animation](./animation/README.md)** — the dedicated collection entry point for Animation skills and reference material.
-- **[Video Editing](./video-editing/README.md)** — the dedicated collection entry point for Video Editing skills and reference material.
+- **[Animation](./animation/README.md)** — the collection entry point for animation skills and reference material.
+- **[Video Editing](./video-editing/README.md)** — the collection entry point for video-editing skills and reference material.
+- **[Core Editing](./video-editing/core-editing/README.md)** — editorial intelligence, editing workflows, technical media utilities, configuration, and tests.
 
-Category folders and individual skill documents will be added after the source catalogs have been reviewed.
+## Current project status
 
-## Content principles
+- **Repository foundation:** established.
+- **First skill — Core Editing v1.1:** advanced foundation completed.
+- **Next stage:** develop additional skills across Animation and Video Editing, then expand and validate capabilities through practical use.
 
-- Keep Animation and Video Editing clearly separated.
-- Preserve the terminology, categories, and organization of the approved source catalogs.
-- Avoid duplicate, invented, or unrelated entries.
-- Use clear file names and consistent documentation standards.
+“Advanced foundation completed” does not mean every editing application is directly controlled. Native Premiere Pro / DaVinci Resolve timeline automation and proprietary project-file integrations are separate future capabilities.
 
-## Project status
+## Content and quality principles
 
-The repository foundation establishes the top-level collections and contribution guidelines. The next stage is to review the source catalogs and create the detailed category structure without changing their original scope or terminology.
+- Keep Animation and Video Editing clearly organised.
+- Build skills around practical use, not repetitive descriptions.
+- Put executable programs in real source files such as `.py`; use `.json` for structured configuration and data.
+- Keep `SKILL.md` as Claude's skill entry point, with concrete code examples and clear guidance for using bundled scripts.
+- Include meaningful validation, error handling, tests, and references where appropriate.
+- Do not claim a capability is implemented until its code and behaviour have been checked.
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for repository contribution guidelines.
+
+## Important links
+
+- [Open the repository on GitHub](https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO)
+- [Browse Animation](./animation/README.md)
+- [Browse Video Editing](./video-editing/README.md)
+- [Read Core Editing](./video-editing/core-editing/SKILL.md)
+- [Read contribution guidelines](./CONTRIBUTING.md)
