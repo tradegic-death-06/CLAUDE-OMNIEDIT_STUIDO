@@ -121,7 +121,7 @@ def analyze_music(timeline: Dict[str,Any], music: Dict[str,Any] | None) -> Dict[
     for cut in timeline.get("cuts",[]):
         t=float(cut["time_seconds"]); segment=_segment_at(segments,t)
         meter_segment=_segment_at(meter_segments,t)
-        grid=_nearest_grid(t,segment,meter_segment["beats_per_bar"],subdivision,meter_segment["beat_anchor_seconds"])
+        grid=_nearest_grid(t,segment,meter_segment["beats_per_bar"],subdivision,meter_segment.get("beat_anchor_seconds",segment["offset_seconds"]))
         nearest_accent=min(accent_times,key=lambda x:abs(x-t)) if accent_times else None
         nearest_phrase=min(phrase_rows,key=lambda p:min(abs(t-p["start_seconds"]),abs(t-p["end_seconds"]))) if phrase_rows else None
         cut_rows.append({"from_shot":cut["from_shot"],"to_shot":cut["to_shot"],
