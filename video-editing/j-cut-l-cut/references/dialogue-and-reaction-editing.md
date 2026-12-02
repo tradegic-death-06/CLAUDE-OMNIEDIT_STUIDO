@@ -1,3 +1,0 @@
-# Dialogue and Reaction Editing
-
-An L-cut can hold on a listener while the previous speaker's line continues. An incoming dialogue J-cut can begin a new speaker off-screen before revealing them. Preserve complete thoughts where possible. Listen for consonants, breaths, interruptions and overlapping words. Confirm reaction footage is contemporaneous when factual integrity matters. Do not infer speaker identity from clip labels; use explicit annotation and human verification. Dialogue overlap may be interruption, simultaneous speech or editorial overlap; the engine flags it but cannot decide which.
