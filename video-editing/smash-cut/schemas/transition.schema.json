@@ -1,1 +1,13 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://example.org/omnieedit/smash-cut/transition.schema.json","type":"object","required":["from_shot","to_shot","cut_time","score","confidence","verdict","components","reasons"],"properties":{"from_shot":{"type":"string"},"to_shot":{"type":"string"},"cut_time":{"type":"number","minimum":0},"score":{"type":"number","minimum":0,"maximum":100},"confidence":{"type":"number","minimum":0,"maximum":1},"verdict":{"enum":["strong_candidate","moderate_candidate","weak_candidate","insufficient_annotation"]},"components":{"type":"object","additionalProperties":{"type":"number","minimum":0,"maximum":1}},"reasons":{"type":"array","items":{"type":"string"}},"audio_loudness_delta_db":{"type":["number","null"]}},"additionalProperties":true}
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://example.org/omnieedit/smash-cut/transition.schema.json","type":"object",
+ "required":["from_shot","to_shot","cut_time","score","confidence","verdict","components","reasons","timing_options","diagnostics","recommendation"],
+ "properties":{
+  "from_shot":{"type":"string"},"to_shot":{"type":"string"},"cut_time":{"type":"number","minimum":0},"score":{"type":"number","minimum":0,"maximum":100},"confidence":{"type":"number","minimum":0,"maximum":1},
+  "verdict":{"enum":["strong_candidate","moderate_candidate","weak_candidate","insufficient_annotation"]},
+  "components":{"type":"object","required":["tonal","audio","visual","pacing","emotion","narrative"],"additionalProperties":{"type":"number","minimum":0,"maximum":1}},
+  "reasons":{"type":"array","items":{"type":"string"}},"contrast_fields":{"type":"object"},"audio_loudness_delta_db":{"type":["number","null"]},"pause_before_seconds":{"type":["number","null"],"minimum":0},
+  "timing_options":{"type":"array","items":{"type":"object","required":["offset_seconds","cut_time"],"properties":{"offset_seconds":{"type":"number"},"cut_time":{"type":"number","minimum":0}},"additionalProperties":false}},
+  "diagnostics":{"type":"array","items":{"type":"object","required":["code","severity","message"],"properties":{"code":{"type":"string"},"severity":{"enum":["info","warning","error"]},"message":{"type":"string"}},"additionalProperties":false}},
+  "recommendation":{"type":"string"}
+ },"additionalProperties":false
+}

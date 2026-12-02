@@ -1,1 +1,9 @@
-{"profiles":{"balanced":{"smash_cut_threshold":55,"weights":{"tonal":0.18,"audio":0.18,"visual":0.16,"pacing":0.14,"emotion":0.18,"narrative":0.16}},"comedy":{"smash_cut_threshold":48,"weights":{"tonal":0.2,"audio":0.12,"visual":0.12,"pacing":0.12,"emotion":0.24,"narrative":0.2}},"drama":{"smash_cut_threshold":58,"weights":{"tonal":0.2,"audio":0.18,"visual":0.12,"pacing":0.1,"emotion":0.2,"narrative":0.2}},"trailer":{"smash_cut_threshold":52,"weights":{"tonal":0.12,"audio":0.24,"visual":0.18,"pacing":0.2,"emotion":0.14,"narrative":0.12}}}
+{
+  "version":"1.0",
+  "profiles":{
+    "balanced":{"description":"Evenly balanced editorial contrast.","smash_cut_threshold":55,"weights":{"tonal":0.18,"audio":0.18,"visual":0.16,"pacing":0.14,"emotion":0.18,"narrative":0.16}},
+    "comedy":{"description":"Prioritises emotional reversal, tonal change, and narrative setup/payoff.","smash_cut_threshold":48,"weights":{"tonal":0.20,"audio":0.12,"visual":0.12,"pacing":0.12,"emotion":0.24,"narrative":0.20}},
+    "drama":{"description":"Prioritises tonal, emotional, and narrative shifts.","smash_cut_threshold":58,"weights":{"tonal":0.20,"audio":0.18,"visual":0.12,"pacing":0.10,"emotion":0.20,"narrative":0.20}},
+    "trailer":{"description":"Prioritises sonic, visual, and rhythmic impact.","smash_cut_threshold":52,"weights":{"tonal":0.12,"audio":0.24,"visual":0.18,"pacing":0.20,"emotion":0.14,"narrative":0.12}}
+  }
+}

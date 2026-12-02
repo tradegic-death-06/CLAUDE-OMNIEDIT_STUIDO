@@ -1,1 +1,7 @@
-{"project":"Example sequence","shots":[{"id":"S01","start":0,"end":3.2,"mood":"calm","tone":"serious","context":"empty_room","emotion":"calm","energy":1.2,"shot_scale":"wide","framing":"static","colour":"cool","composition":"sparse","sound_state":"silence","loudness_db":-48,"narrative_function":"setup","annotation_confidence":0.95},{"id":"S02","start":3.2,"end":4.1,"mood":"chaotic","tone":"comic","context":"crowded_party","emotion":"surprise","energy":8.5,"shot_scale":"close_up","framing":"handheld","colour":"warm","composition":"dense","sound_state":"music_and_crowd","loudness_db":-12,"narrative_function":"reversal","annotation_confidence":0.9}]}
+{
+ "project":"Example sequence",
+ "shots":[
+  {"id":"S01","start":0,"end":3.2,"mood":"calm","tone":"serious","context":"empty_room","emotion":"calm","energy":1.2,"brightness":0.22,"visual_density":0.12,"shot_scale":"wide","framing":"static","colour":"cool","composition":"sparse","sound_state":"silence","loudness_db":-48,"narrative_function":"setup","intended_impact":"anticipation","annotation_confidence":0.95},
+  {"id":"S02","start":3.2,"end":4.1,"mood":"chaotic","tone":"comic","context":"crowded_party","emotion":"surprise","energy":8.5,"brightness":0.82,"visual_density":0.91,"shot_scale":"close_up","framing":"handheld","colour":"warm","composition":"dense","sound_state":"music_and_crowd","loudness_db":-12,"narrative_function":"reversal","intended_impact":"surprise","annotation_confidence":0.9}
+ ]
+}
