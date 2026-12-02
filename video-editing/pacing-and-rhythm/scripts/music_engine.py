@@ -62,7 +62,7 @@ def _meter_segments(music: Dict[str,Any], start: float, end: float,
     raw=music.get("meter_map")
     if raw is None:
         return [{"start_seconds":start,"end_seconds":end,"beats_per_bar":default_beats,
-            "unit":default_unit,"beat_anchor_seconds":start}]
+            "unit":default_unit,"beat_anchor_seconds":None}]
     if not isinstance(raw,list) or not raw: raise ValueError("music.meter_map must be a non-empty array")
     result=[]
     for i,item in enumerate(raw):
