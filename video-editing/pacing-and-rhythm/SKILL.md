@@ -43,9 +43,9 @@ The tempo engine measures cut density inside declared sections or fixed analysis
 
 The music engine accepts either a constant BPM and offset, or a tempo_map of non-overlapping segments with start_seconds, end_seconds, bpm and optional offset_seconds.
 
-It can also compare cuts with meter (beats_per_bar, unit), subdivisions per beat (supported values: 1, 2, 3, 4, 6 or 8), explicitly annotated accents and explicitly annotated phrase boundaries.
+It can also compare cuts with meter and meter_map (beats_per_bar, unit and bar-phase anchor), subdivisions per beat (supported values: 1, 2, 3, 4, 6 or 8), explicitly annotated accents and explicitly annotated phrase boundaries.
 
-Each tempo-map segment has its own beat-grid anchor. Supply an offset that matches the actual recording and tempo transition. Do not assume that a tempo change automatically begins on a bar line.
+Each tempo-map segment has its own beat-grid anchor. A meter_map can define non-overlapping meter segments and an optional beat_anchor_seconds for bar-phase changes. Supply anchors that match the actual recording and tempo/meter transitions. Do not assume that a tempo change automatically begins on a bar line.
 
 The engine performs arithmetic against supplied metadata. It does not analyse waveforms, infer BPM, detect downbeats or verify phrase boundaries. Swing, rubato, polymeter, pickups and expressive microtiming require human review.
 
