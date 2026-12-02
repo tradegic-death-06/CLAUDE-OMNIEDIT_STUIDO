@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "description": "Neutral review thresholds. These values identify material for inspection; they are not universal creative rules.",
+  "profiles": {
+    "neutral": {"review_shot_below_seconds": 0.4, "review_shot_above_seconds": 12.0, "section_density_change_review_cpm": 8.0},
+    "short_form_review": {"review_shot_below_seconds": 0.25, "review_shot_above_seconds": 7.0, "section_density_change_review_cpm": 12.0},
+    "long_form_review": {"review_shot_below_seconds": 0.5, "review_shot_above_seconds": 20.0, "section_density_change_review_cpm": 5.0}
+  },
+  "policy": "Choose a profile only as a diagnostic starting point. Confirm thresholds against format, genre, footage, audience, and creative intent."
+}
