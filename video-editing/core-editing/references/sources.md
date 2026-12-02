@@ -1,51 +1,35 @@
 # Sources and Further Reading
 
-This reference lists primary documentation for foundational concepts and application-specific verification. Product interfaces and behavior change between releases; consult the documentation matching the installed version.
+## Agent Skills architecture
+1. Anthropic, [Agent Skills overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)
+2. Anthropic, [Agent Skills best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+3. Anthropic, [Equipping agents with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills)
 
-## Editorial skill design
+Use these for skill entry-point instructions, progressive disclosure, executable scripts, and the distinction between instructions and deterministic code.
 
-1. Anthropic, **Agent Skills overview**  
-   https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview
+## Media inspection
+4. FFmpeg, [FFprobe documentation](https://ffmpeg.org/ffprobe.html)
 
-2. Anthropic, **Agent Skills best practices**  
-   https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/best-practices
+Use FFprobe for container and stream inspection. Its JSON output is machine-readable, but metadata cannot establish creative quality or narrative meaning.
 
-Use these sources for skill structure, progressive disclosure, and keeping the primary skill instructions focused while moving detailed material into supporting references.
+## Python implementation
+5. Python, [subprocess documentation](https://docs.python.org/3/library/subprocess.html)
+6. Python, [json documentation](https://docs.python.org/3/library/json.html)
+7. Python, [unittest documentation](https://docs.python.org/3/library/unittest.html)
+8. Python, [pathlib documentation](https://docs.python.org/3/library/pathlib.html)
 
-## Media inspection and processing
-
-3. FFmpeg, **FFprobe documentation**  
-   https://ffmpeg.org/ffprobe.html
-
-Use FFprobe documentation for stream and container inspection, metadata extraction, and structured output. Metadata does not establish creative quality or narrative meaning.
-
-4. FFmpeg, **Documentation**  
-   https://ffmpeg.org/documentation.html
-
-Use the documentation matching the installed FFmpeg release when describing command-line behavior.
+Use argument-list subprocess calls, bounded timeouts, explicit JSON parsing, path-safe filesystem operations, and automated tests.
 
 ## Non-linear editing systems
+9. Adobe, [Premiere Pro User Guide](https://helpx.adobe.com/premiere-pro/user-guide.html)
+10. Blackmagic Design, [DaVinci Resolve Training and Documentation](https://www.blackmagicdesign.com/products/davinciresolve/training)
+11. Avid, [Media Composer resources](https://www.avid.com/resource-center)
 
-5. Adobe, **Premiere Pro User Guide**  
-   https://helpx.adobe.com/premiere-pro/user-guide.html
-
-Use for current Premiere Pro terminology, timeline behavior, editing, audio, captions, and export settings.
-
-6. Blackmagic Design, **DaVinci Resolve Training and Documentation**  
-   https://www.blackmagicdesign.com/products/davinciresolve/training
-
-Use the current manuals and training resources for Resolve editing, media management, Fairlight audio, colour, and delivery workflows.
-
-7. Avid, **Media Composer Documentation**  
-   https://www.avid.com/resource-center
-
-Use the current Media Composer documentation for bins, source/record editing, trimming, timeline operations, and media management.
+Use current vendor documentation for application-specific behavior. The bundled folder audit is not a native project parser for these applications.
 
 ## Source-use policy
-
-- Prefer official vendor documentation for product-specific behavior.
-- Record the product version when a procedure depends on it.
-- Do not treat a shortcut or menu path from one release as universal.
-- Verify claims against the relevant source before publishing version-sensitive instructions.
-- Do not cite a source for a claim it does not support.
-- This skill is an educational and operational reference, not a substitute for application manuals, delivery specifications, or professional review.
+- Prefer primary vendor and language documentation.
+- Record relevant software versions for version-sensitive procedures.
+- Do not present filesystem heuristics as application-level validation.
+- Do not infer creative conclusions from technical metadata.
+- Cite sources only for claims they directly support.
