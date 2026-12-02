@@ -63,6 +63,6 @@ def compare_cut_alternatives(timeline: Dict[str,Any], alternatives: List[Dict[st
             "nearest_performance_marker_id":nearest_marker["id"] if nearest_marker else None,
             "distance_to_nearest_existing_cut_seconds":round(min(abs(t-x) for x in cut_times),6) if cut_times else None,
             "previous_existing_cut_seconds":prev_cut,"next_existing_cut_seconds":next_cut,
-            "distance_to_supplied_music_grid_ms":round(abs(float(nearest_music["offset_from_grid_ms"])+(float(nearest_music["cut_time_seconds"])-t)*1000),3) if nearest_music else None,
+            "distance_to_supplied_music_grid_ms":round(abs(float(nearest_music["offset_from_grid_ms"])+(t-float(nearest_music["cut_time_seconds"]))*1000),3) if nearest_music else None,
             "review_note":"Compare this candidate in playback. The metrics describe proximity and timeline context; they do not rank editorial quality."})
     return output
