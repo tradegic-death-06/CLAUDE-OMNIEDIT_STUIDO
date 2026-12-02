@@ -1,0 +1,14 @@
+{
+  "title": "Reusable Beat Sheet",
+  "beats": [
+    {"id": "B01", "label": "Opening image or situation", "purpose": "Orient the audience and establish tone."},
+    {"id": "B02", "label": "Central question", "purpose": "Create a meaningful question, goal, or learning need."},
+    {"id": "B03", "label": "First complication", "purpose": "Introduce resistance, uncertainty, or complexity."},
+    {"id": "B04", "label": "Development", "purpose": "Deepen understanding and change the situation."},
+    {"id": "B05", "label": "Turning point", "purpose": "Shift direction, stakes, or audience understanding."},
+    {"id": "B06", "label": "Escalation or synthesis", "purpose": "Bring threads together and increase consequence or insight."},
+    {"id": "B07", "label": "Climax, decision, or key demonstration", "purpose": "Deliver the decisive event or clearest proof."},
+    {"id": "B08", "label": "Resolution", "purpose": "Answer, qualify, or deliberately reframe the central question."}
+  ],
+  "note": "This is a flexible checklist, not a mandatory sequence. Adapt, omit, combine, or reorder beats to fit the project."
+}
