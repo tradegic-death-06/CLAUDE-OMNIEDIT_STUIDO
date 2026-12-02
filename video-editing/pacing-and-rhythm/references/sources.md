@@ -1,16 +1,19 @@
 # Sources and Research Notes
 
-The references below informed the editorial framework. The implementation limits itself to deterministic calculations supported by explicit timeline metadata.
+The framework distinguishes measurable timing structure from editorial interpretation of performance, story and musical form.
 
-1. Walter Murch, *In the Blink of an Eye: A Perspective on Film Editing*, Rule of Six. The hierarchy prioritizes emotion and story above rhythm and continuity; it is used as a qualitative trade-off framework, not an algorithmic score. Accessible excerpt: https://bpb-us-w2.wpmucdn.com/portfolio.newschool.edu/dist/2/14941/files/2017/06/Murch-Walter-in-the-blink-of-an-eye-RULEofSIX-1tly3uz.pdf
-2. Walter Murch interview, *Cutting from the Heart*, MovieMaker. Discusses taking cues from actors' rhythms and using sound that anticipates the next scene. https://www.moviemaker.com/walter-murch-cutting-from-the-heart-3217/
-3. Walter Murch interview, *How to Cut Like Walter Murch*, ProVideo Coalition. Discusses timing the final frame of a shot and finding an out-point through real-time viewing. https://www.provideocoalition.com/aotc-murch-books/
-4. Adobe, *Bring your travel videos to life with music*. Practical workflow for waveform/beat markers, music-led timing, shot variation, and J-cuts. https://www.adobe.com/learn/premiere-pro/web/add-music-to-travel-videos
-5. *Editing*, Manifold academic resource. Discusses editing as temporal construction and the relationship between shot duration, rhythm, character perception, and performance. https://alg.manifoldapp.org/system/actioncallout/7/0/d/70d420bb-1da4-4769-9f66-9bcb666a6c74/attachment/3a66bb089aff49838c4063090c88f9f3.pdf
+1. Karel Reisz and Gavin Millar, The Technique of Film Editing, 2nd edition. Discusses sound/picture timing and performance; warns that mechanically shortening pauses can disrupt an actor's timing. https://eclass.asfa.gr/modules/document/file.php/DIGITALARTS121/%5BKarel_Reisz%2C_GAVIN_MILLAR%5D_Technique_of_Film_Editting.pdf
+2. Texas A&M University, Steps to Music Theory — Simple Meters. Explains beat division, subdivision, bar grouping and relative beat weight. https://odp.library.tamu.edu/stepstomusictheory/chapter/simple-meters/
+3. Music Theory (LibreTexts), Pulse, Tempo, and Meter. Defines pulse, tempo, meter and their relationships. https://human.libretexts.org/Bookshelves/Music/Music_Theory/Music_Theory_%28LibreTexts%29/01%3A_The_Elements_of_Rhythm-_Sound_Symbol_and_Time/1.02%3A_Pulse_Tempo_and_Meter
+4. HSM University, Editing Dialogue Scenes. Covers point of view, reaction shots, dialogue overlap, pauses and sound continuity. https://www.hsmuniversity.org/us/course/film-220-film-editing/lesson-6-editing-dialogue-scenes
+5. Walter Murch interview, Cutting from the Heart, MovieMaker. Discusses the ebb and flow of dialogue and reaction timing. https://www.moviemaker.com/walter-murch-cutting-from-the-heart-3217/
+6. Walter Murch interview, How to Cut Like Walter Murch, ProVideo Coalition. Discusses different editorial approaches and the role of body language and performance. https://www.provideocoalition.com/aotc-murch-books/
+7. A New Modular Approach to the Composition of Film Music, University of Adelaide repository. Reviews the relationship between musical structure and film editing. https://digital.library.adelaide.edu.au/server/api/core/bitstreams/2f417aae-9f33-4f61-ba7d-9bce8d95b529/content
 
 ## Research application
 
-- No source supports a universal ideal shot length or cut frequency for all genres and contexts.
-- Beat synchronization is treated as an optional reference, not a rule.
-- Human performance and emotional timing remain editorial judgements; code only locates explicitly annotated events.
-- Metrics are diagnostics, never measurements of artistic quality.
+- Pulse, tempo, meter and subdivisions are represented separately; one BPM value is not treated as a complete model of musical time.
+- Tempo-map segments, accents and phrase boundaries are explicit annotations, not automatically detected facts.
+- Performance timing is treated as editorial evidence that requires listening and contextual judgement.
+- No source supports a universal ideal shot length, cut frequency or beat-alignment rule for every genre and context.
+- The toolkit exposes deterministic measurements only. Artistic quality, emotional effect and narrative meaning remain human judgements.
