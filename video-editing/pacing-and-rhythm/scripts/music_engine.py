@@ -66,6 +66,9 @@ def analyze_music(timeline: Dict[str,Any], music: Dict[str,Any] | None) -> Dict[
     meter=music.get("meter",{})
     if not isinstance(meter,dict): raise ValueError("music.meter must be an object")
     beats_per_bar=meter.get("beats_per_bar",music.get("beats_per_bar",4))
+    meter_unit=meter.get("unit",4)
+    if isinstance(meter_unit,bool) or not isinstance(meter_unit,int) or meter_unit<1:
+        raise ValueError("meter.unit must be a positive integer")
     if isinstance(beats_per_bar,bool) or not isinstance(beats_per_bar,int) or beats_per_bar<1:
         raise ValueError("beats_per_bar must be a positive integer")
     subdivision=music.get("subdivision",1)
@@ -111,7 +114,7 @@ def analyze_music(timeline: Dict[str,Any], music: Dict[str,Any] | None) -> Dict[
         transitions.append({"time_seconds":b["start_seconds"],"from_bpm":a["bpm"],"to_bpm":b["bpm"],
             "change_bpm":round(b["bpm"]-a["bpm"],4)})
     errors=[x["absolute_offset_ms"] for x in cut_rows]
-    return {"available":True,"tempo_map":segments,"meter":{"beats_per_bar":beats_per_bar},
+    return {"available":True,"tempo_map":segments,"meter":{"beats_per_bar":beats_per_bar,"unit":meter_unit},
         "subdivision":subdivision,"alignment_tolerance_ms":tolerance,"cuts":cut_rows,
         "tempo_transitions":transitions,"phrase_annotations":phrase_rows,
         "accent_count":len(accent_times),
