@@ -1,0 +1,24 @@
+{
+  "title": "Sequence timing study",
+  "frame_rate": 25,
+  "analysis_window_seconds": 10,
+  "performance_boundary_window_seconds": 0.35,
+  "music": {"bpm": 96, "offset_seconds": 0.0, "beats_per_bar": 4, "alignment_tolerance_ms": 45},
+  "sections": [
+    {"id": "opening", "start_seconds": 0, "end_seconds": 12, "goal": "Orient the viewer", "desired_pacing": "measured"},
+    {"id": "build", "start_seconds": 12, "end_seconds": 24, "goal": "Increase urgency", "desired_pacing": "progressively tighter"},
+    {"id": "release", "start_seconds": 24, "end_seconds": 34, "goal": "Allow the moment to land", "desired_pacing": "spacious"}
+  ],
+  "shots": [
+    {"id":"S01","start_seconds":0,"end_seconds":4.5,"scene_id":"opening","function":"orientation"},
+    {"id":"S02","start_seconds":4.5,"end_seconds":8,"scene_id":"opening","function":"subject introduction"},
+    {"id":"S03","start_seconds":8,"end_seconds":12,"scene_id":"opening","function":"detail"},
+    {"id":"S04","start_seconds":12,"end_seconds":15,"scene_id":"build","function":"new information"},
+    {"id":"S05","start_seconds":15,"end_seconds":17,"scene_id":"build","function":"reaction","performance_markers":[{"id":"P01","type":"reaction","time_seconds":16.8,"note":"Subject registers the information"}]},
+    {"id":"S06","start_seconds":17,"end_seconds":19,"scene_id":"build","function":"action"},
+    {"id":"S07","start_seconds":19,"end_seconds":21,"scene_id":"build","function":"response"},
+    {"id":"S08","start_seconds":21,"end_seconds":24,"scene_id":"build","function":"turn"},
+    {"id":"S09","start_seconds":24,"end_seconds":34,"scene_id":"release","function":"hold and resolve"}
+  ],
+  "performance_markers": [{"id":"P02","type":"pause","time_seconds":27.5,"shot_id":"S09","note":"Annotated pause before response"}]
+}
