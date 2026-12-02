@@ -29,7 +29,7 @@ def analyze_tempo(timeline: Dict[str, Any], sections: List[Dict[str, Any]] | Non
         results.append({"id":sid,"start_seconds":float(left),"end_seconds":float(right),
             "duration_seconds":round(duration,3),"cut_count":len(local),
             "cuts_per_minute":round(len(local)/duration*60,3),
-            "mean_shot_interval_seconds":round(duration/len(local),3) if local else None,
+            "seconds_per_cut_event":round(duration/len(local),3) if local else None,
             "declared_goal":section.get("goal"),"desired_pacing":section.get("desired_pacing")})
     densities=[r["cuts_per_minute"] for r in results]; transitions=[]
     for a,b in zip(results,results[1:]):
