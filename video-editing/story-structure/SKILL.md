@@ -154,7 +154,7 @@ Example Python integration:
 
 ```python
 from pathlib import Path
-from story_structure import analyze_story, load_story
+from scripts.story_analyzer import analyze_story, load_story
 
 story = load_story(Path("templates/story-outline.json"))
 report = analyze_story(story)
