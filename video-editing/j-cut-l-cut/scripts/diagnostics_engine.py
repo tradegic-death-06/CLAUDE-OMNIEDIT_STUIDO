@@ -1,17 +1,59 @@
-"""Evidence-linked split-edit diagnostics."""
-def diagnose(timeline,transitions,integrity,dialogue,overlaps,bridges,profile=None):
-    p=profile or {}; findings=list(integrity["findings"]); long_lead=float(p.get("long_lead_review_seconds",2)); long_tail=float(p.get("long_tail_review_seconds",2.5)); short=float(p.get("short_offset_review_seconds",0.04))
-    labels={"j_cut":"Incoming-associated audio leads the picture cut.","l_cut":"Outgoing-associated audio trails the picture cut.","combined_jl_cut":"Incoming audio leads and outgoing audio trails the picture cut.","straight_cut":"No qualifying incoming lead or outgoing tail is annotated."}
-    for t in transitions:
-        kind=t["classification"]
-        if kind=="no_picture_boundary": continue
-        findings.append({"code":kind.upper(),"severity":"info","transition":[t["from_clip"],t["to_clip"]],"message":labels[kind]})
-        for key,limit,code in (("incoming_audio_lead_seconds",long_lead,"LONG_AUDIO_LEAD"),("outgoing_audio_tail_seconds",long_tail,"LONG_AUDIO_TAIL")):
-            if t[key]>limit: findings.append({"code":code,"severity":"warning","transition":[t["from_clip"],t["to_clip"]],"duration_seconds":t[key],"message":"Split offset is comparatively long; review disclosure, relevance and intelligibility."})
-        for key in ("incoming_audio_lead_seconds","outgoing_audio_tail_seconds"):
-            if 0<t[key]<short: findings.append({"code":"SHORT_SPLIT_OFFSET","severity":"info","transition":[t["from_clip"],t["to_clip"]],"offset_seconds":t[key],"message":"Very short offset; check frame rounding and perceptual relevance."})
-    for b in dialogue["boundaries"]:
-        if b["dialogue_handoff_overlap"]: findings.append({"code":"SPEAKER_HANDOFF_OVERLAP","severity":"info","transition":[b["from_clip"],b["to_clip"]],"message":"Dialogue from both sides is annotated across the picture boundary; review turn-taking and intelligibility."})
-    if bridges["bridge_count"]: findings.append({"code":"SCENE_CROSSING_AUDIO","severity":"info","count":bridges["bridge_count"],"message":"Audio continues across a declared scene change; verify whether the bridge is motivated."})
-    if overlaps["overlap_count"]: findings.append({"code":"AUDIO_OVERLAP","severity":"info","count":overlaps["overlap_count"],"message":"Audio segments overlap; review category balance, perspective and masking in playback."})
+"""Evidence-based J/L-cut review triggers; never score creative quality."""
+DEFAULTS = {"minimum_bridge_review_seconds": 0.08, "long_bridge_review_seconds": 4.0,
+            "dialogue_overlap_review": True}
+
+def diagnose(project: dict, transitions: list[dict], settings: dict | None = None) -> list[dict]:
+    cfg = {**DEFAULTS, **(settings or {})}
+    findings = []
+    def add(code, severity, message, evidence):
+        findings.append({"code": code, "severity": severity, "message": message, "evidence": evidence})
+    for tr in transitions:
+        tid = tr["transition_id"]
+        if not tr["picture_boundary_is_contiguous"]:
+            add("NON_CONTIGUOUS_PICTURE_BOUNDARY", "warning",
+                "The adjacent picture clips do not meet at a single hard-cut boundary; J/L classification was skipped.",
+                {"transition_id": tid, "boundary_delta_seconds": tr["picture_boundary_delta_seconds"]})
+            continue
+        if tr["classification"] == "NONE" and tr["other_audio_bridges"]:
+            add("UNATTRIBUTED_OR_OTHER_SOURCE_BRIDGE", "info",
+                "Audio crosses the picture cut but is not attributed to either adjacent shot, so it is not labelled J or L.",
+                {"transition_id": tid, "audio_segment_ids": [x["audio_segment_id"] for x in tr["other_audio_bridges"]]})
+        if tr["classification"] == "J+L":
+            add("COMBINED_J_AND_L_BRIDGE", "info",
+                "Incoming and outgoing source audio both cross this picture cut; review whether their relationship is intentional and intelligible.",
+                {"transition_id": tid, "j_audio_ids": [x["audio_segment_id"] for x in tr["j_cuts"]],
+                 "l_audio_ids": [x["audio_segment_id"] for x in tr["l_cuts"]]})
+        for item in tr["j_cuts"]:
+            lead = item["lead"]["duration_seconds"]
+            evidence = {"transition_id": tid, "audio_segment_id": item["audio_segment_id"],
+                        "lead_seconds": lead, "role": item["role"]}
+            if lead < cfg["minimum_bridge_review_seconds"]:
+                add("VERY_SHORT_J_CUT", "info", "The incoming audio lead is very short; verify that it is perceptible and frame-accurate.", evidence)
+            if lead > cfg["long_bridge_review_seconds"]:
+                add("LONG_J_CUT_REVIEW", "warning", "The incoming audio begins well before the picture cut; check anticipation, context and possible premature disclosure.", evidence)
+            if item["handle_sufficient"] is False:
+                add("INSUFFICIENT_J_CUT_HANDLE", "warning", "The declared source pre-roll handle is shorter than the J-cut lead.", evidence | {"available_preroll_seconds": item["available_preroll_seconds"]})
+        for item in tr["l_cuts"]:
+            lag = item["lag"]["duration_seconds"]
+            evidence = {"transition_id": tid, "audio_segment_id": item["audio_segment_id"],
+                        "lag_seconds": lag, "role": item["role"]}
+            if lag < cfg["minimum_bridge_review_seconds"]:
+                add("VERY_SHORT_L_CUT", "info", "The outgoing audio tail is very short; verify that the overlap is intentional and audible.", evidence)
+            if lag > cfg["long_bridge_review_seconds"]:
+                add("LONG_L_CUT_REVIEW", "warning", "The outgoing audio continues well into the next picture; check whether the prior scene remains contextually appropriate.", evidence)
+            if item["handle_sufficient"] is False:
+                add("INSUFFICIENT_L_CUT_HANDLE", "warning", "The declared source post-roll handle is shorter than the L-cut tail.", evidence | {"available_postroll_seconds": item["available_postroll_seconds"]})
+        if tr["incoming_audio_prelap_not_crossing_cut"]:
+            add("PRELAP_DOES_NOT_CROSS_PICTURE_CUT", "info",
+                "Incoming-source audio begins early but ends at or before the picture cut; it is a prelap cue, not a complete J-cut bridge.",
+                {"transition_id": tid, "audio_segment_ids": tr["incoming_audio_prelap_not_crossing_cut"]})
+        if cfg["dialogue_overlap_review"]:
+            j_dialogue = [x for x in tr["j_cuts"] if x["role"] in {"dialogue", "voiceover"}]
+            l_dialogue = [x for x in tr["l_cuts"] if x["role"] in {"dialogue", "voiceover"}]
+            if j_dialogue and l_dialogue:
+                add("DIALOGUE_BRIDGE_INTELLIGIBILITY_REVIEW", "warning",
+                    "Dialogue from both sides of the cut overlaps; inspect intelligibility, speaker priority and mix automation in playback.",
+                    {"transition_id": tid,
+                     "incoming_dialogue_ids": [x["audio_segment_id"] for x in j_dialogue],
+                     "outgoing_dialogue_ids": [x["audio_segment_id"] for x in l_dialogue]})
     return findings

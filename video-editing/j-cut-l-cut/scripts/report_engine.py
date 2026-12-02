@@ -1,61 +1,68 @@
-#!/usr/bin/env python3
-"""Generate auditable split-edit reports from timeline JSON."""
+"""CLI and Markdown/JSON report renderer for J-cut and L-cut analysis."""
 from __future__ import annotations
-import argparse,json,sys
+import argparse
+import json
 from pathlib import Path
-try:
-    from .transition_engine import validate_project,classify_transitions
-    from .timeline_engine import inspect_timeline
-    from .audio_overlap_engine import analyze_audio_overlaps
-    from .dialogue_continuity_engine import analyze_dialogue
-    from .visual_continuity_engine import analyze_visual_continuity
-    from .transition_timing_engine import compare_candidate_offsets
-    from .scene_boundary_engine import analyze_scene_bridges
-    from .diagnostics_engine import diagnose
-    from .recommendation_engine import build_recommendations
-except ImportError:
-    from transition_engine import validate_project,classify_transitions
-    from timeline_engine import inspect_timeline
-    from audio_overlap_engine import analyze_audio_overlaps
-    from dialogue_continuity_engine import analyze_dialogue
-    from visual_continuity_engine import analyze_visual_continuity
-    from transition_timing_engine import compare_candidate_offsets
-    from scene_boundary_engine import analyze_scene_bridges
-    from diagnostics_engine import diagnose
-    from recommendation_engine import build_recommendations
-def analyze_project(project,profile=None):
-    timeline=validate_project(project); tol=float((profile or {}).get("boundary_tolerance_seconds",0.001))
-    transitions=classify_transitions(timeline,tol); integrity=inspect_timeline(timeline,tol)
-    overlaps=analyze_audio_overlaps(timeline["audio_segments"],tol); dialogue=analyze_dialogue(transitions,timeline["audio_segments"])
-    visual=analyze_visual_continuity(timeline,transitions); bridges=analyze_scene_bridges(timeline,transitions)
-    findings=diagnose(timeline,transitions,integrity,dialogue,overlaps,bridges,profile)
-    counts={k:sum(t["classification"]==k for t in transitions) for k in ("j_cut","l_cut","combined_jl_cut","straight_cut","no_picture_boundary")}
-    return {"report_version":"1.0","project_title":timeline["title"],"summary":{"picture_clip_count":len(timeline["picture_clips"]),"audio_segment_count":len(timeline["audio_segments"]),"transition_count":len(transitions),"j_cut_count":counts["j_cut"],"l_cut_count":counts["l_cut"],"combined_count":counts["combined_jl_cut"],"straight_cut_count":counts["straight_cut"],"invalid_boundary_count":counts["no_picture_boundary"]},"transitions":transitions,"timeline_integrity":integrity,"audio_overlaps":overlaps["overlaps"],"dialogue_analysis":dialogue,"visual_continuity":visual,"scene_bridges":bridges,"candidate_comparisons":compare_candidate_offsets(transitions,timeline["candidate_offsets"]),"findings":findings,"recommendations":build_recommendations(findings),"interpretation_policy":["Classification uses explicit clip association and sequence-relative intervals.","Temporal overlap is not proof of masking or poor mix quality.","The engine does not inspect source media or verify sync.","Findings are review prompts, not automatic edit instructions."]}
-def render_markdown(report):
-    s=report["summary"]; lines=[f"# Split-Edit Report — {report['project_title']}","","## Summary","",f"- Picture clips: {s['picture_clip_count']}",f"- Audio segments: {s['audio_segment_count']}",f"- Picture boundaries: {s['transition_count']}",f"- J-cuts: {s['j_cut_count']}",f"- L-cuts: {s['l_cut_count']}",f"- Combined J+L: {s['combined_count']}",f"- Straight cuts: {s['straight_cut_count']}","","## Transition analysis",""]
-    for t in report["transitions"]: lines.append(f"- {t['from_clip']} -> {t['to_clip']} at {t['picture_cut_seconds']:.3f}s: {t['classification']}; incoming lead {t['incoming_audio_lead_seconds']:.3f}s; outgoing tail {t['outgoing_audio_tail_seconds']:.3f}s.")
-    lines += ["","## Dialogue continuity",""]
-    for b in report["dialogue_analysis"]["boundaries"]: lines.append(f"- {b['from_clip']} -> {b['to_clip']}: outgoing {b['outgoing_speakers']}; incoming {b['incoming_speakers']}; handoff overlap: {b['dialogue_handoff_overlap']}.")
-    lines += ["","## Findings",""]
-    if not report["findings"]: lines.append("No configured diagnostics were triggered.")
-    for f in report["findings"]: lines.append(f"- {f['severity'].upper()} — {f['code']}: {f['message']}")
-    lines += ["","## Editorial review options",""]
-    for r in report["recommendations"]:
-        lines += [f"### {r['finding_code']}",r["objective"]]; lines.extend(f"- {x}" for x in r["review_options"]); lines.append(f"- Caution: {r['caution']}")
-    lines += ["","## Interpretation policy",""]; lines.extend(f"- {x}" for x in report["interpretation_policy"])
-    return "\n".join(lines).rstrip()+"\n"
-def main(argv=None):
-    parser=argparse.ArgumentParser(description=__doc__); parser.add_argument("input",type=Path); parser.add_argument("--format",choices=("json","markdown"),default="json"); parser.add_argument("--profile",type=Path); parser.add_argument("--profile-name",default="neutral"); parser.add_argument("--output",type=Path); args=parser.parse_args(argv)
+from .jl_engine import analyze_project
+
+def render_markdown(report: dict) -> str:
+    c = report["classification_counts"]
+    lines = [
+        f"# J-Cut and L-Cut Analysis — {report['title']}", "",
+        f"- Sequence duration: {report['duration_seconds']:.3f}s",
+        f"- Picture clips: {report['shot_count']}",
+        f"- Audio segments: {report['audio_segment_count']}",
+        f"- Picture transitions: {report['transition_count']}",
+        f"- J cuts: {c['J']} | L cuts: {c['L']} | Combined J+L: {c['J+L']} | Straight/other: {c['NONE']}",
+        f"- Non-contiguous picture boundaries: {c['NON_CONTIGUOUS']}", "",
+        "> Classification is based on supplied audio-source annotations and timeline positions. It is not automatic media recognition.", "",
+        "## Transition analysis", ""
+    ]
+    for tr in report["transitions"]:
+        lines.append(f"### {tr['transition_id']} — {tr['classification']}")
+        lines.append(f"- Picture cut: {tr['picture_cut_seconds']:.3f}s")
+        lines.append(f"- Picture boundary contiguous: {tr['picture_boundary_is_contiguous']}")
+        for item in tr["j_cuts"]:
+            lines.append(f"- **J-cut** `{item['audio_segment_id']}` ({item['role']}): lead {item['lead']['duration_ms']:.1f}ms; audio continues {item['post_cut_continuation']['duration_ms']:.1f}ms after cut; source pre-roll check: {item['handle_sufficient']}")
+        for item in tr["l_cuts"]:
+            lines.append(f"- **L-cut** `{item['audio_segment_id']}` ({item['role']}): audio lags picture by {item['lag']['duration_ms']:.1f}ms; source post-roll check: {item['handle_sufficient']}")
+        for item in tr["other_audio_bridges"]:
+            lines.append(f"- Other-source bridge `{item['audio_segment_id']}` ({item['role']}); not classified as J/L.")
+        if not tr["j_cuts"] and not tr["l_cuts"] and not tr["other_audio_bridges"]:
+            lines.append("- No classified audio bridge.")
+        lines.append("")
+    lines.extend(["## Findings", ""])
+    if not report["findings"]:
+        lines.append("No configured review triggers were raised.")
+    for item in report["findings"]:
+        lines.append(f"- **{item['severity'].upper()} — {item['code']}**: {item['message']}")
+    lines.extend(["", "## Editorial review prompts", ""])
+    for item in report["recommendations"]:
+        lines.append(f"- **{item['transition_id']} ({item['classification']})**: {item['editorial_prompt']}")
+    lines.extend(["", "## Limitations", ""])
+    lines.extend(f"- {item}" for item in report["limitations"])
+    return chr(10).join(lines) + chr(10)
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path, help="J/L cut project JSON")
+    parser.add_argument("--format", choices=("json", "markdown"), default="markdown")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--settings", type=Path, help="Optional JSON diagnostic settings")
+    args = parser.parse_args(argv)
     try:
-        project=json.loads(args.input.read_text(encoding="utf-8")); profile=None
-        if args.profile:
-            data=json.loads(args.profile.read_text(encoding="utf-8")); profiles=data.get("profiles",data)
-            if args.profile_name not in profiles: raise ValueError(f"Unknown profile: {args.profile_name}")
-            profile=profiles[args.profile_name]
-        report=analyze_project(project,profile); content=json.dumps(report,indent=2,ensure_ascii=False)+"\n" if args.format=="json" else render_markdown(report)
-        if args.output: args.output.parent.mkdir(parents=True,exist_ok=True); args.output.write_text(content,encoding="utf-8")
-        else: sys.stdout.write(content)
+        project = json.loads(args.input.read_text(encoding="utf-8"))
+        settings = json.loads(args.settings.read_text(encoding="utf-8")) if args.settings else None
+        report = analyze_project(project, settings)
+        output = json.dumps(report, indent=2, ensure_ascii=False) + chr(10) if args.format == "json" else render_markdown(report)
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(output, encoding="utf-8")
+        else:
+            print(output, end="")
         return 0
-    except (OSError,ValueError,TypeError,KeyError,json.JSONDecodeError) as exc:
-        print(f"error: {exc}",file=sys.stderr); return 2
-if __name__=="__main__": raise SystemExit(main())
+    except (OSError, json.JSONDecodeError, ValueError, TypeError, KeyError) as exc:
+        parser.exit(2, f"error: {exc}" + chr(10))
+
+if __name__ == "__main__":
+    raise SystemExit(main())

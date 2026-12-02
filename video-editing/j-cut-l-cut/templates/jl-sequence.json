@@ -1,0 +1,73 @@
+{
+  "title": "Dialogue and location transition — J/L cut demonstration",
+  "duration_seconds": 18,
+  "frame_rate": 24,
+  "context": "Illustrative sequence: an incoming location is heard early, a previous speaker lingers over a reaction, and a later transition combines both directions.",
+  "shots": [
+    {
+      "id": "S01",
+      "start_seconds": 0,
+      "end_seconds": 5,
+      "scene_id": "SCENE_A"
+    },
+    {
+      "id": "S02",
+      "start_seconds": 5,
+      "end_seconds": 9,
+      "scene_id": "SCENE_B"
+    },
+    {
+      "id": "S03",
+      "start_seconds": 9,
+      "end_seconds": 13,
+      "scene_id": "SCENE_C"
+    },
+    {
+      "id": "S04",
+      "start_seconds": 13,
+      "end_seconds": 18,
+      "scene_id": "SCENE_D"
+    }
+  ],
+  "audio_segments": [
+    {
+      "id": "A01",
+      "source_shot_id": "S01",
+      "role": "dialogue",
+      "track_id": "A1",
+      "start_seconds": 1,
+      "end_seconds": 5,
+      "speaker_id": "speaker_a"
+    },
+    {
+      "id": "A02",
+      "source_shot_id": "S02",
+      "role": "dialogue",
+      "track_id": "A1",
+      "start_seconds": 4.5,
+      "end_seconds": 9.4,
+      "speaker_id": "speaker_b",
+      "available_preroll_seconds": 0.7
+    },
+    {
+      "id": "A03",
+      "source_shot_id": "S03",
+      "role": "dialogue",
+      "track_id": "A1",
+      "start_seconds": 9,
+      "end_seconds": 13.5,
+      "speaker_id": "speaker_c",
+      "available_postroll_seconds": 0.8
+    },
+    {
+      "id": "A04",
+      "source_shot_id": "S04",
+      "role": "dialogue",
+      "track_id": "A1",
+      "start_seconds": 12.6,
+      "end_seconds": 18,
+      "speaker_id": "speaker_d",
+      "available_preroll_seconds": 0.5
+    }
+  ]
+}

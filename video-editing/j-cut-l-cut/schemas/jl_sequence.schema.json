@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jl_sequence.schema.json",
+  "title": "J-cut and L-cut annotated sequence input",
+  "type": "object",
+  "required": [
+    "title",
+    "duration_seconds",
+    "shots",
+    "audio_segments"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "duration_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "frame_rate": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "context": {
+      "type": "string"
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "start_seconds",
+          "end_seconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "audio_segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "start_seconds",
+          "end_seconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_shot_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "role": {
+            "enum": [
+              "dialogue",
+              "production_sound",
+              "ambience",
+              "music",
+              "sound_effect",
+              "voiceover",
+              "other"
+            ]
+          },
+          "track_id": {
+            "type": "string"
+          },
+          "speaker_id": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "available_preroll_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "available_postroll_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fade_in_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fade_out_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "source_scene_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

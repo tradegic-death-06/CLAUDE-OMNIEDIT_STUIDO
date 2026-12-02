@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "jl_report.schema.json",
+  "title": "J-cut and L-cut analysis report",
+  "type": "object",
+  "required": [
+    "report_version",
+    "title",
+    "duration_seconds",
+    "frame_rate",
+    "shot_count",
+    "audio_segment_count",
+    "transition_count",
+    "classification_counts",
+    "transitions",
+    "findings",
+    "recommendations",
+    "analysis_settings",
+    "limitations"
+  ],
+  "properties": {
+    "report_version": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "duration_seconds": {
+      "type": "number"
+    },
+    "frame_rate": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "shot_count": {
+      "type": "integer"
+    },
+    "audio_segment_count": {
+      "type": "integer"
+    },
+    "transition_count": {
+      "type": "integer"
+    },
+    "classification_counts": {
+      "type": "object",
+      "required": [
+        "J",
+        "L",
+        "J+L",
+        "NONE",
+        "NON_CONTIGUOUS"
+      ]
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "analysis_settings": {
+      "type": "object"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

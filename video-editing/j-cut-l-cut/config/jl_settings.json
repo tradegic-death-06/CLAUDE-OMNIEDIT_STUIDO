@@ -1,0 +1,6 @@
+{
+  "picture_cut_tolerance_seconds": 0.001,
+  "minimum_bridge_review_seconds": 0.08,
+  "long_bridge_review_seconds": 4.0,
+  "dialogue_overlap_review": true
+}
