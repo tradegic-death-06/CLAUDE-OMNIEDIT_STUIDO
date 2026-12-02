@@ -22,7 +22,8 @@ class MusicTests(unittest.TestCase):
     def test_meter_map_changes_bar_grouping(self):
         result=analyze_music(timeline(2.5),{"tempo_map":[{"start_seconds":0,"end_seconds":4,"bpm":60,"offset_seconds":0}],"meter_map":[{"start_seconds":0,"end_seconds":2,"beats_per_bar":4,"unit":4,"beat_anchor_seconds":0},{"start_seconds":2,"end_seconds":4,"beats_per_bar":3,"unit":4,"beat_anchor_seconds":2}]})
         self.assertEqual(result["cuts"][0]["beats_per_bar"],3)
-        self.assertEqual(result["meter_map"][1]["unit"],4)\n    def test_subdivision_is_reported(self):
+        self.assertEqual(result["meter_map"][1]["unit"],4)
+    def test_subdivision_is_reported(self):
         result=analyze_music(timeline(0.25),{"bpm":120,"subdivision":2})
         self.assertEqual(result["cuts"][0]["subdivision_count"],2)
     def test_phrase_and_accent_context_is_reported(self):
