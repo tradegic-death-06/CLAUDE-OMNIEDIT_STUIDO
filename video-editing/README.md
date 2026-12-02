@@ -6,16 +6,19 @@ This collection contains the repository's video-editing skills and supporting re
 
 ### [Core Editing](./core-editing/README.md)
 
-An application-independent editorial intelligence skill. It is designed to help Claude reason like an experienced editor: understand the creative objective, assess available evidence, diagnose editorial problems, compare approaches, make deliberate recommendations, and protect project integrity.
+An application-independent editorial intelligence skill with an executable Python toolkit.
 
-Core Editing covers:
-- Editorial judgement, story, performance, rhythm, and audience experience.
-- Editing fundamentals, continuity, shot function, and transitions.
-- Adaptive professional workflows from brief and media preparation through review and handoff.
-- Timeline operations, trimming, synchronization, and safe editing practices.
-- Evidence boundaries, factual integrity, and non-destructive project handling.
+Core Editing includes:
+- Editorial judgement across story, performance, rhythm, continuity, and audience experience.
+- Media inventory with optional FFprobe stream inspection.
+- Technical validation for streams, duration, dimensions, and frame rate.
+- Filesystem-level project-folder auditing.
+- JSON and Markdown technical reports.
+- Automated tests, JSON configuration, and a report schema.
 
-The skill does not depend on slash commands or a rigid command system. Its primary entry point is [SKILL.md](./core-editing/SKILL.md), with detailed supporting material in [references](./core-editing/references/).
+The toolkit is read-only with respect to source media. Its project audit does not parse proprietary NLE project formats. The skill uses no slash-command architecture; Claude should reason and adapt to the project rather than operate as a fixed command machine.
+
+Entry point: [SKILL.md](./core-editing/SKILL.md). Implementation: [Python toolkit](./core-editing/scripts/core_editing.py).
 
 ## Scope
 
