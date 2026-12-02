@@ -4,6 +4,20 @@ This collection contains the repository's video-editing skills and supporting re
 
 ## Skills
 
+
+### [Story Structure](./story-structure/README.md)
+
+A narrative-development skill for designing, analyzing, and revising story architecture across fiction, documentary, interviews, education, commercial work, and short-form video.
+
+Story Structure includes:
+- Narrative architecture, central questions, and flexible structural models.
+- Beat mapping, turning-point analysis, and scene-function review.
+- Character goals, conflict, stakes, decisions, and change.
+- Pacing diagnostics based on structured scene and beat data.
+- Documentary evidence integrity and ethical representation.
+- A Python story-outline analyzer with JSON and Markdown reporting.
+- JSON schemas, format profiles, templates, and automated tests.
+
 ### [Core Editing](./core-editing/README.md)
 
 An application-independent editorial intelligence skill with an executable Python toolkit.
