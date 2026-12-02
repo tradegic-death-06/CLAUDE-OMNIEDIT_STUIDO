@@ -300,7 +300,7 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
             args.output.write_text(rendered, encoding="utf-8")
         else:
             sys.stdout.write(rendered)
-        return 1 if report["dependency_graph"]["errors"] or report["dependency_graph"]["has_cycle"] else 0
+        return 1 if (report["dependency_graph"]["errors"] or report["dependency_graph"]["has_cycle"] or report["dependency_graph"]["missing_dependencies"]) else 0
     except (ValueError, OSError) as exc:
         print(f"story-tools: error: {exc}", file=sys.stderr)
         return 2
