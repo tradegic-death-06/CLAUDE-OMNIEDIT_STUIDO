@@ -15,7 +15,7 @@ def diagnose(timeline: Dict[str,Any], rhythm: Dict[str,Any], tempo: Dict[str,Any
         if d>long: findings.append({"code":"LONG_SHOT_REVIEW","severity":"info","shot_ids":[shot["id"]],"duration_seconds":d,"message":"Review the shot's internal development and whether its full duration is purposeful."})
     if rhythm.get("pattern")=="regular" and rhythm.get("interval_count",0)>=4:
         findings.append({"code":"HIGHLY_REGULAR_CUT_PATTERN","severity":"info","message":"Cut intervals are unusually consistent; confirm that the regularity is intentional."})
-    if rhythm.get("alternation",{}).get("possible_alternation"):
+    if (rhythm.get("alternation") or {}).get("possible_alternation"):
         findings.append({"code":"POSSIBLE_ALTERNATING_RHYTHM","severity":"info","evidence":rhythm["alternation"],"message":"Short and long intervals appear to alternate; inspect whether the pattern is deliberate and expressive."})
     if rhythm.get("cluster_count",0):
         findings.append({"code":"CLUSTERED_CUT_ACTIVITY","severity":"info","evidence":rhythm.get("clusters"),"message":"A cluster of relatively short intervals occurs; review its relationship to action, information and release."})
