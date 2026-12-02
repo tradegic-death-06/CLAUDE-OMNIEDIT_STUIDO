@@ -1,38 +1,123 @@
 #!/usr/bin/env python3
-"""Compare supplied cut positions with a mathematically defined beat grid."""
+"""Compare cut positions with supplied tempo maps, meter, subdivisions and phrase cues.
+
+No audio is opened or analysed. All musical events must be supplied by the user or an
+external annotation process in sequence-relative seconds.
+"""
 from __future__ import annotations
 import math
-from typing import Any, Dict
+from typing import Any, Dict, List
 
-def analyze_music(timeline: Dict[str, Any], music: Dict[str, Any] | None) -> Dict[str, Any]:
+def _finite(value: Any, name: str, minimum: float | None=None) -> float:
+    if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(float(value)):
+        raise ValueError(f"{name} must be a finite number")
+    result=float(value)
+    if minimum is not None and result<minimum: raise ValueError(f"{name} must be >= {minimum}")
+    return result
+
+def _tempo_segments(music: Dict[str, Any], start: float, end: float) -> List[Dict[str, float]]:
+    raw=music.get("tempo_map")
+    if raw is None:
+        bpm=_finite(music.get("bpm"),"music.bpm",0.000001)
+        if bpm>400: raise ValueError("music.bpm must be <= 400")
+        offset=_finite(music.get("offset_seconds",0),"music.offset_seconds")
+        return [{"start_seconds":start,"end_seconds":end,"bpm":bpm,"offset_seconds":offset}]
+    if not isinstance(raw,list) or not raw: raise ValueError("music.tempo_map must be a non-empty array")
+    result=[]
+    for i,item in enumerate(raw):
+        if not isinstance(item,dict): raise ValueError(f"tempo_map[{i}] must be an object")
+        left=_finite(item.get("start_seconds"),f"tempo_map[{i}].start_seconds",0)
+        right=_finite(item.get("end_seconds"),f"tempo_map[{i}].end_seconds",0)
+        bpm=_finite(item.get("bpm"),f"tempo_map[{i}].bpm",0.000001)
+        if bpm>400 or right<=left: raise ValueError(f"tempo_map[{i}] has invalid range or BPM")
+        result.append({"start_seconds":left,"end_seconds":right,"bpm":bpm,
+            "offset_seconds":_finite(item.get("offset_seconds",left),f"tempo_map[{i}].offset_seconds")})
+    result.sort(key=lambda x:x["start_seconds"])
+    for a,b in zip(result,result[1:]):
+        if b["start_seconds"]<a["end_seconds"]-1e-9:
+            raise ValueError("tempo_map segments must not overlap")
+    return result
+
+def _segment_at(segments: List[Dict[str,float]], t: float) -> Dict[str,float]:
+    for segment in segments:
+        if segment["start_seconds"]-1e-9<=t<segment["end_seconds"]-1e-9: return segment
+    # For cuts on/outside boundaries use the nearest declared segment.
+    return min(segments,key=lambda s:min(abs(t-s["start_seconds"]),abs(t-s["end_seconds"])))
+
+def _nearest_grid(t: float, segment: Dict[str,float], beats_per_bar: int,
+                  subdivision: int) -> Dict[str,Any]:
+    beat_period=60.0/segment["bpm"]
+    step=beat_period/subdivision
+    index=round((t-segment["offset_seconds"])/step)
+    grid_time=segment["offset_seconds"]+index*step
+    beat_index=math.floor(index/subdivision)
+    sub_index=index%subdivision
+    return {"grid_time_seconds":grid_time,"offset_ms":(t-grid_time)*1000,
+        "beat_number":beat_index+1,"bar_number":math.floor(beat_index/beats_per_bar)+1,
+        "beat_in_bar":beat_index%beats_per_bar+1,"subdivision_index":sub_index+1,
+        "subdivision_count":subdivision}
+
+def analyze_music(timeline: Dict[str,Any], music: Dict[str,Any] | None) -> Dict[str,Any]:
     if not music:
-        return {"available":False,"reason":"No BPM/offset metadata supplied.",
-            "limitations":["No audio is analysed and no beats are detected automatically."]}
-    bpm=music.get("bpm"); offset=music.get("offset_seconds",0); beats_per_bar=music.get("beats_per_bar",4)
-    for value,name in ((bpm,"bpm"),(offset,"offset_seconds"),(beats_per_bar,"beats_per_bar")):
-        if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(float(value)):
-            raise ValueError(f"music.{name} must be a finite number")
-    if not 0<bpm<=400: raise ValueError("music.bpm must be > 0 and <= 400")
-    if beats_per_bar<=0 or int(beats_per_bar)!=beats_per_bar: raise ValueError("music.beats_per_bar must be a positive integer")
-    beat_period=60.0/float(bpm); rows=[]
-    for cut in timeline["cuts"]:
-        t=float(cut["time_seconds"]); beat_position=(t-float(offset))/beat_period
-        nearest_index=round(beat_position); beat_time=float(offset)+nearest_index*beat_period
-        error=t-beat_time; phase=nearest_index%int(beats_per_bar)
-        rows.append({"from_shot":cut["from_shot"],"to_shot":cut["to_shot"],
-            "cut_time_seconds":round(t,6),"nearest_beat_number":nearest_index+1,
-            "bar_number":math.floor(nearest_index/int(beats_per_bar))+1,
-            "beat_in_bar":phase+1,"nearest_beat_time_seconds":round(beat_time,6),
-            "offset_from_beat_ms":round(error*1000,2),"absolute_offset_ms":round(abs(error)*1000,2)})
-    tolerance=music.get("alignment_tolerance_ms",40)
-    if isinstance(tolerance,bool) or not isinstance(tolerance,(int,float)) or not math.isfinite(float(tolerance)) or tolerance<0:
-        raise ValueError("music.alignment_tolerance_ms must be a non-negative finite number")
-    errors=[r["absolute_offset_ms"] for r in rows]
-    return {"available":True,"bpm":float(bpm),"beat_period_seconds":round(beat_period,6),
-        "offset_seconds":float(offset),"beats_per_bar":int(beats_per_bar),
-        "alignment_tolerance_ms":float(tolerance),"cuts":rows,
-        "cuts_within_tolerance":sum(e<=tolerance for e in errors),
-        "mean_absolute_offset_ms":round(sum(errors)/len(errors),2) if errors else None,
-        "limitations":["This is a mathematical comparison against the supplied BPM and offset, not audio beat detection.",
-            "Tempo changes, swing, rubato, syncopation, and imperfect beat-grid metadata require manual review.",
-            "A cut off the beat may be intentional and can be more expressive than strict synchronization."]}
+        return {"available":False,"reason":"No musical timing metadata supplied.",
+            "limitations":["No audio is analysed and no beats or musical events are detected automatically."]}
+    start=float(timeline["start_seconds"]); end=float(timeline["end_seconds"])
+    segments=_tempo_segments(music,start,end)
+    meter=music.get("meter",{})
+    if not isinstance(meter,dict): raise ValueError("music.meter must be an object")
+    beats_per_bar=meter.get("beats_per_bar",music.get("beats_per_bar",4))
+    if isinstance(beats_per_bar,bool) or not isinstance(beats_per_bar,int) or beats_per_bar<1:
+        raise ValueError("beats_per_bar must be a positive integer")
+    subdivision=music.get("subdivision",1)
+    if isinstance(subdivision,bool) or not isinstance(subdivision,int) or subdivision not in (1,2,3,4,6,8):
+        raise ValueError("music.subdivision must be one of 1, 2, 3, 4, 6, or 8")
+    tolerance=_finite(music.get("alignment_tolerance_ms",40),"music.alignment_tolerance_ms",0)
+    accents=music.get("accents",[])
+    if not isinstance(accents,list): raise ValueError("music.accents must be an array")
+    accent_times=[]
+    for i,a in enumerate(accents):
+        if isinstance(a,dict): value=a.get("time_seconds")
+        else: value=a
+        accent_times.append(_finite(value,f"music.accents[{i}].time_seconds",0))
+    phrases=music.get("phrases",[])
+    if not isinstance(phrases,list): raise ValueError("music.phrases must be an array")
+    phrase_rows=[]
+    for i,p in enumerate(phrases):
+        if not isinstance(p,dict): raise ValueError(f"music.phrases[{i}] must be an object")
+        left=_finite(p.get("start_seconds"),f"music.phrases[{i}].start_seconds",0)
+        right=_finite(p.get("end_seconds"),f"music.phrases[{i}].end_seconds",0)
+        if right<=left: raise ValueError(f"music.phrases[{i}] end must exceed start")
+        phrase_rows.append({"id":str(p.get("id") or f"phrase-{i+1}"),"start_seconds":left,
+            "end_seconds":right,"label":p.get("label"),"function":p.get("function")})
+    cut_rows=[]
+    for cut in timeline.get("cuts",[]):
+        t=float(cut["time_seconds"]); segment=_segment_at(segments,t)
+        grid=_nearest_grid(t,segment,beats_per_bar,subdivision)
+        nearest_accent=min(accent_times,key=lambda x:abs(x-t)) if accent_times else None
+        nearest_phrase=min(phrase_rows,key=lambda p:min(abs(t-p["start_seconds"]),abs(t-p["end_seconds"]))) if phrase_rows else None
+        cut_rows.append({"from_shot":cut["from_shot"],"to_shot":cut["to_shot"],
+            "cut_time_seconds":round(t,6),"tempo_bpm":segment["bpm"],
+            "nearest_grid_time_seconds":round(grid["grid_time_seconds"],6),
+            "offset_from_grid_ms":round(grid["offset_ms"],3),
+            "absolute_offset_ms":round(abs(grid["offset_ms"]),3),
+            "bar_number":grid["bar_number"],"beat_in_bar":grid["beat_in_bar"],
+            "subdivision_index":grid["subdivision_index"],
+            "nearest_accent_seconds":nearest_accent,
+            "distance_to_accent_ms":round(abs(t-nearest_accent)*1000,3) if nearest_accent is not None else None,
+            "nearest_phrase_id":nearest_phrase["id"] if nearest_phrase else None,
+            "phrase_boundary_distance_ms":round(min(abs(t-nearest_phrase["start_seconds"]),abs(t-nearest_phrase["end_seconds"]))*1000,3) if nearest_phrase else None})
+    transitions=[]
+    for a,b in zip(segments,segments[1:]):
+        transitions.append({"time_seconds":b["start_seconds"],"from_bpm":a["bpm"],"to_bpm":b["bpm"],
+            "change_bpm":round(b["bpm"]-a["bpm"],4)})
+    errors=[x["absolute_offset_ms"] for x in cut_rows]
+    return {"available":True,"tempo_map":segments,"meter":{"beats_per_bar":beats_per_bar},
+        "subdivision":subdivision,"alignment_tolerance_ms":tolerance,"cuts":cut_rows,
+        "tempo_transitions":transitions,"phrase_annotations":phrase_rows,
+        "accent_count":len(accent_times),
+        "cuts_within_tolerance":sum(x<=tolerance for x in errors),
+        "mean_absolute_offset_ms":round(sum(errors)/len(errors),3) if errors else None,
+        "limitations":["Calculations use supplied BPM, offsets, accents and phrase annotations; they do not analyse the recording.",
+            "Tempo-map offsets define the local beat-grid anchor for each segment; confirm anchors at tempo changes.",
+            "Swing, rubato, expressive timing, pickups, polymeter and syncopation are not inferred.",
+            "A cut away from a beat, accent or phrase boundary may be intentional and musically stronger."]}
