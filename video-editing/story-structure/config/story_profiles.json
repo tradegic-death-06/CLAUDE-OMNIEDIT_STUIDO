@@ -1,41 +1,87 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "profiles": {
     "narrative_fiction": {
       "label": "Narrative fiction",
-      "review_dimensions": ["objective", "obstacle", "stakes", "choice", "consequence", "character_change"],
+      "review_dimensions": [
+        "objective",
+        "obstacle",
+        "stakes",
+        "choice",
+        "consequence",
+        "character_change"
+      ],
       "evidence_required": false,
       "notes": "Review cause-and-effect and character decisions; do not assume a mandatory act formula."
     },
     "documentary": {
       "label": "Documentary",
-      "review_dimensions": ["central_question", "evidence", "chronology", "point_of_view", "context", "consequence"],
+      "review_dimensions": [
+        "central_question",
+        "evidence",
+        "chronology",
+        "point_of_view",
+        "context",
+        "consequence"
+      ],
       "evidence_required": true,
       "notes": "Record source references and distinguish observed fact, testimony, inference, and proposal."
     },
     "interview": {
       "label": "Interview-led",
-      "review_dimensions": ["question_progression", "answer_context", "theme", "speaker_continuity", "meaning"],
+      "review_dimensions": [
+        "question_progression",
+        "answer_context",
+        "theme",
+        "speaker_continuity",
+        "meaning"
+      ],
       "evidence_required": true,
       "notes": "Preserve the speaker's intended meaning and context when selecting excerpts."
     },
     "educational": {
       "label": "Educational",
-      "review_dimensions": ["learning_objective", "prerequisites", "explanation", "demonstration", "practice", "recap"],
+      "review_dimensions": [
+        "learning_objective",
+        "prerequisites",
+        "explanation",
+        "demonstration",
+        "practice",
+        "recap"
+      ],
       "evidence_required": false,
       "notes": "Check conceptual progression and whether examples support the learning objective."
     },
     "commercial": {
       "label": "Commercial / promotional",
-      "review_dimensions": ["audience_need", "proposition", "proof", "differentiation", "action"],
+      "review_dimensions": [
+        "audience_need",
+        "proposition",
+        "proof",
+        "differentiation",
+        "action"
+      ],
       "evidence_required": true,
       "notes": "Substantiate factual product and performance claims."
     },
     "short_form": {
       "label": "Short-form",
-      "review_dimensions": ["orientation", "single_idea", "development", "payoff", "closure"],
+      "review_dimensions": [
+        "orientation",
+        "single_idea",
+        "development",
+        "payoff",
+        "closure"
+      ],
       "evidence_required": false,
       "notes": "Prioritize immediate comprehension rather than speed for its own sake."
     }
+  },
+  "advanced_diagnostics": {
+    "dependency_graph": "Check explicitly declared scene prerequisites and graph cycles.",
+    "beat_map": "Flatten scene and nested beat records while preserving authored order.",
+    "order_comparison": "Validate proposed sequences against declared prerequisites and optional chronology.",
+    "storyline_threads": "Track scene appearances and author-declared resolutions.",
+    "pacing_statistics": "Calculate descriptive duration statistics without artistic scoring."
   }
 }
