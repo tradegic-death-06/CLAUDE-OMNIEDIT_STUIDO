@@ -56,7 +56,7 @@ def render_markdown(report: Dict[str,Any]) -> str:
         f"- Clustered runs: {rhythm.get('cluster_count',0)}","",
         "## Musical timing","",f"- Supplied music metadata: {music.get('available',False)}"]
     if music.get("available"):
-        lines += [f"- Tempo segments: {len(music['tempo_map'])}",f"- Meter: {music['meter']['beats_per_bar']}/4 (beats per bar)",
+        lines += [f"- Tempo segments: {len(music['tempo_map'])}",f"- Meter: {music['meter']['beats_per_bar']}/{music['meter']['unit']}",
             f"- Subdivision: {music['subdivision']}",f"- Annotated phrases: {len(music['phrase_annotations'])}",
             f"- Tempo transitions: {len(music['tempo_transitions'])}"]
     lines += ["","## Performance timing","",f"- Annotated events: {performance['marker_count']}",
