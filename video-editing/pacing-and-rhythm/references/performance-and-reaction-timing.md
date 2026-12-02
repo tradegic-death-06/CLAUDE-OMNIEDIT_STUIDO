@@ -2,28 +2,32 @@
 
 ## Performance has its own rhythm
 
-Actors and real participants create timing through speech, breath, listening, gesture, movement, hesitation, and changes in attention. The cut should respond to the performance rather than impose a uniform template.
+Actors and real participants create timing through speech, breath, listening, gesture, movement, hesitation and shifts of attention. Editing can refine this rhythm, but mechanical tightening can damage a performance. The pauses before and after words may carry intention and interpretation, not merely unused time.
 
-## Editorial markers
+## Annotation types
 
-The timeline input accepts human-supplied markers:
+The timeline accepts pause, reaction, gesture, line_end, emphasis, breath, dialogue_start, dialogue_end, overlap and other.
 
-- `pause`: an annotated pause or held moment.
-- `reaction`: a response the editor wants to inspect.
-- `gesture`: a physical action or gesture.
-- `line_end`: the end of a spoken line or thought.
-- `emphasis`: an annotated verbal or physical emphasis.
-- `breath`: a breath that may matter to continuity or performance.
-- `other`: a project-specific review cue.
+Each marker uses sequence-relative seconds and may include duration_seconds, speaker_id, shot_id and a note. Project-level and shot-level annotations are accepted. The analysis reports marker proximity to cuts and cuts that fall inside annotated events.
 
-Markers use sequence-relative seconds. They can be attached at project level or nested under a shot. A marker near a cut is surfaced for review, but proximity does not prove that the edit is incorrect.
+## Dialogue editing workflow
 
-## Editing dialogue
+Before tightening dialogue, identify:
+1. the complete thought and its factual or dramatic meaning;
+2. the speaker's delivery and intended emphasis;
+3. the listener's response and the point of view of the scene;
+4. pauses, breaths, interruptions and overlaps that affect meaning;
+5. whether the audience needs to see the listener while hearing the speaker;
+6. whether the proposed edit changes certainty, intent, chronology or apparent reaction.
 
-Before tightening dialogue, identify the complete thought and its meaning, speaker delivery, listener response, overlap, interruption, breath, and meaningful pauses. Determine whether the edit changes emphasis, certainty, or apparent intent, and whether the audience needs to see the listener while hearing the speaker.
+Compare the full exchange, not isolated waveform fragments. Preserve source references and flag edits that could misrepresent factual testimony or documentary context.
 
-Do not assemble a sentence from unrelated fragments or remove context in a way that changes meaning. For factual work, retain source references and flag potentially misleading edits.
+## Reaction timing
 
-## Marker accuracy
+A reaction may carry the dramatic information of a scene even when another person is speaking. Consider whether picture should remain on the speaker, move to the listener before the line ends, or hold after the line. There is no universal frame offset: the decision depends on performance, point of view, sound continuity and intended audience understanding.
 
-Markers are only as reliable as their annotations. Keep the timebase consistent with the sequence, document whether times refer to source or sequence time, and avoid mixing them. This toolkit expects sequence-relative seconds. It does not parse source timecode or automatically synchronize transcript annotations.
+## Marker accuracy and limits
+
+Markers are only as reliable as their annotations. Keep the timebase consistent with the sequence; do not mix source timecode and sequence-relative seconds. Duration annotations should represent the event span intended for review, not an assumed objective truth.
+
+The toolkit does not transcribe dialogue, diarize speakers, infer emotion, identify breaths or determine whether a pause is meaningful. A cut inside an event is a prompt to review, not proof of an error.
