@@ -1,21 +1,21 @@
 """Command-line and report rendering entry point."""
 from __future__ import annotations
-
 import argparse
 import json
 from pathlib import Path
-
 from .emotional_engine import analyze_project
 
-
 def render_markdown(report: dict) -> str:
+    intensity = report["intensity"]
     lines = [
         f"# Emotional Beat Building Report — {report['title']}", "",
         f"- Duration: {report['duration_seconds']:.3f} seconds",
         f"- Annotated beats: {report['beat_count']}",
         f"- Sequence shape: {report['progression']['sequence_shape']}",
-        f"- Duration-weighted intensity: {report['intensity']['duration_weighted_mean']:.2f}/10",
-        f"- Annotated peak: {report['progression'].get('annotated_peak_beat', 'n/a')}", "",
+        f"- Annotated-time weighted intensity: {intensity['duration_weighted_mean']:.2f}/10",
+        f"- Annotation coverage: {intensity['annotation_coverage_ratio']:.1%}",
+        f"- Annotated peak(s): {', '.join(report['progression'].get('annotated_peak_beats', [])) or 'n/a'}", "",
+        "> Intensity and emotion labels are editorial annotations, not audience measurements.", "",
         "## Emotional beats", ""
     ]
     for beat in report["beats"]:
@@ -23,9 +23,9 @@ def render_markdown(report: dict) -> str:
             f"### {beat['id']} — {', '.join(beat['emotions'])}",
             f"- Time: {beat['start_seconds']:.3f}–{beat['end_seconds']:.3f}s",
             f"- Intensity: {beat['intensity']:.1f}/10",
+            f"- Narrative function: {beat.get('narrative_function', 'Not supplied')}",
             f"- Purpose: {beat.get('purpose', 'Not supplied')}",
-            f"- Performance annotations: {len(beat.get('performance', []))}",
-            ""
+            f"- Performance annotations: {len(beat.get('performance', []))}", ""
         ])
     lines.extend(["## Transitions", ""])
     for item in report["transitions"]:
@@ -33,6 +33,9 @@ def render_markdown(report: dict) -> str:
             f"- **{item['from_beat']} → {item['to_beat']}**: {item['transition_type']} "
             f"(intensity Δ {item['intensity_delta']:+.1f}; gap {item['gap_seconds']:.2f}s)"
         )
+        if item.get("profile_shift"):
+            shift = item["profile_shift"]
+            lines.append(f"  - Configured profile shift: valence {shift['valence_delta']:+.2f}, arousal {shift['arousal_delta']:+.2f}")
     lines.extend(["", "## Findings", ""])
     if not report["findings"]:
         lines.append("No configured structural review triggers were found.")
@@ -46,7 +49,6 @@ def render_markdown(report: dict) -> str:
     lines.append("")
     return "\n".join(lines)
 
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analyse a human-annotated emotional editing sequence.")
     parser.add_argument("input", type=Path)
@@ -56,21 +58,23 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         project = json.loads(args.input.read_text(encoding="utf-8"))
-        profiles, settings = {}, {}
+        profiles, settings = None, {}
         if args.profiles:
             config = json.loads(args.profiles.read_text(encoding="utf-8"))
+            if not isinstance(config, dict):
+                raise ValueError("Profile configuration must be a JSON object.")
             profiles = config.get("default_emotions", {})
             settings = config.get("diagnostics", {})
         report = analyze_project(project, profiles, settings)
         rendered = json.dumps(report, indent=2, ensure_ascii=False) if args.format == "json" else render_markdown(report)
         if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(rendered + ("" if rendered.endswith("\n") else "\n"), encoding="utf-8")
         else:
             print(rendered)
         return 0
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         parser.exit(2, f"error: {exc}\n")
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
