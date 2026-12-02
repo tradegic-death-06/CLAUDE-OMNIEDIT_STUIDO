@@ -1,0 +1,14 @@
+{
+  "scene_id": "S01",
+  "title": "Scene title",
+  "storyline": "Main / subplot / thematic / explanatory",
+  "point_of_view": "Whose experience or information anchors the scene?",
+  "objective": "What is being pursued or established?",
+  "obstacle_or_question": "What creates uncertainty, resistance, or interest?",
+  "observable_action_or_information": "What actually happens or is revealed?",
+  "change": "What is different by the end?",
+  "consequence": "Why does the next scene follow or become necessary?",
+  "evidence_or_source_references": [],
+  "estimated_duration_seconds": null,
+  "editorial_notes": ""
+}
