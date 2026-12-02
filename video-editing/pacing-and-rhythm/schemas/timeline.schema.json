@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pacing-and-rhythm/timeline.schema.json",
+  "title": "Pacing and Rhythm Timeline Input",
+  "type": "object",
+  "required": ["title", "shots"],
+  "properties": {
+    "title": {"type": "string", "minLength": 1},
+    "frame_rate": {"oneOf": [{"type": "number", "exclusiveMinimum": 0}, {"type": "string"}]},
+    "analysis_window_seconds": {"type": "number", "exclusiveMinimum": 0},
+    "performance_boundary_window_seconds": {"type": "number", "minimum": 0},
+    "music": {"type": "object", "required": ["bpm"], "properties": {
+      "bpm": {"type": "number", "exclusiveMinimum": 0, "maximum": 400},
+      "offset_seconds": {"type": "number"}, "beats_per_bar": {"type": "integer", "minimum": 1},
+      "alignment_tolerance_ms": {"type": "number", "minimum": 0}}, "additionalProperties": true},
+    "shots": {"type": "array", "minItems": 1, "items": {"type": "object",
+      "required": ["id", "start_seconds", "end_seconds"], "properties": {
+        "id": {"type": "string", "minLength": 1}, "start_seconds": {"type": "number", "minimum": 0},
+        "end_seconds": {"type": "number", "exclusiveMinimum": 0}, "scene_id": {"type": "string"},
+        "function": {"type": "string"}, "performance_markers": {"type": "array", "items": {"$ref": "#/$defs/performanceMarker"}}},
+      "additionalProperties": true}},
+    "sections": {"type": "array", "items": {"$ref": "#/$defs/section"}},
+    "performance_markers": {"type": "array", "items": {"$ref": "#/$defs/performanceMarker"}}
+  },
+  "$defs": {
+    "section": {"type": "object", "required": ["start_seconds", "end_seconds"], "properties": {
+      "id": {"type": "string"}, "start_seconds": {"type": "number"}, "end_seconds": {"type": "number"},
+      "goal": {"type": "string"}, "desired_pacing": {"type": "string"}}, "additionalProperties": true},
+    "performanceMarker": {"type": "object", "required": ["time_seconds", "type"], "properties": {
+      "id": {"type": "string"}, "shot_id": {"type": "string"}, "time_seconds": {"type": "number", "minimum": 0},
+      "type": {"enum": ["pause", "reaction", "gesture", "line_end", "emphasis", "breath", "other"]},
+      "note": {"type": "string"}}, "additionalProperties": true}
+  },
+  "additionalProperties": true
+}
