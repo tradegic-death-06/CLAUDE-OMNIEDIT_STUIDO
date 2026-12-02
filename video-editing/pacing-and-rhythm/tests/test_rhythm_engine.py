@@ -2,14 +2,28 @@ import unittest
 from scripts.timeline_engine import normalize_timeline
 from scripts.rhythm_engine import analyze_rhythm
 
+def timeline(durations):
+    shots=[]; cursor=0.0
+    for i,duration in enumerate(durations):
+        shots.append({"id":str(i),"start_seconds":cursor,"end_seconds":cursor+duration})
+        cursor+=duration
+    return normalize_timeline({"shots":shots})
+
 class RhythmTests(unittest.TestCase):
     def test_regular_intervals_are_described(self):
-        t=normalize_timeline({"shots":[{"id":str(i),"start_seconds":i*2,"end_seconds":(i+1)*2} for i in range(5)]})
-        result=analyze_rhythm(t)
+        result=analyze_rhythm(timeline([2,2,2,2,2]))
         self.assertEqual(result["pattern"],"regular")
         self.assertEqual(result["interval_count"],3)
     def test_insufficient_data_is_explicit(self):
-        t=normalize_timeline({"shots":[{"id":"a","start_seconds":0,"end_seconds":1},{"id":"b","start_seconds":1,"end_seconds":2}]})
-        self.assertEqual(analyze_rhythm(t)["pattern"],"insufficient_data")
+        self.assertEqual(analyze_rhythm(timeline([1,1]))["pattern"],"insufficient_data")
+    def test_alternation_is_detected_as_a_review_prompt(self):
+        result=analyze_rhythm(timeline([1,3,1,3,1,3]))
+        self.assertTrue(result["alternation"]["possible_alternation"])
+    def test_clusters_are_reported(self):
+        result=analyze_rhythm(timeline([4,0.5,0.5,0.5,4]))
+        self.assertGreaterEqual(result["cluster_count"],1)
+    def test_no_universal_quality_score_is_emitted(self):
+        result=analyze_rhythm(timeline([1,2,1,2,1]))
+        self.assertNotIn("quality_score",result)
 
 if __name__=="__main__": unittest.main()
