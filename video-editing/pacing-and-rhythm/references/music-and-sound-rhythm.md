@@ -1,36 +1,59 @@
 # Music and Sound Rhythm
 
-## Beat grid versus musical phrase
+## Separate musical time dimensions
 
-BPM defines a nominal beat interval: `60 / BPM` seconds per beat. A bar contains a meter-dependent number of beats. These calculations locate possible synchronization points when tempo and offset are known.
+Pulse, tempo, meter, beat subdivision and rhythm describe related but distinct aspects of musical timing. Tempo describes the rate of the pulse; meter groups beats into recurring units; subdivisions divide beats into smaller positions. Accent structure and larger phrase may matter more to an edit than the nearest beat alone.
 
-A beat grid is not complete musical analysis. Recordings may contain tempo drift, rubato, swing, syncopation, pickups, changing meter, or an incorrectly estimated offset. The bundled tool compares cut positions to a user-supplied constant-tempo grid; it does not listen to audio or detect beats.
+A beat grid is a reference, not an instruction. Cuts ahead of, behind or between beats can create anticipation, syncopation, resistance or a more natural relationship to action.
 
-## Levels of synchronization
+## Supported metadata model
 
-- **Beat:** a local pulse point.
-- **Subdivision:** a division of the beat, such as eighth or sixteenth notes.
-- **Bar:** a metrical grouping of beats.
-- **Phrase:** a larger musical unit whose beginning, development, cadence, or transition may matter more than a single beat.
-- **Musical event:** a fill, accent, drop, sustained note, instrumentation change, or ending.
+The analysis accepts either one constant tempo or a piecewise tempo map.
 
-A cut on a beat can feel strong, but cuts before or after a beat can create anticipation, syncopation, resistance, or a more natural relationship to action. Compare alternatives instead of forcing all cuts onto downbeats.
+Constant-tempo example:
+
+~~~json
+{"bpm":96,"offset_seconds":0,"beats_per_bar":4,"alignment_tolerance_ms":40}
+~~~
+
+Tempo-map example:
+
+~~~json
+{
+  "tempo_map": [
+    {"start_seconds":0,"end_seconds":16,"bpm":96,"offset_seconds":0},
+    {"start_seconds":16,"end_seconds":32,"bpm":108,"offset_seconds":16}
+  ],
+  "meter":{"beats_per_bar":4,"unit":4},
+  "subdivision":2
+}
+~~~
+
+Each segment's offset is the local beat-grid anchor. Confirm the anchor against the exact music edit, particularly at tempo changes. Segments must not overlap. The implementation uses piecewise constant tempo within each segment; it does not model continuous tempo curves.
+
+Supported subdivisions per beat are 1, 2, 3, 4, 6 and 8. They represent equal divisions for grid comparison, not a complete model of swing or expressive performance.
+
+## Accents and phrases
+
+Accents are supplied event timestamps. Phrase annotations provide start/end boundaries and optional labels or functions. These annotations may describe a pickup, build, cadence, drop, transition or release, but the engine does not infer those events from audio.
+
+Use phrase boundaries to ask whether a visual or narrative turn aligns with the larger musical shape. Do not treat proximity as proof of synchronization quality.
 
 ## Sound-led editing
 
-Picture rhythm should be evaluated alongside dialogue, ambience, effects, and music. A J-cut introduces the next scene's sound before its picture; an L-cut lets current scene sound continue over the next picture. These overlaps can smooth a transition, create anticipation, or connect spaces. They can also confuse time or location if used without a clear relationship.
+Picture rhythm should be evaluated alongside dialogue, ambience, effects and music. A J-cut introduces the next scene's sound before its picture; an L-cut lets current scene sound continue over the next picture. Such overlaps can create anticipation or continuity, but can also confuse time or location if the relationship is unclear.
 
-Dialogue rhythm is shaped by breaths, turn-taking, pauses, emphasis, overlap, and the audience's need to process information. Avoid trimming breaths or gaps mechanically. Listen to the complete exchange and preserve meaning.
+Dialogue rhythm is shaped by breaths, turn-taking, pauses, emphasis and the audience's need to process information. Avoid trimming gaps mechanically. Listen to the complete exchange and preserve meaning.
 
 ## Practical workflow
 
-1. Confirm music version, tempo map, offset, meter, and tempo changes.
-2. Mark major phrases and musical events manually where relevant.
-3. Place picture cuts against action, performance, and story events first.
-4. Compare on-beat, ahead-of-beat, behind-the-beat, and phrase-boundary alternatives.
-5. Check dialogue intelligibility, ambience continuity, and sound bridges.
+1. Confirm the exact music version, tempo, meter, offset and any tempo changes.
+2. Mark important accents and phrase boundaries manually.
+3. Place picture cuts against action, performance and story events.
+4. Compare on-grid, ahead-of-grid, behind-grid and phrase-boundary alternatives.
+5. Check dialogue intelligibility, ambience continuity and sound bridges.
 6. Rewatch and listen without relying on marker lines alone.
 
-## Technical caution
+## Technical boundaries
 
-The current implementation models a single constant BPM and offset. Do not represent a tempo-changing track with one BPM value and present the output as exact. Extend the model only with explicit requirements and tests.
+The tool does not inspect audio, detect beats, estimate BPM, verify the tempo map, detect musical accents or infer phrasing. Tempo changes, swing, rubato, syncopation, polymeter and expressive microtiming require listening and human annotation.
