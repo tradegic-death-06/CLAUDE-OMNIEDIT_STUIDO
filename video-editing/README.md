@@ -15,7 +15,8 @@ Story Structure includes:
 - Character goals, conflict, stakes, decisions, and change.
 - Pacing diagnostics based on structured scene and beat data.
 - Documentary evidence integrity and ethical representation.
-- A Python story-outline analyzer with JSON and Markdown reporting.
+- Python outline validation and JSON/Markdown reporting.
+- Advanced Python diagnostics for dependency graphs, beat maps, scene-order constraints, story-thread coverage, and duration statistics.
 - JSON schemas, format profiles, templates, and automated tests.
 
 ### [Core Editing](./core-editing/README.md)
