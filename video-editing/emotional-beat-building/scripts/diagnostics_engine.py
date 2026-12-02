@@ -1,14 +1,12 @@
 """Evidence-linked diagnostics; findings are review prompts, never automatic edit orders."""
 from __future__ import annotations
 import math
-
 DEFAULTS = {
     "minimum_gap_review_seconds": 0.5, "intensity_spike_delta": 4,
     "short_transition_window_seconds": 3, "peak_neighbour_window_seconds": 5,
     "minimum_annotation_coverage_ratio": 0.65, "high_intensity_threshold": 7,
     "minimum_profile_valence_shift": 0.8
 }
-
 def diagnose(project: dict, beats: list[dict], transitions: list[dict], settings: dict) -> list[dict]:
     cfg = {**DEFAULTS, **(settings or {})}
     for key, value in cfg.items():
@@ -22,13 +20,13 @@ def diagnose(project: dict, beats: list[dict], transitions: list[dict], settings
     by_id = {b["id"]: b for b in beats}
     for left, right in zip(beats, beats[1:]):
         gap = round(right["start_seconds"] - left["end_seconds"], 3)
-        if gap >= cfg["minimum_gap_review_seconds"]:
+        if gap > 0 and gap >= cfg["minimum_gap_review_seconds"]:
             add("EMOTIONAL_GAP", "review", "An interval between annotated beats has no declared emotional beat.", {
                 "after_beat": left["id"], "before_beat": right["id"], "gap_seconds": gap})
     for transition in transitions:
         left, right = by_id[transition["from_beat"]], by_id[transition["to_beat"]]
-        if transition["transition_type"] == "emotional_reversal_or_contrast" and not transition["transition_rationale"]:
-            add("UNEXPLAINED_EMOTIONAL_REVERSAL", "review", "The emotion set changes without a supplied transition rationale.", {
+        if (transition["emotions_leaving"] or transition["emotions_entering"]) and not transition["transition_rationale"]:
+            add("UNEXPLAINED_EMOTIONAL_REVERSAL", "review", "The declared emotion set changes without a supplied transition rationale.", {
                 "from_beat": left["id"], "to_beat": right["id"],
                 "emotions_leaving": transition["emotions_leaving"], "emotions_entering": transition["emotions_entering"]})
         interval = right["start_seconds"] - left["start_seconds"]
@@ -58,7 +56,7 @@ def diagnose(project: dict, beats: list[dict], transitions: list[dict], settings
         add("FLAT_INTENSITY_WITH_MOOD_CHANGES", "info", "Emotion labels change while every beat has identical intensity; verify that the scale is being used independently of emotion identity.", {
             "beat_ids": [b["id"] for b in beats], "intensity": beats[0]["intensity"]})
     resolution = project.get("intended_resolution")
-    if resolution in {"release", "resolved"} and beats[-1]["intensity"] >= cfg["high_intensity_threshold"]:
+    if isinstance(resolution, str) and resolution in {"release", "resolved"} and beats[-1]["intensity"] >= cfg["high_intensity_threshold"]:
         add("ENDING_WITHOUT_ANNOTATED_RELEASE", "review", "The declared ending intention is resolved/release, but the final beat remains highly intense.", {
             "final_beat": beats[-1]["id"], "final_intensity": beats[-1]["intensity"], "intended_resolution": resolution})
     for beat in beats:

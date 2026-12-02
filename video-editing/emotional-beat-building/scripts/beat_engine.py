@@ -6,6 +6,32 @@ from typing import Any
 def _finite_number(value: Any) -> bool:
     return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
 
+def normalize_sections(project: dict[str, Any]) -> list[dict[str, Any]]:
+    raw = project.get("sections", [])
+    if not isinstance(raw, list):
+        raise ValueError("sections must be a list.")
+    duration = project["duration_seconds"]
+    output, seen = [], set()
+    previous_end = 0.0
+    for index, section in enumerate(raw):
+        if not isinstance(section, dict):
+            raise ValueError(f"Section {index} must be an object.")
+        ident = section.get("id")
+        start, end = section.get("start_seconds"), section.get("end_seconds")
+        if not isinstance(ident, str) or not ident.strip() or ident in seen:
+            raise ValueError(f"Section {index} needs a unique, non-empty id.")
+        if not _finite_number(start) or not _finite_number(end) or start < 0 or end <= start or end > duration:
+            raise ValueError(f"Section {ident} has invalid boundaries.")
+        if index and start < previous_end:
+            raise ValueError("Sections must be ordered and must not overlap.")
+        if "purpose" in section and not isinstance(section["purpose"], str):
+            raise ValueError(f"Section {ident}.purpose must be a string.")
+        seen.add(ident)
+        output.append({**section, "start_seconds": float(start), "end_seconds": float(end),
+                       "duration_seconds": float(end-start)})
+        previous_end = end
+    return output
+
 def normalize_beats(project: dict[str, Any]) -> list[dict[str, Any]]:
     if not isinstance(project, dict):
         raise ValueError("Project must be a JSON object.")
@@ -53,10 +79,9 @@ def normalize_beats(project: dict[str, Any]) -> list[dict[str, Any]]:
             if field in beat and not isinstance(beat[field], str):
                 raise ValueError(f"{ident}.{field} must be a string.")
         relationship = beat.get("audiovisual_relationship", "unspecified")
-        if relationship not in {"reinforces", "counterpoint", "complicates", "unspecified"}:
+        if not isinstance(relationship, str) or relationship not in {"reinforces", "counterpoint", "complicates", "unspecified"}:
             raise ValueError(f"{ident}.audiovisual_relationship has an unsupported value.")
-        markers = beat.get("performance", [])
-        for marker in markers:
+        for marker in beat.get("performance", []):
             if not isinstance(marker, dict):
                 raise ValueError(f"{ident}.performance entries must be objects.")
             t, kind = marker.get("time_seconds"), marker.get("type")
@@ -70,7 +95,7 @@ def normalize_beats(project: dict[str, Any]) -> list[dict[str, Any]]:
             if "note" in marker and not isinstance(marker["note"], str):
                 raise ValueError(f"Performance marker note in {ident} must be a string.")
         beat["emotions"] = normalized
-        beat["duration_seconds"] = float(end - start)
+        beat["duration_seconds"] = float(end-start)
         beat["start_seconds"], beat["end_seconds"] = float(start), float(end)
         beat["intensity"] = float(intensity)
         beat["audiovisual_relationship"] = relationship
