@@ -85,9 +85,69 @@
           },
           "notes": {
             "type": "string"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Scene IDs that are editorial prerequisites for this scene."
+          },
+          "event_date": {
+            "type": "string",
+            "description": "Source-supported event date in sortable ISO 8601 form when known."
+          },
+          "threads": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Storyline or thematic thread labels present in this scene."
+          },
+          "beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string"
+                },
+                "function": {
+                  "type": "string"
+                },
+                "duration_seconds": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "additionalProperties": true
+            }
           }
         },
         "additionalProperties": true
+      }
+    },
+    "preserve_chronology": {
+      "type": "boolean",
+      "description": "When true, validate proposed scene orders against event_date values. Leave false for intentional non-linear presentation."
+    },
+    "thread_resolutions": {
+      "type": "object",
+      "description": "Optional author-declared outcomes for named story threads.",
+      "additionalProperties": {
+        "type": "string"
       }
     }
   },
