@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "boundary",
+    "overall_score",
+    "confidence",
+    "dimensions",
+    "diagnostics"
+  ],
+  "properties": {
+    "boundary": {
+      "type": "string"
+    },
+    "overall_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "dimensions": {
+      "type": "object"
+    },
+    "diagnostics": {
+      "type": "array"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "title": "Clockwork — graphic and audio correspondence",
+  "frame_rate": 24,
+  "context": "Expressive transition linking circular forms and a ticking motif.",
+  "shots": [
+    {
+      "id": "SHOT_A",
+      "time_seconds": 0,
+      "features": {
+        "shape_tags": [
+          "circle",
+          "radial"
+        ],
+        "center": [
+          0.49,
+          0.5
+        ],
+        "scale": 0.3,
+        "dominant_colours": [
+          "#D98B35",
+          "#172A44"
+        ],
+        "action_phase": 0.48,
+        "motion_vector": [
+          1,
+          0
+        ],
+        "subject_ids": [
+          "wheel_A"
+        ],
+        "eyeline_vector": [
+          0,
+          -1
+        ],
+        "eyeline_target": "offscreen_clock",
+        "framing": "close_up",
+        "semantic_tags": [
+          "time",
+          "pressure"
+        ],
+        "audio_motifs": [
+          "metallic_tick"
+        ]
+      }
+    },
+    {
+      "id": "SHOT_B",
+      "time_seconds": 4.8,
+      "features": {
+        "shape_tags": [
+          "circle",
+          "radial"
+        ],
+        "center": [
+          0.51,
+          0.49
+        ],
+        "scale": 0.31,
+        "dominant_colours": [
+          "#D58C38",
+          "#192B45"
+        ],
+        "action_phase": 0.5,
+        "motion_vector": [
+          0.96,
+          0.08
+        ],
+        "subject_ids": [
+          "clock_B"
+        ],
+        "eyeline_vector": [
+          0,
+          -1
+        ],
+        "eyeline_target": "offscreen_clock",
+        "framing": "close_up",
+        "semantic_tags": [
+          "time",
+          "deadline"
+        ],
+        "audio_motifs": [
+          "metallic_tick"
+        ]
+      }
+    },
+    {
+      "id": "SHOT_C",
+      "time_seconds": 7.2,
+      "intentional_contrast": true,
+      "features": {
+        "shape_tags": [
+          "rectangle",
+          "vertical"
+        ],
+        "center": [
+          0.5,
+          0.5
+        ],
+        "scale": 0.65,
+        "dominant_colours": [
+          "#202020",
+          "#B5A58C"
+        ],
+        "action_phase": 0.12,
+        "motion_vector": [
+          -1,
+          0
+        ],
+        "subject_ids": [
+          "door_C"
+        ],
+        "eyeline_target": "hallway",
+        "framing": "medium",
+        "semantic_tags": [
+          "escape",
+          "revelation"
+        ],
+        "audio_motifs": [
+          "door_latch"
+        ]
+      }
+    }
+  ]
+}

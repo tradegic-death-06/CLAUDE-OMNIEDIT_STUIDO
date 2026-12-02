@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "title",
+    "profile",
+    "candidate_count",
+    "candidates"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "candidate_count": {
+      "type": "integer"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "match-candidate.schema.json"
+      }
+    }
+  }
+}
