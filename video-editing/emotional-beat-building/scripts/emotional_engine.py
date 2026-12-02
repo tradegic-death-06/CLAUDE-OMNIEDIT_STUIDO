@@ -13,7 +13,8 @@ from .recommendation_engine import build_recommendations
 
 def analyze_project(project: dict, profiles: dict | None = None, settings: dict | None = None) -> dict:
     beats = normalize_beats(project)
-    profiles = profiles or {}
+    if profiles is None:
+        profiles = project.get("emotion_profiles", {})
     settings = settings or {}
     transitions = analyze_transitions(beats, profiles)
     intensity = analyze_intensity(beats)
