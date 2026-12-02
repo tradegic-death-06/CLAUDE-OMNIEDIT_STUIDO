@@ -27,7 +27,11 @@ def render_markdown(report: dict) -> str:
             f"- Purpose: {beat.get('purpose', 'Not supplied')}",
             f"- Performance annotations: {len(beat.get('performance', []))}", ""
         ])
-    lines.extend(["## Transitions", ""])
+    if report.get("sections"):
+        lines.extend(["## Sequence sections", ""])
+        for section in report["sections"]:
+            lines.append(f"- **{section['id']}** ({section['start_seconds']:.2f}–{section['end_seconds']:.2f}s): {section.get('purpose', 'No purpose supplied')}; beats: {', '.join(section['beat_ids']) or 'none'}")
+    lines.extend(["", "## Transitions", ""])
     for item in report["transitions"]:
         lines.append(
             f"- **{item['from_beat']} → {item['to_beat']}**: {item['transition_type']} "
