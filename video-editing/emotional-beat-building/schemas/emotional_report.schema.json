@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "emotional-beat-building/emotional_report.schema.json",
+  "title": "Emotional Analysis Report",
+  "type": "object",
+  "required": ["report_version", "title", "duration_seconds", "beat_count", "beats", "progression", "transitions", "intensity", "findings", "recommendations"],
+  "properties": {
+    "report_version": {"type": "string"},
+    "title": {"type": "string"},
+    "duration_seconds": {"type": "number"},
+    "beat_count": {"type": "integer"},
+    "beats": {"type": "array", "items": {"type": "object"}},
+    "progression": {"type": "object"},
+    "transitions": {"type": "array", "items": {"type": "object"}},
+    "intensity": {"type": "object"},
+    "performance_review": {"type": "array", "items": {"type": "object"}},
+    "audiovisual_review": {"type": "array", "items": {"type": "object"}},
+    "findings": {"type": "array", "items": {"type": "object"}},
+    "recommendations": {"type": "array", "items": {"type": "object"}}
+  },
+  "additionalProperties": true
+}

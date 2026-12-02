@@ -1,0 +1,28 @@
+{
+  "profile_version": "1.0",
+  "intensity_scale": {"minimum": 0, "maximum": 10, "description": "Human-assigned editorial prominence, not measured audience emotion."},
+  "default_emotions": {
+    "anger": {"valence": -0.7, "arousal": 0.9},
+    "joy": {"valence": 0.9, "arousal": 0.7},
+    "sadness": {"valence": -0.8, "arousal": -0.5},
+    "fear": {"valence": -0.8, "arousal": 0.9},
+    "tension": {"valence": -0.5, "arousal": 0.8},
+    "surprise": {"valence": 0.1, "arousal": 0.9},
+    "confusion": {"valence": -0.2, "arousal": 0.3},
+    "relief": {"valence": 0.6, "arousal": -0.2},
+    "hope": {"valence": 0.7, "arousal": 0.4},
+    "nostalgia": {"valence": 0.4, "arousal": -0.2},
+    "disgust": {"valence": -0.8, "arousal": 0.4},
+    "pride": {"valence": 0.8, "arousal": 0.5},
+    "affection": {"valence": 0.8, "arousal": 0.2},
+    "grief": {"valence": -0.9, "arousal": -0.3},
+    "anticipation": {"valence": 0.2, "arousal": 0.7},
+    "calm": {"valence": 0.3, "arousal": -0.7}
+  },
+  "diagnostics": {
+    "intensity_spike_delta": 4,
+    "short_transition_window_seconds": 3,
+    "peak_neighbour_window_seconds": 5,
+    "minimum_gap_review_seconds": 0.5
+  }
+}

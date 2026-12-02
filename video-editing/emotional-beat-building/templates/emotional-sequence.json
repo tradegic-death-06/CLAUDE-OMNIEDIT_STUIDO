@@ -1,0 +1,13 @@
+{
+  "title": "Confrontation — illustrative emotional progression",
+  "duration_seconds": 28,
+  "context": "A dramatic exchange moves from restraint through suspicion and anger into a brief shock and an unresolved attempt at relief.",
+  "beats": [
+    {"id": "B01", "start_seconds": 0, "end_seconds": 5, "emotions": ["calm"], "intensity": 2, "purpose": "Establish restraint", "narrative_function": "setup", "visual_cues": ["stable_framing"], "sound_cues": ["room_tone"], "audiovisual_relationship": "reinforces"},
+    {"id": "B02", "start_seconds": 5, "end_seconds": 10, "emotions": ["suspicion", "tension"], "intensity": 5, "purpose": "Introduce doubt", "narrative_function": "escalation", "transition_rationale": "A new piece of information changes the relationship", "performance": [{"time_seconds": 7.2, "type": "pause", "duration_seconds": 0.5, "note": "A held pause before the reply"}]},
+    {"id": "B03", "start_seconds": 10, "end_seconds": 15, "emotions": ["frustration"], "intensity": 6, "purpose": "Pressure accumulates", "narrative_function": "escalation", "visual_cues": ["closer_framing"], "sound_cues": ["rising_ambience"]},
+    {"id": "B04", "start_seconds": 15, "end_seconds": 19, "emotions": ["anger", "fear"], "intensity": 9, "purpose": "Confrontation reaches its peak", "narrative_function": "peak", "transition_rationale": "The accusation is finally spoken", "performance": [{"time_seconds": 16.2, "type": "line_delivery", "note": "Voice becomes more forceful"}], "sound_cues": ["music_drops_out"], "audiovisual_relationship": "counterpoint"},
+    {"id": "B05", "start_seconds": 19, "end_seconds": 22, "emotions": ["shock", "confusion"], "intensity": 3, "purpose": "Allow the consequence to register", "narrative_function": "consequence", "transition_rationale": "The response is unexpected", "performance": [{"time_seconds": 19.5, "type": "reaction", "duration_seconds": 0.8}]},
+    {"id": "B06", "start_seconds": 22, "end_seconds": 28, "emotions": ["relief", "uncertainty"], "intensity": 5, "purpose": "End with partial release, not full resolution", "narrative_function": "unresolved_ending", "transition_rationale": "The immediate conflict pauses, but the relationship remains uncertain", "sound_cues": ["room_tone"]}
+  ]
+}
