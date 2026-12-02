@@ -72,4 +72,4 @@ def timeline_summary(normalized: Dict[str, Any]) -> Dict[str, Any]:
     return {"shot_count":normalized["shot_count"],"cut_count":cuts,
         "sequence_duration_seconds":duration,
         "cuts_per_minute":round(cuts/duration*60,3) if duration else None,
-        "mean_shot_duration_seconds":round(duration/normalized["shot_count"],3)}
+        "mean_shot_duration_seconds":round(sum(s["duration_seconds"] for s in normalized["shots"])/normalized["shot_count"],3)}
