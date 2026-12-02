@@ -1,39 +1,102 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/omniedit/story-analysis-report.schema.json",
+  "$id": "urn:omniedit:story-analysis-report:schema:1.0",
   "title": "Story Analysis Report",
   "type": "object",
-  "required": ["report_version", "title", "format", "summary", "findings", "limitations"],
+  "required": [
+    "report_version",
+    "title",
+    "format",
+    "summary",
+    "findings",
+    "limitations"
+  ],
   "properties": {
-    "report_version": {"type": "string"},
-    "title": {"type": "string"},
-    "format": {"type": "string"},
+    "report_version": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
     "summary": {
       "type": "object",
-      "required": ["scene_count", "scenes_with_duration", "known_duration_seconds", "finding_count", "errors", "warnings", "information"],
+      "required": [
+        "scene_count",
+        "scenes_with_duration",
+        "known_duration_seconds",
+        "finding_count",
+        "errors",
+        "warnings",
+        "information"
+      ],
       "properties": {
-        "scene_count": {"type": "integer", "minimum": 0},
-        "scenes_with_duration": {"type": "integer", "minimum": 0},
-        "known_duration_seconds": {"type": "number", "minimum": 0},
-        "finding_count": {"type": "integer", "minimum": 0},
-        "errors": {"type": "integer", "minimum": 0},
-        "warnings": {"type": "integer", "minimum": 0},
-        "information": {"type": "integer", "minimum": 0}
+        "scene_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scenes_with_duration": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "known_duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "finding_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "information": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "findings": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["code", "severity", "message"],
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
         "properties": {
-          "code": {"type": "string"},
-          "severity": {"enum": ["error", "warning", "info"]},
-          "message": {"type": "string"},
-          "scene_id": {"type": "string"}
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "scene_id": {
+            "type": "string"
+          }
         }
       }
     },
-    "limitations": {"type": "array", "items": {"type": "string"}}
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
   }
 }
