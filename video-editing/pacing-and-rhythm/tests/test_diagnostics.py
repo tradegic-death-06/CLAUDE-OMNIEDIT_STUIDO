@@ -26,6 +26,11 @@ class DiagnosticsTests(unittest.TestCase):
     def test_no_music_is_supported(self):
         project=self.project(); project.pop("music")
         self.assertFalse(analyze_project(project)["music_alignment"]["available"])
+    def test_single_shot_sequence_handles_missing_rhythm_intervals(self):
+        report=analyze_project({"title":"Still passage","shots":[
+            {"id":"only","start_seconds":0,"end_seconds":2}]})
+        self.assertEqual(report["rhythm_analysis"]["pattern"],"insufficient_data")
+        self.assertEqual(report["findings"],[])
     def test_bad_cut_alternative_is_rejected(self):
         project=self.project(); project["cut_alternatives"]=[{"cut_time_seconds":999}]
         with self.assertRaises(ValueError): analyze_project(project)
