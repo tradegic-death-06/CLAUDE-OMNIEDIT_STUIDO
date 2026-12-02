@@ -116,9 +116,44 @@ Produce a clear outline, beat sheet, scene map, diagnosis, and prioritized revis
 - **Short-form/social:** immediate orientation, one dominant idea, rapid but comprehensible development, payoff, and concise ending.
 - **Episodic/series:** episode-level question and payoff plus season-level progression; avoid withholding basic episode satisfaction solely to force continuation.
 
-## Python toolkit
+## Advanced Python toolkit
 
-The bundled utility is a deterministic structural checklist and report generator. It does not read minds, judge artistic quality, or replace editorial interpretation.
+The skill includes two complementary standard-library tools:
+
+- `scripts/story_analyzer.py` performs outline completeness checks, duplicate detection, duration validation, and documentary evidence-reference checks.
+- `scripts/story_tools.py` performs explicit dependency-graph validation, nested beat extraction, alternative-order constraint checks, storyline-thread tracking, and descriptive duration statistics.
+
+Run from the skill directory:
+
+```bash
+python scripts/story_analyzer.py templates/story-outline.json --format markdown --output story-report.md
+python scripts/story_tools.py templates/story-outline.json --output advanced-report.json
+python scripts/story_tools.py templates/story-outline.json --order S01 S02 S03
+python -m unittest discover -s tests -v
+```
+
+### Advanced data model
+
+Scenes may optionally contain:
+
+```json
+{
+  "id": "S04",
+  "depends_on": ["S01", "S02"],
+  "event_date": "2025-03-12",
+  "threads": ["family", "investigation"],
+  "beats": [
+    {"id": "S04-B01", "label": "New evidence", "duration_seconds": 22},
+    {"id": "S04-B02", "label": "Decision", "duration_seconds": 35}
+  ]
+}
+```
+
+At story level, `preserve_chronology` enables event-date ordering checks, and `thread_resolutions` records author-declared thread outcomes. Do not enable chronology preservation for a deliberately non-linear presentation unless the requested output itself must remain chronological.
+
+The dependency graph represents declared editorial prerequisites, not factual causation. Beat extraction preserves supplied order. Thread tracking reports supplied metadata rather than deciding whether a subplot should resolve. Duration statistics are descriptive only; they do not measure tension, emotional effect, or artistic quality.
+
+The tools never inspect source footage, verify source evidence independently, parse proprietary NLE project formats, or modify media.
 
 Run from the skill directory:
 
