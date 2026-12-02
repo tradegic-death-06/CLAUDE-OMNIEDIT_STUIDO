@@ -47,7 +47,7 @@ def analyze_rhythm(timeline: Dict[str, Any]) -> Dict[str, Any]:
     # Clustered cutting: at least two adjacent intervals materially below the median.
     clusters=[]; i=0
     while i<len(intervals):
-        if intervals[i]<median*0.65:
+        if intervals[i]<mean*0.65:
             j=i+1
             while j<len(intervals) and intervals[j]<median*0.65: j+=1
             if j-i>=2: clusters.append({"start_interval_index":i,"end_interval_index":j-1,"count":j-i})
