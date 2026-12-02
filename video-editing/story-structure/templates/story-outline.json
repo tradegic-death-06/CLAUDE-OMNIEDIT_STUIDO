@@ -1,0 +1,48 @@
+{
+  "title": "Sample: The Last Orchard",
+  "format": "documentary",
+  "central_question": "Can the family preserve the orchard through another season?",
+  "logline": "A family weighs practical choices as changing conditions threaten a generational orchard.",
+  "audience": "General documentary audience",
+  "intended_duration_seconds": 600,
+  "point_of_view": "Primarily follows the family while including relevant outside context.",
+  "theme": "Continuity, adaptation, and the cost of change",
+  "scenes": [
+    {
+      "id": "S01",
+      "title": "Morning harvest",
+      "summary": "The family begins the harvest and introduces the daily work.",
+      "function": "establishing",
+      "duration_seconds": 75,
+      "goal": "Complete the harvest",
+      "obstacle": "The irrigation system is unreliable",
+      "change": "The water problem becomes immediate",
+      "consequence": "The family must consider alternatives",
+      "evidence": ["field_note_12", "interview_03"]
+    },
+    {
+      "id": "S02",
+      "title": "The decision",
+      "summary": "The family compares the available options and their consequences.",
+      "function": "decision",
+      "duration_seconds": 110,
+      "goal": "Choose a workable response",
+      "obstacle": "Each option carries a different cost",
+      "change": "The family identifies a preferred course",
+      "consequence": "The plan can now be tested",
+      "evidence": ["interview_04", "budget_record_02"]
+    },
+    {
+      "id": "S03",
+      "title": "A season later",
+      "summary": "The family reviews what changed after putting the plan into practice.",
+      "function": "resolution",
+      "duration_seconds": 95,
+      "goal": "Assess the result",
+      "obstacle": "Some outcomes remain uncertain",
+      "change": "The central question receives a qualified answer",
+      "consequence": "The film closes on the family's next decision",
+      "evidence": ["followup_interview_01", "field_note_31"]
+    }
+  ]
+}
