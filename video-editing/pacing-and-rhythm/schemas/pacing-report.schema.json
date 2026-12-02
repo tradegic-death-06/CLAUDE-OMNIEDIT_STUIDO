@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "pacing-and-rhythm/pacing-report.schema.json",
+  "title": "Pacing and Rhythm Analysis Report",
+  "type": "object",
+  "required": ["report_version", "project_title", "timeline_summary", "timeline", "rhythm_analysis", "tempo_analysis", "music_alignment", "performance_timing", "findings", "recommendations", "interpretation_policy"],
+  "properties": {
+    "report_version": {"const": "1.0"}, "project_title": {"type": "string"},
+    "timeline_summary": {"type": "object"}, "timeline": {"type": "object"},
+    "rhythm_analysis": {"type": "object"}, "tempo_analysis": {"type": "object"},
+    "music_alignment": {"type": "object"}, "performance_timing": {"type": "object"},
+    "findings": {"type": "array", "items": {"type": "object", "required": ["code", "severity", "message"]}},
+    "recommendations": {"type": "array", "items": {"type": "object", "required": ["finding_code", "objective", "review_options", "caution", "requires_human_review"]}},
+    "interpretation_policy": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
