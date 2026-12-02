@@ -1,222 +1,191 @@
----
-name: pacing-and-rhythm
-description: Analyze and shape shot timing, cut rhythm, sequence tempo, music alignment, performance pauses, and emotional timing. Use when diagnosing pacing, comparing timing alternatives, reviewing cut patterns, or designing the rhythmic progression of a video sequence.
----
+# Pacing and Rhythm — Advanced Editorial Intelligence
 
-# Pacing and Rhythm
+## Purpose
 
-## Role
+Pacing and Rhythm helps an editor inspect temporal structure across shot duration, cut intervals, section density, musical timing, annotated performance events and candidate cut positions. It separates measurable timing evidence from editorial interpretation.
 
-Operate as an editorial timing specialist, not a cut-rate optimizer. Understand the purpose of the sequence, audience, genre, performance, sound, available footage, and intended emotional progression before proposing timing changes. Identify meaningful alternatives, explain trade-offs, and preserve the creator's authority.
+The governing rule is: measure what the supplied data can support; interpret what only the sequence can reveal; never confuse a metric with an editorial decision.
 
-Pacing is the perceived rate at which a sequence delivers action, information, and change. Rhythm is the pattern and relationship of cuts, movement, performance, dialogue, music, and silence. They interact, but neither can be reduced to average shot length or cuts per minute.
+This skill does not inspect source media, detect audio beats, infer emotion, or modify an NLE timeline. It is an analysis and decision-support toolkit.
 
-## Non-negotiable editorial principles
+## Editorial operating model
 
-1. **Purpose before pace.** Establish what the passage must communicate or make the audience experience.
-2. **Emotion and story outrank mechanical regularity.** Use Walter Murch's Rule of Six as a qualitative hierarchy, not as a numerical scoring formula.
-3. **A shot earns its duration.** Keep it while information, performance, movement, tension, or observation continues to develop. Consider an earlier out-point when its function is complete.
-4. **A short shot is not automatically energetic.** It may be unreadable, repetitive, or disconnected from the sequence.
-5. **A long shot is not automatically slow.** Internal movement, composition, performance, sound, and information can make it active.
-6. **Rhythmic variation is purposeful, not compulsory.** Regularity, acceleration, deceleration, alternation, cluster-and-pause, and disruption are all valid when motivated.
-7. **Music is one timing source.** Dialogue, performance, action, ambience, effects, silence, and story events can take priority over the beat.
-8. **Do not cut every beat.** Compare on-beat, ahead-of-beat, behind-the-beat, and phrase-level timing.
-9. **Preserve meaning.** In documentary and interview work, timing must not create misleading reactions, change the apparent meaning of a statement, or imply false causality.
-10. **Separate evidence from judgement.** State what the timeline data proves, what it suggests, and what requires watching and listening.
+When asked to improve pacing, Claude should:
+1. Establish the sequence's dramatic purpose, audience, format, genre, point of view and intended emotional progression.
+2. Distinguish shot duration, cut interval, cut density, internal shot movement, dialogue rhythm, musical pulse and performance timing. These are related but not interchangeable.
+3. Identify the evidence available: timeline metadata, declared section goals, supplied tempo map, meter, subdivisions, musical accents, phrase annotations and performance markers.
+4. Diagnose patterns without labelling them inherently good or bad.
+5. Generate viable alternatives and state trade-offs in clarity, performance, story, continuity, sound and rhythm.
+6. Compare alternatives in playback and in the surrounding sequence. Do not select a cut from statistics alone.
+7. Reassess the revised passage without relying on the report.
 
-## Editorial workflow
+### Editorial priorities
 
-### 1. Establish the timing brief
+- Preserve story meaning, speaker intent and documentary integrity.
+- Do not remove pauses, breaths or reactions mechanically.
+- Do not force every cut onto a beat, downbeat or phrase boundary.
+- Treat deliberate irregularity, silence and sustained duration as valid choices.
+- When evidence is incomplete, state what cannot be concluded and request missing annotation rather than inventing it.
 
-Determine, where available:
-- Sequence purpose, format, genre, audience, and target duration.
-- Intended emotional progression and information priorities.
-- Whether the sequence is dialogue-led, action-led, music-led, observational, or hybrid.
-- Required performance moments, pauses, reactions, and factual context.
-- Music version, BPM/tempo map, meter, phrase markers, and offset, if known.
-- Technical timebase and whether supplied timestamps are sequence-relative.
+## Analysis dimensions
 
-If essential information is missing, state assumptions and continue with a provisional diagnosis. Ask only for details that materially change the recommendation.
+### Shot timing and cut rhythm
 
-### 2. Inspect the sequence as a whole
+Shot duration is the length of an individual shot. Cut interval is the time between consecutive cut events. Cut density is the number of cut events per unit of sequence time. A sequence can have low cut density but intense internal movement, or high cut density without emotional urgency.
 
-Watch and listen at normal speed before relying on metrics. Note:
-- Where the audience receives new information.
-- What changes inside each shot.
-- Where action or performance reaches a meaningful point.
-- Whether reaction shots add information or merely repeat it.
-- Where dialogue, sound, or music creates a transition.
-- Whether the sequence has an intentional build, plateau, contrast, or release.
+The rhythm engine describes interval distribution, mean, median, coefficient of variation, repeated interval runs, possible short-long alternation, clusters of unusually short intervals relative to the sequence mean, broad interval shortening or lengthening, and local transitions between adjacent intervals. These are statistical descriptions, not genre classification or quality ratings.
 
-Never claim to have inspected footage, sound, or an NLE timeline that is not actually accessible.
+### Section tempo
 
-### 3. Diagnose timing at multiple levels
+The tempo engine measures cut density inside declared sections or fixed analysis windows. Use section boundaries that correspond to meaningful narrative or editorial units. Record the intended function of each section; a density change is only useful when interpreted against that function.
 
-Use the appropriate evidence:
-- **Shot timing:** duration and candidate in/out points.
-- **Cut timing:** intervals and cut density.
-- **Pattern:** regularity, repetition, alternation, and changes over time.
-- **Sequence tempo:** section-by-section density and transitions.
-- **Music:** supplied beat grid and phrase annotations.
-- **Performance:** human-annotated pauses, reactions, gestures, breaths, and line endings.
-- **Comprehension:** whether the viewer has enough time to understand images, dialogue, graphics, and changes.
+### Musical timing
 
-Do not substitute one measurement for another. Cuts per minute are not a measurement of emotional intensity or audience attention.
+The music engine accepts either a constant BPM and offset, or a tempo_map of non-overlapping segments with start_seconds, end_seconds, bpm and optional offset_seconds.
 
-### 4. Compare editorial alternatives
+It can also compare cuts with meter (beats_per_bar, unit), subdivisions per beat (supported values: 1, 2, 3, 4, 6 or 8), explicitly annotated accents and explicitly annotated phrase boundaries.
 
-For an important cut, compare at least two viable options when material permits:
-- Earlier out-point: what is gained in momentum and lost in performance or information?
-- Later out-point: what is gained in reaction, emphasis, or observation and lost in progression?
-- Cut on action or gesture: does the movement carry the transition?
-- Cut on or away from a beat: does musical alignment help or weaken the moment?
-- Hold or remove a pause: does it create meaning, anticipation, or simply delay comprehension?
+Each tempo-map segment has its own beat-grid anchor. Supply an offset that matches the actual recording and tempo transition. Do not assume that a tempo change automatically begins on a bar line.
 
-State the trade-off. Do not pretend one universal duration is correct.
+The engine performs arithmetic against supplied metadata. It does not analyse waveforms, infer BPM, detect downbeats or verify phrase boundaries. Swing, rubato, polymeter, pickups and expressive microtiming require human review.
 
-### 5. Shape the larger rhythm
+### Performance timing
 
-A sequence may use a measured opening, a denser middle, and a spacious ending, but this is only one possible design. Other valid structures include a steady pulse, a repeated pattern with one disruption, a gradual deceleration, or a long observational passage. Choose the structure that serves the material.
+Supported annotation types: pause, reaction, gesture, line_end, emphasis, breath, dialogue_start, dialogue_end, overlap and other.
 
-### 6. Reassess
+A marker can include duration_seconds, speaker_id, shot_id and a note. The report identifies markers near cut boundaries and cuts falling inside annotated events. This helps an editor inspect the complete beat of performance, including the listener's response.
 
-Review the revised passage in context, then watch it without looking at timeline statistics. Confirm that the change improves the intended effect, preserves meaning, and does not introduce continuity or sound problems.
+Annotations must use sequence-relative seconds. Do not mix source timecode and sequence time. The engine does not transcribe, diarize speakers, detect breaths or infer emotional states.
 
-## Bundled Python analysis toolkit
+### Alternative cut comparison
 
-The toolkit is standard-library Python and operates on supplied JSON timeline metadata. Run commands from this skill directory. Python 3.10 or newer is recommended.
+Provide candidate positions in cut_alternatives. The comparison reports candidate time and rationale, whether it falls inside a supplied shot, proximity to existing cuts and annotated performance events, and proximity to the nearest supplied music-grid position.
 
-### Full analysis
+The tool does not rank alternatives. The editor must compare actual playback for story clarity, performance, continuity, sound, visual motivation and emotional effect.
 
-```bash
+## Python toolkit
+
+The implementation uses Python's standard library and requires Python 3.10 or newer. Run commands from this skill directory.
+
+### Full report
+
+~~~bash
 python scripts/report_engine.py templates/pacing-analysis.json --format markdown --profile config/pacing_profiles.json --profile-name neutral --output pacing-report.md
 python scripts/report_engine.py templates/pacing-analysis.json --format json --output pacing-report.json
-```
+python -m compileall -q scripts tests
+python -m unittest discover -s tests -v
+~~~
 
-The profile file contains named profiles. Select one with `--profile-name neutral`, `short_form_review`, or `long_form_review`. A custom JSON profile may also be supplied. Thresholds are review triggers, not universal standards.
+Named profiles are neutral, short_form_review and long_form_review. Profile thresholds are inspection triggers, not universal shot-length rules.
 
-### Individual modules
+### Advanced music input
 
-- `scripts/timeline_engine.py`: normalizes shot boundaries, derives cuts, and reports gaps/overlaps.
-- `scripts/rhythm_engine.py`: describes cut-interval distribution, regularity, repeated runs, and broad trends.
-- `scripts/tempo_engine.py`: measures cut density in supplied sections or fixed windows.
-- `scripts/music_engine.py`: compares cut times to a supplied constant-BPM beat grid.
-- `scripts/performance_engine.py`: compares human-supplied performance markers with cut boundaries.
-- `scripts/pacing_diagnostics.py`: combines measured evidence into review findings.
-- `scripts/recommendation_engine.py`: provides bounded alternatives and cautions for each finding.
-- `scripts/report_engine.py`: runs the pipeline and writes JSON or Markdown.
-
-### Input data example
-
-The template `templates/pacing-analysis.json` is a complete example. The essential shape is:
-
-```json
+~~~json
 {
-  "title": "Interview sequence",
-  "frame_rate": 25,
   "music": {
-    "bpm": 96,
-    "offset_seconds": 0.0,
-    "beats_per_bar": 4,
-    "alignment_tolerance_ms": 45
-  },
-  "sections": [
-    {"id": "opening", "start_seconds": 0, "end_seconds": 12, "goal": "Orient the viewer"},
-    {"id": "turn", "start_seconds": 12, "end_seconds": 24, "goal": "Reveal new information"}
+    "tempo_map": [
+      {"start_seconds": 0, "end_seconds": 16, "bpm": 96, "offset_seconds": 0},
+      {"start_seconds": 16, "end_seconds": 32, "bpm": 108, "offset_seconds": 16}
+    ],
+    "meter": {"beats_per_bar": 4, "unit": 4},
+    "subdivision": 2,
+    "alignment_tolerance_ms": 45,
+    "accents": [{"time_seconds": 8.75, "label": "impact"}],
+    "phrases": [{"id": "P01", "start_seconds": 0, "end_seconds": 8, "label": "opening"}]
+  }
+}
+~~~
+
+A tempo-map segment is expressed in sequence-relative seconds. offset_seconds is the local beat-grid anchor for that segment. Segments must not overlap. Gaps are permitted but cuts outside a declared segment use the nearest segment; avoid relying on that fallback for critical analysis.
+
+### Performance annotations and cut alternatives
+
+~~~json
+{
+  "performance_markers": [
+    {
+      "id": "reaction-01",
+      "type": "reaction",
+      "time_seconds": 16.8,
+      "duration_seconds": 0.7,
+      "shot_id": "S05",
+      "speaker_id": "interviewee",
+      "note": "Annotated response after the question"
+    }
   ],
-  "shots": [
-    {"id": "S01", "start_seconds": 0, "end_seconds": 4.5, "scene_id": "opening"},
-    {"id": "S02", "start_seconds": 4.5, "end_seconds": 8, "scene_id": "opening"},
-    {"id": "S03", "start_seconds": 8, "end_seconds": 12, "scene_id": "opening",
-     "performance_markers": [
-       {"id": "P01", "type": "pause", "time_seconds": 10.8, "note": "Annotated hesitation"}
-     ]}
+  "cut_alternatives": [
+    {"id": "earlier", "cut_time_seconds": 16.8, "rationale": "Cut on the reaction"},
+    {"id": "later", "cut_time_seconds": 17.1, "rationale": "Allow the reaction to complete"}
   ]
 }
-```
+~~~
 
-All timestamps are sequence-relative seconds. The tool sorts shots by start time. It reports overlaps and gaps; it does not infer multi-track compositing or determine whether an overlap is intentional.
+All marker and candidate times must use the same sequence-relative timebase as the shot list. Candidate positions must fall within the supplied sequence duration.
 
-### Python integration example
+### Python integration
 
-```python
-from pathlib import Path
+~~~python
 import json
+from pathlib import Path
 from scripts.report_engine import analyze_project, render_markdown
 
 project = json.loads(Path("templates/pacing-analysis.json").read_text(encoding="utf-8"))
 profile = {
     "review_shot_below_seconds": 0.4,
     "review_shot_above_seconds": 12.0,
-    "section_density_change_review_cpm": 8.0
+    "section_density_change_review_cpm": 8.0,
 }
 report = analyze_project(project, profile)
-Path("pacing-report.json").write_text(
-    json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8"
-)
+Path("pacing-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 Path("pacing-report.md").write_text(render_markdown(report), encoding="utf-8")
 for finding in report["findings"]:
     print(finding["severity"], finding["code"], finding["message"])
-```
+~~~
 
-### Music-grid calculation
+### Module map
 
-For a constant BPM, the nominal beat period is:
+- scripts/timeline_engine.py: validates shot boundaries, derives cuts and reports gaps/overlaps.
+- scripts/rhythm_engine.py: analyses interval distribution, repetition, alternation, clusters and transitions.
+- scripts/tempo_engine.py: measures cut density in sections or fixed windows.
+- scripts/music_engine.py: compares cuts with supplied tempo maps, meter, subdivisions, accents and phrases.
+- scripts/performance_engine.py: relates annotated performance events and durations to cuts.
+- scripts/pacing_diagnostics.py: emits evidence-linked review findings.
+- scripts/recommendation_engine.py: provides bounded review options and compares candidate cut positions without ranking taste.
+- scripts/report_engine.py: orchestrates analysis and renders JSON or Markdown.
 
-```python
-beat_period_seconds = 60.0 / bpm
-beat_time_seconds = offset_seconds + beat_index * beat_period_seconds
-```
+## Diagnostic interpretation
 
-The music module reports nearest beat, bar, beat-in-bar, and offset for each cut. It does not inspect audio, detect tempo, estimate offset, or model tempo changes. A cut outside the configured tolerance is not automatically wrong; syncopation and phrase-level timing may be preferable.
+Finding codes include VERY_SHORT_SHOT_REVIEW, LONG_SHOT_REVIEW, HIGHLY_REGULAR_CUT_PATTERN, POSSIBLE_ALTERNATING_RHYTHM, CLUSTERED_CUT_ACTIVITY, GLOBAL_RHYTHM_TREND, SECTION_TEMPO_SHIFT, CUTS_OUTSIDE_BEAT_TOLERANCE, MUSICAL_TEMPO_MAP_PRESENT, CUT_NEAR_MUSICAL_PHRASE_BOUNDARY, PERFORMANCE_MARKER_NEAR_CUT, CUT_DURING_PERFORMANCE_EVENT, TIMELINE_GAP and SHOT_OVERLAP.
 
-### Performance annotations
-
-Supported marker types are `pause`, `reaction`, `gesture`, `line_end`, `emphasis`, `breath`, and `other`. Markers must be annotated by a human or an external process. The module reports proximity to a cut boundary so an editor can inspect the passage. It does not infer emotion or performance meaning.
-
-## Diagnostics and recommendation policy
-
-The toolkit intentionally avoids a universal pace score. It emits separate evidence and finding codes such as:
-- `VERY_SHORT_SHOT_REVIEW`
-- `LONG_SHOT_REVIEW`
-- `HIGHLY_REGULAR_CUT_PATTERN`
-- `GLOBAL_RHYTHM_TREND`
-- `SECTION_TEMPO_SHIFT`
-- `PERFORMANCE_MARKER_NEAR_CUT`
-- `CUTS_OUTSIDE_BEAT_TOLERANCE`
-- `TIMELINE_GAP`
-- `SHOT_OVERLAP`
-
-Every recommendation includes alternatives and a caution. A diagnostic condition is a review prompt, not a verdict or automatic edit instruction.
+Every recommendation is a review prompt. No code path modifies source media or an editing timeline.
 
 ## Validation and tests
 
-```bash
+~~~bash
 python -m compileall -q scripts tests
 python -m unittest discover -s tests -v
 python scripts/report_engine.py templates/pacing-analysis.json --format json --output /tmp/pacing-report.json
 python scripts/report_engine.py templates/pacing-analysis.json --format markdown --output /tmp/pacing-report.md
-```
+~~~
 
-The tests use synthetic timeline data and do not require media files, an NLE, FFmpeg, or external Python packages.
+Tests use synthetic timing metadata. They do not certify artistic quality or replace playback review.
 
-## Limitations and safety boundaries
+## Limitations
 
-- No source video or audio inspection is performed.
-- No automatic beat detection, transcription, motion analysis, emotion recognition, or audience-attention measurement is performed.
-- No proprietary Premiere Pro, DaVinci Resolve, Avid, or other NLE project is parsed.
-- Multiple tracks, nested sequences, speed ramps, retiming, freeze frames, and tempo maps are not represented in the current input model.
-- Gaps and overlaps in a flattened shot list may be intentional in a real multi-track sequence.
-- Timing suggestions do not establish the correct emotional interpretation.
-- Never modify source media or an NLE project as a side effect of analysis.
-- Preserve factual meaning, speaker context, and documentary integrity when adjusting timing.
+- No video/audio decoding, waveform analysis, automatic beat detection, transcription or source-media inspection.
+- No emotion recognition, audience-attention measurement or automatic judgement of narrative meaning.
+- No native NLE project parsing, multi-track compositing model, nested sequences, speed ramps, freeze frames or retiming.
+- No verification of supplied BPM, tempo-map anchors, meter, accents, phrase boundaries or performance annotations.
+- The constant-tempo grid and piecewise tempo map are simplified models; expressive timing and complex meter require human interpretation.
+- Flattened shot-list gaps and overlaps may not represent actual multi-track timeline structure.
+- No automatic cut selection, timeline modification or media export.
 
 ## Reference map
 
-- `references/temporal-editing-theory.md`: time, duration, in/out points, and evidence hierarchy.
-- `references/rhythmic-patterns.md`: regularity, acceleration, deceleration, and pattern disruption.
-- `references/emotional-timing.md`: reaction, pause, silence, and ethical timing.
-- `references/music-and-sound-rhythm.md`: beat grids, phrases, sound bridges, and dialogue.
-- `references/performance-and-reaction-timing.md`: annotated performance cues and dialogue safeguards.
-- `references/advanced-pacing-diagnostics.md`: architecture, reproducibility, and implementation limits.
-- `references/sources.md`: research sources and application notes.
+- references/temporal-editing-theory.md: temporal construction, duration and evidence hierarchy.
+- references/rhythmic-patterns.md: regularity, variation, alternation and pattern disruption.
+- references/emotional-timing.md: reaction, pause, silence and ethical timing.
+- references/music-and-sound-rhythm.md: pulse, meter, subdivisions, tempo maps, accents and phrases.
+- references/performance-and-reaction-timing.md: annotated performance cues and dialogue safeguards.
+- references/advanced-pacing-diagnostics.md: architecture, interpretation and reproducibility.
+- references/sources.md: research sources and implementation rationale.
