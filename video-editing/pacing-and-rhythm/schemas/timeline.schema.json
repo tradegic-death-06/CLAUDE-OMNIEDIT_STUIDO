@@ -41,7 +41,7 @@
     "music":{"type":"object","properties":{
       "bpm":{"type":"number","exclusiveMinimum":0,"maximum":400},
       "offset_seconds":{"type":"number"},"beats_per_bar":{"type":"integer","minimum":1},
-      "meter":{"type":"object","properties":{"beats_per_bar":{"type":"integer","minimum":1},"unit":{"type":"integer","minimum":1}}},
+      "meter":{"type":"object","properties":{"beats_per_bar":{"type":"integer","minimum":1},"unit":{"type":"integer","minimum":1}}},\n      "meter_map":{"type":"array","minItems":1,"items":{"type":"object","required":["start_seconds","end_seconds","beats_per_bar"],"properties":{"start_seconds":{"type":"number","minimum":0},"end_seconds":{"type":"number","exclusiveMinimum":0},"beats_per_bar":{"type":"integer","minimum":1},"unit":{"type":"integer","minimum":1},"beat_anchor_seconds":{"type":"number"}},"additionalProperties":false}},
       "tempo_map":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/tempoSegment"}},
       "subdivision":{"enum":[1,2,3,4,6,8]},
       "alignment_tolerance_ms":{"type":"number","minimum":0},
