@@ -7,6 +7,9 @@ class TimelineTests(unittest.TestCase):
         self.assertEqual([s["id"] for s in data["shots"]],["a","b"])
         self.assertEqual(data["cut_count"],1)
         self.assertEqual(timeline_summary(data)["cuts_per_minute"],15.0)
+    def test_mean_shot_duration_uses_shot_durations_not_sequence_span(self):
+        data=normalize_timeline({"shots":[{"id":"a","start_seconds":0,"end_seconds":1},{"id":"b","start_seconds":2,"end_seconds":5}]})
+        self.assertEqual(timeline_summary(data)["mean_shot_duration_seconds"],2.0)
     def test_reports_gap_and_overlap(self):
         data=normalize_timeline({"shots":[{"id":"a","start_seconds":0,"end_seconds":2},{"id":"b","start_seconds":3,"end_seconds":4}]})
         self.assertEqual(data["findings"][0]["code"],"TIMELINE_GAP")
