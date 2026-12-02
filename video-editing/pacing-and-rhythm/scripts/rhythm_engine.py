@@ -44,12 +44,12 @@ def analyze_rhythm(timeline: Dict[str, Any]) -> Dict[str, Any]:
         alternation={"switches":switches,"possible_alternation":switches>=len(labels)-2,
             "short_interval_mean":round(statistics.mean([x for x in intervals if x<=threshold]),6) if any(x<=threshold for x in intervals) else None,
             "long_interval_mean":round(statistics.mean([x for x in intervals if x>threshold]),6) if any(x>threshold for x in intervals) else None}
-    # Clustered cutting: at least two adjacent intervals materially below the median.
+    # Clustered cutting: at least two adjacent intervals materially below the mean interval.
     clusters=[]; i=0
     while i<len(intervals):
         if intervals[i]<mean*0.65:
             j=i+1
-            while j<len(intervals) and intervals[j]<median*0.65: j+=1
+            while j<len(intervals) and intervals[j]<mean*0.65: j+=1
             if j-i>=2: clusters.append({"start_interval_index":i,"end_interval_index":j-1,"count":j-i})
             i=j
         else: i+=1
