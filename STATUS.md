@@ -8,16 +8,19 @@
 ## Phase 1 — Shared Foundation
 - [x] Initial common Python package and installable project metadata.
 - [x] Shared Shot, Transition, Timeline, Finding, and Report models.
-- [x] Initial shared JSON Schemas.
+- [x] Shared JSON Schemas; the Timeline schema is self-contained and validates without an external registry.
+- [x] Schemas included in the built wheel and accessible through package-resource helpers.
 - [x] Timeline validation and legacy seconds-field adapter.
 - [x] Frame/time conversion utilities.
 - [x] JSON/Markdown report rendering and CLI helpers.
 - [x] Initial skill scaffold generator.
-- [ ] Integrate common package installation into CI and local test runner.
-- [ ] Migrate all nine skills without breaking legacy inputs.
-- [ ] Replace duplicated report/timeline engines with compatibility wrappers.
+- [x] Common package installation, compilation, tests, and wheel-resource checks added to CI.
+- [x] Root test runner includes common foundation tests.
+- [ ] Migrate all nine skills to shared contracts without breaking legacy inputs.
+- [ ] Replace duplicated report/timeline implementation with shared utilities and compatibility wrappers.
 - [ ] Add repository-level integration and duplicate-implementation regression tests.
-- [ ] Validate generated scaffold with repository validator and test runner.
-- [ ] Fresh-clone validation and green GitHub Actions.
+- [ ] Validate generated scaffold with repository validator and full test runner.
+- [ ] Claude fresh-clone verification of latest branch head.
+- [ ] Green GitHub Actions for latest branch head.
 
 Phase 1 is in progress, not complete. Do not begin Phase 2 until all acceptance criteria pass.
