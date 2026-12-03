@@ -1,0 +1,52 @@
+# Contributing
+
+These guidelines keep the skill library consistent, testable, and maintainable.
+
+## Before changing a skill
+
+- Confirm that the entry belongs to Animation or Video Editing.
+- Check the approved source catalog before creating or renaming a skill.
+- Do not invent, silently rename, merge, or remove catalog entries.
+- Keep changes scoped to the approved skill or repository-level infrastructure that is required to validate it.
+
+## Skill package requirements
+
+- Keep each skill in its own category folder.
+- Put a `SKILL.md` at the root of every installable skill directory.
+- Include YAML frontmatter with a non-empty `name` and `description`.
+- Set `name` to exactly the skill directory name.
+- Keep the description specific to the skill's real capabilities and use cases.
+- Keep executable code in source files such as `.py`; use `.json` for structured data, configuration, and schemas.
+- Include tests and examples for the implemented behavior.
+- Do not document media analysis, timeline editing, rendering, export, or NLE automation unless the capability exists and is tested.
+
+## Validation before publication
+
+From the repository root, install the pinned development dependencies and run the repository validator:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python tools/validate_skills.py
+```
+
+Run the complete suite from the repository root:
+
+```bash
+python tools/test_all_skills.py
+```
+
+The runner starts a separate pytest process from every skill directory so package-local imports remain isolated. GitHub Actions independently discovers all directories containing `SKILL.md`, validates the repository resources, compiles each skill's Python files, and runs each skill's tests in a separate matrix job.
+
+Do not commit Python bytecode, test caches, generated reports, or local media. Add deliberate small test fixtures under `tests/fixtures/` when they are required and suitable for version control.
+
+## Documentation quality
+
+- Keep public README files accurate and focused on users.
+- Separate internal release notes from user-facing instructions.
+- Preserve the distinction between supplied annotations, measured metadata, inference, and editorial judgement.
+- State unknowns and limitations explicitly.
+- Update the relevant collection documentation when its structure changes.
+
+## Changes
+
+Keep changes focused, avoid duplicated implementation, preserve the integrity of the source catalogs, and verify the published revision rather than assuming a successful local test means CI or GitHub publication succeeded.
