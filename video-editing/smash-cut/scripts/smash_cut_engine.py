@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse,json,math
 from pathlib import Path
 from typing import Any
+from .common_adapter import adapt_timeline
 EMOTIONS={'anger','fear','joy','sadness','surprise','disgust','calm','tension','humour','absurdity','seriousness','neutral'}
 WEIGHT_KEYS={'tonal','audio','visual','pacing','emotion','narrative'}
 DEFAULT_PROFILE={'smash_cut_threshold':55,'weights':{'tonal':.18,'audio':.18,'visual':.16,'pacing':.14,'emotion':.18,'narrative':.16},'timing_offsets':[-.5,-.25,0,.25,.5]}
@@ -101,6 +102,7 @@ def analyze_transition(a,b,profile=None):
     transition['timing_options']=cut_timing_options(a,p['timing_offsets']); transition['diagnostics']=diagnose(transition); transition['recommendation']=recommend(transition)
     return transition
 def analyze(data,profile=None):
+    data=adapt_timeline(data)
     shots=validate(data); p=validate_profile(profile); ts=[analyze_transition(a,b,p) for a,b in zip(shots,shots[1:])]
     summary={'strong_candidates':sum(t['verdict']=='strong_candidate' for t in ts),'moderate_candidates':sum(t['verdict']=='moderate_candidate' for t in ts),'weak_candidates':sum(t['verdict']=='weak_candidate' for t in ts),'insufficient_annotation':sum(t['verdict']=='insufficient_annotation' for t in ts),'mean_score':round(sum(t['score'] for t in ts)/len(ts),2),'mean_confidence':round(sum(t['confidence'] for t in ts)/len(ts),3)}
     return {'schema_version':'1.1','project':data.get('project','Untitled'),'profile':p.get('name','custom' if profile else 'balanced'),'shot_count':len(shots),'transition_count':len(ts),'summary':summary,'transitions':ts,'limitations':['Analysis uses supplied annotations and measurements; it does not inspect source video or audio.','Scores are editorial heuristics, not probabilities of audience response or measures of artistic quality.','Human review is required for motivation, comprehension, performance, accessibility, and final timing.']}
