@@ -2,6 +2,7 @@
 from __future__ import annotations
 import math
 from typing import Any
+from .common_adapter import adapt_timeline
 
 def _num(value: Any, label: str, minimum: float | None = None) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
@@ -12,6 +13,7 @@ def _num(value: Any, label: str, minimum: float | None = None) -> float:
     return value
 
 def normalize_project(project: dict) -> dict:
+    project = adapt_timeline(project)
     if not isinstance(project, dict):
         raise ValueError("Project root must be an object.")
     title = project.get("title")
