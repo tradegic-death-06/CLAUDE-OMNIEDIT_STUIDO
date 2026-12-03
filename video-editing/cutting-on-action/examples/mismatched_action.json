@@ -1,0 +1,9 @@
+{
+  "project_id":"direction-mismatch","frame_rate":24,
+  "shots":[
+    {"shot_id":"A","duration_frames":60,"action_events":[
+      {"event_id":"a1","action_id":"reach","phase":"movement","frame":25,"position":[0.2,0.4],"motion_vector":[0.8,0.1],"velocity":1.4}]},
+    {"shot_id":"B","duration_frames":60,"action_events":[
+      {"event_id":"b1","action_id":"reach","phase":"movement","frame":12,"position":[0.8,0.4],"motion_vector":[-0.8,0.1],"velocity":0.2}]}
+  ]
+}
