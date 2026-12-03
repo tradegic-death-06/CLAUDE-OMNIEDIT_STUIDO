@@ -3,7 +3,8 @@ import math
 from .models import Shot, Timeline
 
 def _number(value, label, minimum=None):
-    if isinstance(value, bool) or not isinstance(value, (int,float)) or not math.isfinite(value): raise ValueError(f"{label} must be a finite number")
+    if isinstance(value, bool) or not isinstance(value, (int,float)) or not math.isfinite(value):
+        raise ValueError(f"{label} must be a finite number")
     value=float(value)
     if minimum is not None and value < minimum: raise ValueError(f"{label} must be >= {minimum}")
     return value
@@ -29,7 +30,8 @@ def validate_timeline(timeline: Timeline):
         if shot.start < last: raise ValueError("Shots must be ordered by start time")
         last=shot.start
     max_end=max(x.end for x in timeline.shots)
-    if timeline.duration is not None and _number(timeline.duration,"duration",0.000001)+1e-9 < max_end: raise ValueError("A shot ends after declared timeline duration")
+    if timeline.duration is not None and _number(timeline.duration,"duration",0.000001)+1e-9 < max_end:
+        raise ValueError("A shot ends after declared timeline duration")
     transition_ids=set()
     for item in timeline.transitions:
         if not item.id or item.id in transition_ids: raise ValueError("Transition ids must be non-empty and unique")
@@ -41,7 +43,5 @@ def validate_timeline(timeline: Timeline):
     return timeline
 
 def timeline_from_legacy(value: dict):
-    """Accept legacy start_seconds/end_seconds and duration_seconds keys."""
-    timeline=Timeline.from_dict(value)
-    timeline=Timeline(sorted(timeline.shots,key=lambda x:(x.start,x.end,x.id)),timeline.transitions,timeline.duration,timeline.frame_rate,timeline.title,timeline.metadata)
-    return validate_timeline(timeline)
+    """Convert legacy time-field aliases without reordering caller-supplied shots."""
+    return validate_timeline(Timeline.from_dict(value))
