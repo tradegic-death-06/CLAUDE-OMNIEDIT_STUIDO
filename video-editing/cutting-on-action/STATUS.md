@@ -16,10 +16,13 @@
 - Python: 3.13.5
 - Pytest: 16/16 passed
 - Python compilation: passed
-- Draft 2020-12 input schema: both examples passed
+- Draft 2020-12 input schema: both example inputs passed
 - CLI JSON and Markdown report smoke tests: passed
 - Wheel build: passed with locally installed build backend using --no-build-isolation
-- GitHub commit verification: pending
+- GitHub publication: verified on main
+- Publication baseline: 86e73b22c71cb92a0f5731b929e0527e1df06c43
+- Initial publication head: 73114cd13d8be3a85a42f98d29d93aae05816d99
+- Initial publication: 18 files, all scoped to video-editing/cutting-on-action/
 
 ## Known limitations
-The engine consumes supplied annotations; it does not decode video, run computer vision, estimate poses, track objects or measure audio continuity. Scores are heuristic and must be reviewed against source footage.
+The engine consumes supplied annotations; it does not decode video, run computer vision, estimate poses, track objects or measure audio continuity. Scores are heuristic and must be reviewed against source footage. Local test results are not a GitHub Actions result.
