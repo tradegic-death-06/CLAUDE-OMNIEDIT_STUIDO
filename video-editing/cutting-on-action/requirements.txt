@@ -1,0 +1,2 @@
+# Runtime has no third-party dependencies. Install pytest for development tests.
+pytest>=8.0
