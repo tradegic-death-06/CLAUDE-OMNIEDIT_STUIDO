@@ -1,113 +1,39 @@
-# OMNIEDIT STUDIO — Claude Skill Library
+# Video Editing
 
-OMNIEDIT STUDIO is a structured library of Claude skills for video-editing workflows. The repository currently contains nine video-editing skills, with Python tools, JSON schemas, example projects, tests, and editorial references where applicable.
+This collection contains nine independent Claude skills for video-editing analysis and editorial planning. Their current Python tools primarily operate on user-supplied annotations, timelines, project metadata, and structured asset descriptions.
 
-The current tools primarily analyze **user-supplied annotations and project metadata**. They support editorial planning and decision-making; they are not yet an end-to-end media editor.
+## Skills
 
-## Current skills
+| Skill | Purpose | Entry point |
+|---|---|---|
+| **Core Editing** | Editorial assessment, read-only media inventory, technical validation, and project-folder auditing. Optional FFprobe inspection reports technical stream metadata; it does not edit source media. | [SKILL.md](./core-editing/SKILL.md) |
+| **Story Structure** | Design, analyze, and revise narrative architecture, beat maps, scene function, character change, and story progression. | [SKILL.md](./story-structure/SKILL.md) |
+| **Pacing and Rhythm** | Analyze shot durations, cut intervals, section density, supplied tempo maps, and annotated performance timing. | [SKILL.md](./pacing-and-rhythm/SKILL.md) |
+| **Emotional Beat Building** | Structure and review editor-defined emotional beats, intensity, progression, and transitions. It does not claim to detect private emotional states or audience response. | [SKILL.md](./emotional-beat-building/SKILL.md) |
+| **J-Cut and L-Cut** | Plan and diagnose J-cuts, L-cuts, straight cuts, and other-source bridges from annotated picture/audio timing. | [SKILL.md](./j-cut-l-cut/SKILL.md) |
+| **Match Cut** | Compare annotated correspondence or contrast across graphic, compositional, action, subject, eyeline, colour, conceptual, and audio dimensions. | [SKILL.md](./match-cut/SKILL.md) |
+| **Smash Cut** | Analyze abrupt transitions through annotated tonal, emotional, visual, audio, pacing, and narrative contrast. | [SKILL.md](./smash-cut/SKILL.md) |
+| **Cutting on Action** | Rank candidate edit points using supplied action events, phase, subject identity, position, direction, and velocity. | [SKILL.md](./cutting-on-action/SKILL.md) |
+| **Cutaways and B-Roll** | Assess supporting footage using supplied A-roll and asset metadata, with relevance, continuity, coverage, integrity, and placement reports. | [SKILL.md](./cutaways-and-b-roll/SKILL.md) |
 
-| Skill | Focus |
-|---|---|
-| [Core Editing](video-editing/core-editing/SKILL.md) | Editorial assessment, read-only media inventory, technical checks, and project-folder audits. |
-| [Story Structure](video-editing/story-structure/SKILL.md) | Narrative architecture, beat mapping, scene function, and story diagnostics. |
-| [Pacing and Rhythm](video-editing/pacing-and-rhythm/SKILL.md) | Shot durations, cut intervals, sequence density, tempo annotations, and performance timing. |
-| [Emotional Beat Building](video-editing/emotional-beat-building/SKILL.md) | Editor-defined emotional beats, intensity, progression, and transitions. |
-| [J-Cut and L-Cut](video-editing/j-cut-l-cut/SKILL.md) | Picture/audio timing relationships and annotated sound bridges. |
-| [Match Cut](video-editing/match-cut/SKILL.md) | Annotated graphic, compositional, action, subject, eyeline, colour, conceptual, and audio correspondence. |
-| [Smash Cut](video-editing/smash-cut/SKILL.md) | Abrupt editorial transitions and annotated contrast between adjacent passages. |
-| [Cutting on Action](video-editing/cutting-on-action/SKILL.md) | Candidate cut points based on annotated action phase and movement continuity. |
-| [Cutaways and B-Roll](video-editing/cutaways-and-b-roll/SKILL.md) | Supporting-footage selection, relevance, continuity, coverage, and integrity checks. |
+## Scope and limitations
 
-Collection index: [Video Editing](video-editing/README.md). Animation material has its own [collection index](animation/README.md).
+These skills are editorial decision-support tools, not an automated video editor. They do not collectively decode source footage, perform computer-vision or audio-understanding analysis, alter an NLE timeline, render a finished edit, or export a video. Analysis must be based on the evidence supplied to the tools and reviewed against the actual footage and sound by an editor.
 
-## Scope and current limitations
+## Validation
 
-Do not interpret an analysis report as evidence that the software has watched or understood the source footage. Except for Core Editing's optional FFprobe-based technical inventory, the current skill tools rely on structured annotations or metadata supplied by the user or another process.
-
-The repository does **not** currently provide an automated pipeline that decodes and understands video/audio, detects scenes or beats from raw media, edits a timeline, renders or exports a finished video, or controls Premiere Pro / DaVinci Resolve. Final editorial decisions require review of the actual footage and sound in an editing application.
-
-## Use a skill in Claude
-
-Each skill is a separate package. Create one ZIP per skill, with `SKILL.md` at the root of the ZIP.
-
-### Claude.ai — upload a skill
-
-From the repository root, create a ZIP for the required skill.
-
-**macOS / Linux**
-
-```bash
-cd video-editing/core-editing
-zip -r ../../core-editing.zip .
-cd ../..
-```
-
-**Windows PowerShell**
-
-```powershell
-Compress-Archive -Path .\video-editing\core-editing\* -DestinationPath .\core-editing.zip -Force
-```
-
-Then open Claude's Skills settings, choose the option to create or upload a skill, and upload the ZIP. Repeat with another skill folder to install another skill. Claude plan and workspace settings may affect Skill availability.
-
-### Claude Code — install locally
-
-**macOS / Linux**
-
-```bash
-mkdir -p ~/.claude/skills
-cp -R video-editing/core-editing ~/.claude/skills/core-editing
-```
-
-**Windows PowerShell**
-
-```powershell
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse .\video-editing\core-editing "$HOME\.claude\skills\core-editing"
-```
-
-Replace `core-editing` with the required skill folder name. Copy an updated folder again when installing a newer revision.
-
-## Development and validation
-
-Use Python 3.11 or newer. Install the pinned development dependencies:
+From the repository root:
 
 ```bash
 python -m pip install -r requirements-dev.txt
-```
-
-Validate frontmatter, folder/name consistency, test presence, JSON files, and JSON Schemas:
-
-```bash
 python tools/validate_skills.py
 ```
 
-Run the complete local test suite from the repository root. The runner starts pytest separately from each skill directory so each package resolves its own imports correctly.
+Run a skill's unit tests from its own directory, for example:
 
 ```bash
-python tools/test_all_skills.py
+cd video-editing/match-cut
+python -m pytest -q tests
 ```
 
-GitHub Actions independently discovers the skill directories, runs the repository validator, and tests each skill in a separate matrix job.
-
-## Repository structure
-
-```text
-OMNIEDIT_STUDIO/
-├── .github/workflows/       # Repository-wide validation and skill test matrix
-├── animation/               # Animation collection
-├── tools/                   # Repository validator and full-suite test runner
-├── video-editing/           # Nine independent skill packages
-├── requirements-dev.txt     # Pinned development dependencies
-├── .gitignore
-├── CONTRIBUTING.md
-└── README.md
-```
-
-## Quality principles
-
-- Treat measured data, supplied annotations, and editorial interpretation as separate evidence classes.
-- Preserve unknown or missing information; do not infer unsupported media facts.
-- Keep skill descriptions and documentation consistent with implemented code.
-- Validate every skill, schema, and test suite before publication.
-- Do not claim media analysis, editing, rendering, export, or NLE automation unless those capabilities are implemented and tested end to end.
+GitHub Actions discovers every directory containing a `SKILL.md`, validates the repository resources, and runs each skill's tests in a separate matrix job.
