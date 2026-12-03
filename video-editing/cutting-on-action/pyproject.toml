@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cutting-on-action"
+version = "1.0.0"
+description = "Metadata-driven action continuity analysis for editorial cuts"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+cutting-on-action = "cutting_on_action.cli:main"
+
+[tool.setuptools]
+packages = ["cutting_on_action"]
