@@ -1,6 +1,6 @@
 import json,pytest
 from jsonschema import Draft202012Validator
-from omniedit_common import Finding,Report,Shot,Timeline,Transition,schema_text
+from omniedit_common import Finding,Report,Shot,Timeline,Transition,schema_text,adapt_shared_timeline
 from omniedit_common.validation import validate_timeline,timeline_from_legacy
 from omniedit_common.timeline import seconds_to_frames,frames_to_seconds,derive_duration
 from omniedit_common.reporting import render_json,render_markdown
@@ -9,6 +9,11 @@ def test_round_trip():
  t=sample(); assert validate_timeline(t)==t; assert Timeline.from_dict(t.to_dict())==t; assert derive_duration(t)==2
 def test_legacy_adapter():
  t=timeline_from_legacy({"shots":[{"id":"a","start_seconds":0,"end_seconds":1},{"id":"b","start_seconds":1,"end_seconds":2}],"duration_seconds":2}); assert t.shots[1].start==1
+def test_shared_timeline_adapter_preserves_metadata_and_maps_fields():
+ raw={"title":"Shared","duration":2,"frame_rate":24,"shots":[{"id":"a","start":0,"end":1,"features":{"mood":"calm"}},{"id":"b","start":1,"end":2,"tags":["close"]}]}
+ out=adapt_shared_timeline(raw,start_field="start_seconds",end_field="end_seconds",duration_field="duration_seconds",time_field="time_seconds")
+ assert out["duration_seconds"]==2 and out["shots"][0]["features"]["mood"]=="calm"
+ assert out["shots"][1]["start_seconds"]==1 and out["shots"][1]["time_seconds"]==1
 @pytest.mark.parametrize("p",[{"shots":[]},{"shots":[{"id":"x","start":0,"end":1},{"id":"x","start":1,"end":2}]},{"shots":[{"id":"x","start":2,"end":1}]},{"shots":[{"id":"x","start":0,"end":3}],"duration":2}])
 def test_invalid(p):
  with pytest.raises(ValueError): validate_timeline(Timeline.from_dict(p))
