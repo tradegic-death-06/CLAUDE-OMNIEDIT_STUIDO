@@ -3,6 +3,7 @@
 from __future__ import annotations
 from typing import Any, Dict, List
 import math
+from .common_adapter import adapt_timeline
 
 def _number(value: Any, label: str, *, minimum: float | None = None) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
@@ -15,6 +16,7 @@ def _number(value: Any, label: str, *, minimum: float | None = None) -> float:
     return result
 
 def normalize_timeline(project: Dict[str, Any]) -> Dict[str, Any]:
+    project = adapt_timeline(project)
     """Normalize shot boundaries and report gaps/overlaps in sequence-relative seconds."""
     if not isinstance(project, dict):
         raise ValueError("Project input must be a JSON object")
