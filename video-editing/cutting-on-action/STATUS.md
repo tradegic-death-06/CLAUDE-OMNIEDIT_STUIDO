@@ -21,8 +21,7 @@
 - Wheel build: passed with locally installed build backend using --no-build-isolation
 - GitHub publication: verified on main
 - Publication baseline: 86e73b22c71cb92a0f5731b929e0527e1df06c43
-- Verified final main commit: 320b762d50079f4a5374922c4d066e0a2a383d09
-- Commit URL: https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO/commit/320b762d50079f4a5374922c4d066e0a2a383d09
+- Verified final publication: latest status-file commit on main; see repository history for the current SHA.
 - Initial publication head: 73114cd13d8be3a85a42f98d29d93aae05816d99
 - Initial publication: 18 files, all scoped to video-editing/cutting-on-action/
 
