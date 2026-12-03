@@ -4,12 +4,11 @@ import argparse,json,math
 from pathlib import Path
 from typing import Any
 from .common_adapter import adapt_timeline
+from .errors import InputError
 EMOTIONS={'anger','fear','joy','sadness','surprise','disgust','calm','tension','humour','absurdity','seriousness','neutral'}
 WEIGHT_KEYS={'tonal','audio','visual','pacing','emotion','narrative'}
 DEFAULT_PROFILE={'smash_cut_threshold':55,'weights':{'tonal':.18,'audio':.18,'visual':.16,'pacing':.14,'emotion':.18,'narrative':.16},'timing_offsets':[-.5,-.25,0,.25,.5]}
 SILENCE={'silence','silent','none','muted'}
-class InputError(ValueError):
-    """Raised when input metadata or a scoring profile is invalid."""
 def num(value:Any,name:str,lo=None,hi=None)->float:
     if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value): raise InputError(f'{name} must be a finite number')
     value=float(value)
