@@ -25,3 +25,19 @@ def test_packaged_schema_resolution():
  s=json.loads(schema_text("shot")); t=json.loads(schema_text("timeline")); r=json.loads(schema_text("report"))
  Draft202012Validator.check_schema(s); Draft202012Validator.check_schema(t); Draft202012Validator.check_schema(r)
  Draft202012Validator(t).validate(sample().to_dict()); Draft202012Validator(s).validate(Shot("s",0,1).to_dict()); Draft202012Validator(r).validate(Report("R").to_dict())
+
+def test_timeline_from_legacy_does_not_sort_input():
+    with pytest.raises(ValueError,match="ordered"):
+        timeline_from_legacy({"shots":[{"id":"b","start":1,"end":2},{"id":"a","start":0,"end":1}]})
+
+def test_shared_adapter_does_not_invent_duration_or_resolve_conflicts():
+    raw={"title":"No duration","shots":[{"id":"a","start":0,"end":1}]}
+    adapted=adapt_shared_timeline(raw)
+    assert "duration_seconds" not in adapted
+    with pytest.raises(ValueError,match="Conflicting duration"):
+        adapt_shared_timeline({"shots":[{"id":"a","start":0,"end":1}],"duration":5,"duration_seconds":9})
+
+def test_shared_adapter_preserves_explicit_match_timestamp():
+    raw={"shots":[{"id":"a","start":0,"end":1,"time_seconds":0.4}]}
+    adapted=adapt_shared_timeline(raw,time_field="time_seconds",strict=False)
+    assert adapted["shots"][0]["time_seconds"]==0.4
