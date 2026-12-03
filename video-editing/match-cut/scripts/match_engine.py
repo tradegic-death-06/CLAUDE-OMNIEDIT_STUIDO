@@ -1,6 +1,7 @@
 """Annotation-driven match analysis; no video/audio decoding."""
 from __future__ import annotations
 import math
+from .common_adapter import adapt_timeline
 DIMS=("graphic","composition","action","subject","eyeline","colour","direction","conceptual","audio")
 def validate_sequence(s):
  e=[]
@@ -64,6 +65,7 @@ def compare(a,b,tol=.35):
  v=vec(x.get("motion_vector"),y.get("motion_vector"));d["direction"]=_dim(v,"MOTION_DIRECTION","normalized motion vectors; opposite = 0") if v is not None else _unknown()
  return d
 def analyze_sequence(s,settings=None,profile_name="balanced"):
+ s=adapt_timeline(s)
  errors=validate_sequence(s)
  if errors:raise ValueError("; ".join(errors))
  settings=settings or {};defs=settings.get("defaults",{});profiles=settings.get("profiles",{})
