@@ -1,0 +1,13 @@
+{
+  "project": {"title": "Coffee Production", "profile": "documentary", "target_duration_seconds": 60},
+  "a_roll": [
+    {"segment_id": "A001", "start": 0, "end": 12, "topic": "coffee harvesting", "visual_need": "show the harvesting process", "need_type": "show_process", "subjects": ["workers", "coffee beans"], "location": "coffee farm", "edit_points": [5, 9]},
+    {"segment_id": "A002", "start": 12, "end": 24, "topic": "sorting coffee beans", "visual_need": "show quality selection", "need_type": "show_detail", "subjects": ["coffee beans"], "location": "sorting room", "edit_points": [18]}
+  ],
+  "b_roll": [
+    {"asset_id": "B001", "description": "Workers collecting ripe coffee beans from shrubs", "subjects": ["workers", "coffee beans"], "actions": ["collecting", "harvesting"], "topics": ["coffee harvesting"], "location": "coffee farm", "shot_type": "medium", "duration": 14, "purpose": ["action_coverage", "explanatory"], "verified_context": true, "technical_quality": 0.92},
+    {"asset_id": "B002", "description": "Close detail of sorted coffee beans on a quality inspection table", "subjects": ["coffee beans"], "actions": ["sorting", "inspecting"], "topics": ["sorting coffee beans"], "location": "sorting room", "shot_type": "close_up", "duration": 8, "purpose": ["detail_insert", "explanatory"], "verified_context": true, "technical_quality": 0.95},
+    {"asset_id": "B003", "description": "Wide establishing view of the coffee farm at sunrise", "subjects": ["coffee farm"], "actions": ["establishing"], "topics": ["coffee harvesting"], "location": "coffee farm", "shot_type": "wide", "duration": 10, "purpose": ["contextual", "emotional_atmospheric"], "verified_context": true, "technical_quality": 0.88},
+    {"asset_id": "B004", "description": "Hands examining individual coffee beans", "subjects": ["hands", "coffee beans"], "actions": ["inspecting"], "topics": ["sorting coffee beans"], "location": "sorting room", "shot_type": "macro", "duration": 6, "purpose": ["detail_insert"], "verified_context": true, "technical_quality": 0.9}
+  ]
+}

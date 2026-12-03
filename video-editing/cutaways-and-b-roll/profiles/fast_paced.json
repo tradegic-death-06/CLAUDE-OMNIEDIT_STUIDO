@@ -1,0 +1,15 @@
+{
+  "name": "fast_paced",
+  "minimum_score": 35,
+  "coverage_threshold": 50,
+  "max_candidates_per_segment": 3,
+  "weights": {
+    "narrative_relevance": 0.24,
+    "editorial_purpose_match": 0.2,
+    "visual_continuity": 0.1,
+    "information_value": 0.12,
+    "shot_diversity": 0.14,
+    "duration_suitability": 0.15,
+    "technical_usability": 0.05
+  }
+}

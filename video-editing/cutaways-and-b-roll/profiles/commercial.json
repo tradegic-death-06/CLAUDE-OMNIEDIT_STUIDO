@@ -1,0 +1,15 @@
+{
+  "name": "commercial",
+  "minimum_score": 42,
+  "coverage_threshold": 60,
+  "max_candidates_per_segment": 3,
+  "weights": {
+    "narrative_relevance": 0.25,
+    "editorial_purpose_match": 0.22,
+    "visual_continuity": 0.12,
+    "information_value": 0.16,
+    "shot_diversity": 0.08,
+    "duration_suitability": 0.1,
+    "technical_usability": 0.07
+  }
+}

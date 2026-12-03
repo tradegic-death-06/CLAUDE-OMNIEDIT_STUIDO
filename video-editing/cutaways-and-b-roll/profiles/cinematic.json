@@ -1,0 +1,15 @@
+{
+  "name": "cinematic",
+  "minimum_score": 38,
+  "coverage_threshold": 55,
+  "max_candidates_per_segment": 3,
+  "weights": {
+    "narrative_relevance": 0.2,
+    "editorial_purpose_match": 0.18,
+    "visual_continuity": 0.2,
+    "information_value": 0.1,
+    "shot_diversity": 0.15,
+    "duration_suitability": 0.12,
+    "technical_usability": 0.05
+  }
+}

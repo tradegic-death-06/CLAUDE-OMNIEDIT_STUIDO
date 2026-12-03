@@ -1,0 +1,5 @@
+{
+  "project": {"title": "Unverified Illustrative Footage", "profile": "documentary"},
+  "a_roll": [{"segment_id": "A010", "start": 0, "end": 8, "topic": "factory safety violation", "visual_need": "support a factual allegation", "need_type": "illustrate_concept", "claim_type": "proves", "location": "factory"}],
+  "b_roll": [{"asset_id": "B010", "description": "Generic factory floor with workers", "subjects": ["workers"], "actions": ["working"], "location": "factory", "duration": 9, "purpose": ["contextual"], "illustrative_only": true, "verified_context": false}]
+}

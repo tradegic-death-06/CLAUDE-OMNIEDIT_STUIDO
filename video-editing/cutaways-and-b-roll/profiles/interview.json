@@ -1,0 +1,15 @@
+{
+  "name": "interview",
+  "minimum_score": 35,
+  "coverage_threshold": 55,
+  "max_candidates_per_segment": 3,
+  "weights": {
+    "narrative_relevance": 0.25,
+    "editorial_purpose_match": 0.2,
+    "visual_continuity": 0.18,
+    "information_value": 0.12,
+    "shot_diversity": 0.08,
+    "duration_suitability": 0.12,
+    "technical_usability": 0.05
+  }
+}

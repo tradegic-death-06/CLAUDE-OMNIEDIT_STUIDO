@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Cutaways and B-roll report",
+  "type": "object",
+  "required": ["project", "summary", "recommendations", "coverage_gaps", "unused_assets", "editorial_warnings", "methodology"],
+  "properties": {"project": {"type": "object"}, "summary": {"type": "object", "required": ["a_roll_segments", "b_roll_assets", "recommendation_count", "coverage_gap_count"]}, "recommendations": {"type": "array", "items": {"type": "object", "required": ["asset_id", "a_roll_segment", "editorial_purpose", "score", "score_breakdown", "placement_start", "placement_end", "warnings"]}}, "coverage_gaps": {"type": "array"}, "unused_assets": {"type": "array", "items": {"type": "string"}}, "editorial_warnings": {"type": "array", "items": {"type": "string"}}, "methodology": {"type": "object"}},
+  "additionalProperties": true
+}
