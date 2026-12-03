@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]; SKILL_ROOT=ROOT/"video-editing"
 def run(label,cwd,path):
  print(f"\n===== {label} =====",flush=True); env=os.environ.copy(); env["PYTHONDONTWRITEBYTECODE"]="1"
+ common=str(ROOT/"common"/"src"); env["PYTHONPATH"]=common+(os.pathsep+env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
  return subprocess.run([sys.executable,"-m","pytest","-q","-p","no:cacheprovider",path],cwd=cwd,env=env).returncode
 def main():
  results=[("common",run("COMMON FOUNDATION",ROOT,"common/tests"))]
