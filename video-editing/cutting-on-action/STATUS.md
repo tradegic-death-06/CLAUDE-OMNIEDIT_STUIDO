@@ -1,29 +1,21 @@
 # Skill 8 — Implementation Status
 
-## Release checklist
-- [x] Metadata-driven action-continuity engine
-- [x] Adjacent-shot correspondence and phase gating
-- [x] Position, motion-vector and velocity comparison
-- [x] Ranked cut candidates and diagnostics
-- [x] JSON and Markdown CLI
-- [x] Input JSON Schema and reproducible examples
-- [x] Public README separated from internal status
-- [x] Operational SKILL.md with executable Python and JSON
-- [x] Automated unit and CLI tests
-- [ ] GitHub Actions CI run (not configured by this skill)
+## Implemented
+- Metadata-driven action-continuity analysis across adjacent shots.
+- Phase, subject identity, position, motion-vector, and velocity comparisons.
+- Ranked candidate cut points and diagnostic output.
+- JSON and Markdown CLI output.
+- Input JSON Schema and reproducible examples.
+- Operational SKILL.md with executable Python and JSON examples.
 
 ## Local verification
-- Python: 3.13.5
-- Pytest: 16/16 passed
-- Python compilation: passed
-- Draft 2020-12 input schema: both example inputs passed
-- CLI JSON and Markdown report smoke tests: passed
-- Wheel build: passed with locally installed build backend using --no-build-isolation
-- GitHub publication: verified on main
-- Publication baseline: 86e73b22c71cb92a0f5731b929e0527e1df06c43
-- Verified final publication: latest status-file commit on main; see repository history for the current SHA.
-- Initial publication head: 73114cd13d8be3a85a42f98d29d93aae05816d99
-- Initial publication: 18 files, all scoped to video-editing/cutting-on-action/
+- Python 3.13.5.
+- Pytest: 16/16 passed after repairing the input JSON Schema.
+- Python compilation passed.
+- Both example inputs validated against the corrected schema.
+- CLI JSON and Markdown report smoke tests passed.
+- Wheel build and installed-wheel smoke test passed.
+- Repository-wide validator and dynamic GitHub Actions matrix have been added in this maintenance revision; the GitHub Actions run for the resulting commit must be checked after publication.
 
 ## Known limitations
-The engine consumes supplied annotations; it does not decode video, run computer vision, estimate poses, track objects or measure audio continuity. Scores are heuristic and must be reviewed against source footage. Local test results are not a GitHub Actions result.
+The engine consumes supplied annotations. It does not decode video, run computer vision, estimate poses, track objects, or measure audio continuity. Scores are heuristic and must be reviewed against source footage.

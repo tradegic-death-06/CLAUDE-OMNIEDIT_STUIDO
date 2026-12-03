@@ -23,3 +23,4 @@
       "maximum_candidates":{"type":"integer","minimum":1,"maximum":100}}}},
   "$defs":{"vector":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2}}
 }
+}

@@ -1,54 +1,56 @@
 # OMNIEDIT STUDIO — Claude Skill Library
 
-A growing, practical skill library for **Claude**, focused on Animation and Video Editing. Each skill is designed to combine clear instructions, reusable workflows, technical references, and—where useful—working Python scripts and JSON configuration.
+OMNIEDIT STUDIO is a structured library of Claude skills for video-editing workflows. The repository currently contains nine video-editing skills, with Python tools, JSON schemas, example projects, tests, and editorial references where applicable.
 
-## Repository links
+The current tools primarily analyze **user-supplied annotations and project metadata**. They support editorial planning and decision-making; they are not yet an end-to-end media editor.
 
-- **GitHub repository:** https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO
-- **HTTPS clone URL:** https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO.git
+## Current skills
 
-### Clone the repository
+| Skill | Focus |
+|---|---|
+| [Core Editing](video-editing/core-editing/SKILL.md) | Editorial assessment, read-only media inventory, technical checks, and project-folder audits. |
+| [Story Structure](video-editing/story-structure/SKILL.md) | Narrative architecture, beat mapping, scene function, and story diagnostics. |
+| [Pacing and Rhythm](video-editing/pacing-and-rhythm/SKILL.md) | Shot durations, cut intervals, sequence density, tempo annotations, and performance timing. |
+| [Emotional Beat Building](video-editing/emotional-beat-building/SKILL.md) | Editor-defined emotional beats, intensity, progression, and transitions. |
+| [J-Cut and L-Cut](video-editing/j-cut-l-cut/SKILL.md) | Picture/audio timing relationships and annotated sound bridges. |
+| [Match Cut](video-editing/match-cut/SKILL.md) | Annotated graphic, compositional, action, subject, eyeline, colour, conceptual, and audio correspondence. |
+| [Smash Cut](video-editing/smash-cut/SKILL.md) | Abrupt editorial transitions and annotated contrast between adjacent passages. |
+| [Cutting on Action](video-editing/cutting-on-action/SKILL.md) | Candidate cut points based on annotated action phase and movement continuity. |
+| [Cutaways and B-Roll](video-editing/cutaways-and-b-roll/SKILL.md) | Supporting-footage selection, relevance, continuity, coverage, and integrity checks. |
 
-Run this in a terminal:
+Collection index: [Video Editing](video-editing/README.md). Animation material has its own [collection index](animation/README.md).
 
-```bash
-git clone https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO.git
-cd CLAUDE-OMNIEDIT_STUIDO
-```
+## Scope and current limitations
 
-This downloads the complete repository to your computer. Cloning alone does not automatically install every skill into Claude; use the relevant installation method below.
+Do not interpret an analysis report as evidence that the software has watched or understood the source footage. Except for Core Editing's optional FFprobe-based technical inventory, the current skill tools rely on structured annotations or metadata supplied by the user or another process.
 
-## Use the skills in Claude
+The repository does **not** currently provide an automated pipeline that decodes and understands video/audio, detects scenes or beats from raw media, edits a timeline, renders or exports a finished video, or controls Premiere Pro / DaVinci Resolve. Final editorial decisions require review of the actual footage and sound in an editing application.
+
+## Use a skill in Claude
+
+Each skill is a separate package. Create one ZIP per skill, with `SKILL.md` at the root of the ZIP.
 
 ### Claude.ai — upload a skill
 
-Claude.ai custom Skills are uploaded as ZIP files. To prepare Core Editing from the cloned repository:
+From the repository root, create a ZIP for the required skill.
 
 **macOS / Linux**
 
 ```bash
-cd CLAUDE-OMNIEDIT_STUIDO/video-editing
-zip -r core-editing.zip core-editing
+cd video-editing/core-editing
+zip -r ../../core-editing.zip .
+cd ../..
 ```
 
 **Windows PowerShell**
 
 ```powershell
-Compress-Archive -Path .\video-editing\core-editing -DestinationPath .\core-editing.zip -Force
+Compress-Archive -Path .\video-editing\core-editing\* -DestinationPath .\core-editing.zip -Force
 ```
 
-Then:
+Then open Claude's Skills settings, choose the option to create or upload a skill, and upload the ZIP. Repeat with another skill folder to install another skill. Claude plan and workspace settings may affect Skill availability.
 
-1. Open Claude and go to **Customize → Skills**.
-2. Choose **Create skill → Upload a skill**.
-3. Upload `core-editing.zip`.
-4. Enable the skill in your Skills list.
-
-The ZIP must contain the complete skill folder, including `SKILL.md` and its supporting files. Availability of custom Skills depends on your Claude plan and enabled features.
-
-### Claude Code — install the skill locally
-
-Claude Code discovers personal skills from `~/.claude/skills/`. After cloning the repository, copy the skill folder there.
+### Claude Code — install locally
 
 **macOS / Linux**
 
@@ -64,69 +66,48 @@ New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
 Copy-Item -Recurse .\video-editing\core-editing "$HOME\.claude\skills\core-editing"
 ```
 
-Restart or reload your Claude Code session if needed, then check that Core Editing is available.
+Replace `core-editing` with the required skill folder name. Copy an updated folder again when installing a newer revision.
 
-### Update your local copy
+## Development and validation
 
-To download the latest repository changes:
+Use Python 3.11 or newer. Install the pinned development dependencies:
 
 ```bash
-cd CLAUDE-OMNIEDIT_STUIDO
-git pull
+python -m pip install -r requirements-dev.txt
 ```
 
-If you have copied a skill into Claude Code's personal skills folder, copy the updated skill folder there again. If you uploaded a ZIP to Claude.ai, create and upload a fresh ZIP when you want to replace the installed version.
+Validate frontmatter, folder/name consistency, test presence, JSON files, and JSON Schemas:
+
+```bash
+python tools/validate_skills.py
+```
+
+Run the complete local test suite from the repository root. The runner starts pytest separately from each skill directory so each package resolves its own imports correctly.
+
+```bash
+python tools/test_all_skills.py
+```
+
+GitHub Actions independently discovers the skill directories, runs the repository validator, and tests each skill in a separate matrix job.
 
 ## Repository structure
 
 ```text
-CLAUDE-OMNIEDIT_STUIDO/
-├── animation/
-│   └── README.md
-├── video-editing/
-│   ├── README.md
-│   └── core-editing/
-│       ├── SKILL.md
-│       ├── scripts/
-│       ├── config/
-│       ├── schemas/
-│       ├── tests/
-│       └── references/
+OMNIEDIT_STUDIO/
+├── .github/workflows/       # Repository-wide validation and skill test matrix
+├── animation/               # Animation collection
+├── tools/                   # Repository validator and full-suite test runner
+├── video-editing/           # Nine independent skill packages
+├── requirements-dev.txt     # Pinned development dependencies
+├── .gitignore
 ├── CONTRIBUTING.md
 └── README.md
 ```
 
-## Skill collections
+## Quality principles
 
-- **[Animation](./animation/README.md)** — the collection entry point for animation skills and reference material.
-- **[Video Editing](./video-editing/README.md)** — the collection entry point for video-editing skills and reference material.
-- **[Core Editing](./video-editing/core-editing/README.md)** — editorial intelligence, editing workflows, technical media utilities, configuration, and tests.
-
-## Current project status
-
-- **Repository foundation:** established.
-- **First skill — Core Editing v1.1:** advanced foundation completed.
-- **Next stage:** develop additional skills across Animation and Video Editing, then expand and validate capabilities through practical use.
-
-“Advanced foundation completed” does not mean every editing application is directly controlled. Native Premiere Pro / DaVinci Resolve timeline automation and proprietary project-file integrations are separate future capabilities.
-
-## Content and quality principles
-
-- Keep Animation and Video Editing clearly organised.
-- Build skills around practical use, not repetitive descriptions.
-- Put executable programs in real source files such as `.py`; use `.json` for structured configuration and data.
-- Keep `SKILL.md` as Claude's skill entry point, with concrete code examples and clear guidance for using bundled scripts.
-- Include meaningful validation, error handling, tests, and references where appropriate.
-- Do not claim a capability is implemented until its code and behaviour have been checked.
-
-## Contributing
-
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for repository contribution guidelines.
-
-## Important links
-
-- [Open the repository on GitHub](https://github.com/tradegic-death-06/CLAUDE-OMNIEDIT_STUIDO)
-- [Browse Animation](./animation/README.md)
-- [Browse Video Editing](./video-editing/README.md)
-- [Read Core Editing](./video-editing/core-editing/SKILL.md)
-- [Read contribution guidelines](./CONTRIBUTING.md)
+- Treat measured data, supplied annotations, and editorial interpretation as separate evidence classes.
+- Preserve unknown or missing information; do not infer unsupported media facts.
+- Keep skill descriptions and documentation consistent with implemented code.
+- Validate every skill, schema, and test suite before publication.
+- Do not claim media analysis, editing, rendering, export, or NLE automation unless those capabilities are implemented and tested end to end.

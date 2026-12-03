@@ -1,3 +1,7 @@
+---
+name: match-cut
+description: Compare adjacent shots for annotated graphic, compositional, action, subject, eyeline, colour, conceptual, and audio correspondence. Use when evaluating or designing a match cut.
+---
 # Match Cut — Advanced Editorial Intelligence
 
 ## Editorial taxonomy

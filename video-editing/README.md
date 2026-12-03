@@ -1,55 +1,39 @@
 # Video Editing
 
-This collection contains the repository's video-editing skills and supporting reference material.
+This collection contains nine independent Claude skills for video-editing analysis and editorial planning. Their current Python tools primarily operate on user-supplied annotations, timelines, project metadata, and structured asset descriptions.
 
 ## Skills
 
-### [Core Editing](./core-editing/README.md)
+| Skill | Purpose | Entry point |
+|---|---|---|
+| **Core Editing** | Editorial assessment, read-only media inventory, technical validation, and project-folder auditing. Optional FFprobe inspection reports technical stream metadata; it does not edit source media. | [SKILL.md](./core-editing/SKILL.md) |
+| **Story Structure** | Design, analyze, and revise narrative architecture, beat maps, scene function, character change, and story progression. | [SKILL.md](./story-structure/SKILL.md) |
+| **Pacing and Rhythm** | Analyze shot durations, cut intervals, section density, supplied tempo maps, and annotated performance timing. | [SKILL.md](./pacing-and-rhythm/SKILL.md) |
+| **Emotional Beat Building** | Structure and review editor-defined emotional beats, intensity, progression, and transitions. It does not claim to detect private emotional states or audience response. | [SKILL.md](./emotional-beat-building/SKILL.md) |
+| **J-Cut and L-Cut** | Plan and diagnose J-cuts, L-cuts, straight cuts, and other-source bridges from annotated picture/audio timing. | [SKILL.md](./j-cut-l-cut/SKILL.md) |
+| **Match Cut** | Compare annotated correspondence or contrast across graphic, compositional, action, subject, eyeline, colour, conceptual, and audio dimensions. | [SKILL.md](./match-cut/SKILL.md) |
+| **Smash Cut** | Analyze abrupt transitions through annotated tonal, emotional, visual, audio, pacing, and narrative contrast. | [SKILL.md](./smash-cut/SKILL.md) |
+| **Cutting on Action** | Rank candidate edit points using supplied action events, phase, subject identity, position, direction, and velocity. | [SKILL.md](./cutting-on-action/SKILL.md) |
+| **Cutaways and B-Roll** | Assess supporting footage using supplied A-roll and asset metadata, with relevance, continuity, coverage, integrity, and placement reports. | [SKILL.md](./cutaways-and-b-roll/SKILL.md) |
 
-An application-independent editorial intelligence skill with an executable Python toolkit.
+## Scope and limitations
 
-Core Editing includes:
-- Editorial judgement across story, performance, rhythm, continuity, and audience experience.
-- Media inventory with optional FFprobe stream inspection.
-- Technical validation for streams, duration, dimensions, and frame rate.
-- Filesystem-level project-folder auditing.
-- JSON and Markdown technical reports.
-- Automated tests, JSON configuration, and a report schema.
+These skills are editorial decision-support tools, not an automated video editor. They do not collectively decode source footage, perform computer-vision or audio-understanding analysis, alter an NLE timeline, render a finished edit, or export a video. Analysis must be based on the evidence supplied to the tools and reviewed against the actual footage and sound by an editor.
 
-The toolkit is read-only with respect to source media. Its project audit does not parse proprietary NLE project formats. The skill uses no slash-command architecture; Claude should reason and adapt to the project rather than operate as a fixed command machine.
+## Validation
 
-Entry point: [SKILL.md](./core-editing/SKILL.md). Implementation: [Python toolkit](./core-editing/scripts/core_editing.py).
+From the repository root:
 
-### [Story Structure](./story-structure/README.md)
+```bash
+python -m pip install -r requirements-dev.txt
+python tools/validate_skills.py
+```
 
-A narrative-development skill for designing, analyzing, and revising story architecture across fiction, documentary, interviews, education, commercial work, and short-form video.
+Run a skill's unit tests from its own directory, for example:
 
-Story Structure includes:
-- Narrative architecture, central questions, and flexible structural models.
-- Beat mapping, turning-point analysis, and scene-function review.
-- Character goals, conflict, stakes, decisions, and change.
-- Pacing diagnostics based on structured scene and beat data.
-- Documentary evidence integrity and ethical representation.
-- Python outline validation and JSON/Markdown reporting.
-- Advanced Python diagnostics for dependency graphs, beat maps, scene-order constraints, storyline-thread coverage, and duration statistics.
-- JSON schemas, format profiles, templates, and automated tests.
+```bash
+cd video-editing/match-cut
+python -m pytest -q tests
+```
 
-Entry point: [SKILL.md](./story-structure/SKILL.md). Implementation: [Python toolkit](./story-structure/scripts/).
-
-### [Pacing and Rhythm](./pacing-and-rhythm/README.md)
-
-An editorial timing skill for analysing and shaping shot duration, cut rhythm, sequence tempo, music alignment, and performance timing.
-
-Pacing and Rhythm includes:
-- Shot-duration, cut-interval, and section-level cut-density analysis.
-- Rhythmic pattern descriptions and sequence tempo transitions.
-- Constant-BPM beat-grid comparison with explicit limitations.
-- Human-annotated performance-marker timing.
-- Evidence-linked diagnostics and editorial alternatives.
-- Python reporting, JSON schemas, profiles, templates, and automated tests.
-
-The toolkit analyses supplied sequence-relative metadata. It does not inspect media, infer emotion, or modify an NLE timeline. Entry point: [SKILL.md](./pacing-and-rhythm/SKILL.md).
-
-## Scope
-
-This collection is dedicated to video editing. Animation material belongs in the separate [Animation collection](../animation/README.md).
+GitHub Actions discovers every directory containing a `SKILL.md`, validates the repository resources, and runs each skill's tests in a separate matrix job.

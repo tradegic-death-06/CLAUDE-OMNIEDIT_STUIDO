@@ -1,3 +1,7 @@
+---
+name: pacing-and-rhythm
+description: Analyze shot durations, cut intervals, section density, supplied tempo maps, and annotated performance timing. Use when reviewing pacing, rhythm, or cut-density patterns.
+---
 # Pacing and Rhythm — Advanced Editorial Intelligence
 
 ## Purpose

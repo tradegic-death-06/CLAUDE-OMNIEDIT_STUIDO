@@ -1,3 +1,7 @@
+---
+name: emotional-beat-building
+description: Structure and review the intended emotional progression of a sequence using editor-supplied beat, intensity, performance, and transition annotations. Use when shaping emotional arcs or diagnosing beat progression.
+---
 # Emotional Beat Building — Advanced Editorial Intelligence
 
 ## Purpose and governing principle

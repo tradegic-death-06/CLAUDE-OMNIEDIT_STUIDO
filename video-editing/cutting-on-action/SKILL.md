@@ -1,3 +1,7 @@
+---
+name: cutting-on-action
+description: Analyze metadata-annotated action events across adjacent shots and rank candidate cut points for movement continuity. Use when matching action phases, subject identity, position, direction, or velocity across a cut.
+---
 # Cutting on Action — Operational Skill
 
 ## Objective

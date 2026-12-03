@@ -1,3 +1,7 @@
+---
+name: j-cut-l-cut
+description: Plan and diagnose J-cuts, L-cuts, straight cuts, and sound bridges using supplied picture and audio timing annotations. Use when planning dialogue transitions or evaluating audio-picture overlap.
+---
 # J-Cut and L-Cut — Advanced Split-Edit Intelligence
 
 ## Purpose

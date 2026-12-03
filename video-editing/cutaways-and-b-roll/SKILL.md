@@ -1,3 +1,7 @@
+---
+name: cutaways-and-b-roll
+description: Plan and assess cutaways and B-roll using supplied A-roll and asset metadata, including relevance, continuity, coverage, integrity, placement, and reporting. Use when selecting supporting footage or auditing B-roll coverage.
+---
 # Operational Skill: Cutaways and B-Roll
 
 ## Mission
