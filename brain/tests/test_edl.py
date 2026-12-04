@@ -97,3 +97,21 @@ def test_cli_validation_exit_codes(tmp_path):
     bad["clips"][1]["source_id"] = "missing"
     invalid.write_text(json.dumps(bad), encoding="utf-8")
     assert main([str(invalid)]) == 1
+
+
+def test_rejects_nested_same_track_overlaps():
+    doc = copy.deepcopy(EXAMPLE)
+    doc["clips"] = [
+        {"id": "outer", "source_id": "camera-a", "source_in_seconds": 0, "source_out_seconds": 20, "timeline_start_seconds": 0, "track": "V1"},
+        {"id": "inner-a", "source_id": "camera-a", "source_in_seconds": 20, "source_out_seconds": 21, "timeline_start_seconds": 1, "track": "V1"},
+        {"id": "inner-b", "source_id": "camera-a", "source_in_seconds": 21, "source_out_seconds": 22, "timeline_start_seconds": 2, "track": "V1"},
+    ]
+    assert "SAME_TRACK_OVERLAP" in codes(doc)
+
+
+def test_summary_does_not_crash_on_invalid_unhashable_track():
+    doc = copy.deepcopy(EXAMPLE)
+    doc["clips"][0]["track"] = ["not", "a", "track"]
+    summary = summarize_edl(doc)
+    assert summary["valid"] is False
+    assert summary["issue_count"] > 0

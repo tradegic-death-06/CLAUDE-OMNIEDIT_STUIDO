@@ -15,7 +15,12 @@ class EDLValidationError(ValueError):
 
 
 def _finite_number(value: Any) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, TypeError):
+        return False
 
 
 def _issue(code: str, path: str, message: str) -> dict[str, str]:
@@ -114,8 +119,11 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
             track = "V1"
         if _finite_number(timeline_start) and _finite_number(source_in) and _finite_number(source_out) and source_out > source_in:
             end = timeline_start + (source_out - source_in)
-            maximum_end = max(maximum_end, end)
-            by_track[track].append((timeline_start, end, str(clip_id or index), index))
+            if not math.isfinite(end):
+                issues.append(_issue("TIME_OVERFLOW", path, "Calculated clip end must be finite"))
+            else:
+                maximum_end = max(maximum_end, end)
+                by_track[track].append((timeline_start, end, str(clip_id or index), index))
 
         refs = clip.get("evidence_refs", [])
         if not isinstance(refs, list) or any(not isinstance(ref, str) or not ref.strip() for ref in refs):
@@ -126,13 +134,16 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
 
     for track, intervals in by_track.items():
         intervals.sort()
-        for previous, current in zip(intervals, intervals[1:]):
-            if current[0] < previous[1] - 1e-9:
+        furthest = None
+        for current in intervals:
+            if furthest is not None and current[0] < furthest[1] - 1e-9:
                 issues.append(_issue(
                     "SAME_TRACK_OVERLAP",
                     f"$.clips[{current[3]}]",
-                    f"Clip {current[2]} overlaps clip {previous[2]} on track {track}; overlaps are not supported by EDL 1.0",
+                    f"Clip {current[2]} overlaps clip {furthest[2]} on track {track}; overlaps are not supported by EDL 1.0",
                 ))
+            if furthest is None or current[1] > furthest[1]:
+                furthest = current
 
     declared_duration = document.get("timeline_duration_seconds")
     if declared_duration is not None:
@@ -165,7 +176,8 @@ def summarize_edl(document: dict[str, Any]) -> dict[str, Any]:
         start, source_in, source_out = clip.get("timeline_start_seconds"), clip.get("source_in_seconds"), clip.get("source_out_seconds")
         if all(_finite_number(x) for x in (start, source_in, source_out)) and source_out > source_in:
             final_end = max(final_end, start + source_out - source_in)
-        track_count.add(clip.get("track", "V1"))
+        track_value = clip.get("track", "V1")
+        track_count.add(track_value if isinstance(track_value, str) else f"<invalid:{type(track_value).__name__}>")
     return {
         "valid": not issues,
         "issue_count": len(issues),
