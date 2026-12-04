@@ -25,14 +25,12 @@
 - [x] Phase 1 fast-forward merged to `main`.
 
 ## Phase 2 — Media Understanding
-
 - [x] Added the installable `omniedit-media` package with bounded FFprobe metadata inspection.
 - [x] Added FFmpeg scene-change candidate detection.
 - [x] Added windowed audio RMS/peak, silence, clipping, onset and rough-tempo measurements.
 - [x] Added optional OpenCV sampled-frame descriptors and optical-flow motion metrics.
 - [x] Added evidence-preserving adapters for seven skill workflows; semantic interpretation remains explicitly unknown.
 - [x] Added a versioned JSON evidence schema and package-resource inclusion.
-- [x] Rebased implementation work onto a clean branch from the current Phase 1 `main` foundation.
 - [x] Added FFmpeg installation, media tests, package import, and wheel-schema checks to GitHub Actions.
 - [x] Included media tests in the aggregate test runner.
 - [x] Synthetic FFmpeg media tests, shared foundation tests, repository tooling checks, and all nine skill suites passed in GitHub Actions (PR validation run #102).
@@ -40,4 +38,15 @@
 - [x] Verified media package installation, imports, wheel build, and bundled evidence schema.
 - [x] Documented the evidence-pack CLI, optional vision dependencies, and semantic limitations.
 
-**Phase 1 and Phase 2 are complete and merged to `main`. Phase 3 rendering has not started.**
+## Phase 3 — Creative Brain and EDL (in progress)
+- [x] Defined the boundary between measured media evidence, model-led editorial reasoning, and future execution.
+- [x] Added installable `omniedit-brain` package and versioned EDL 1.0 JSON Schema.
+- [x] Added source-referenced clip decisions with source/timeline timebases, tracks, rationale, evidence references, assumptions and unresolved questions.
+- [x] Added deterministic validation for IDs, source references, source bounds, timing, same-track overlap and declared duration.
+- [x] Added EDL summary and validation CLI; no rendering or source modification.
+- [x] Added synthetic EDL acceptance tests and package wheel/schema checks to CI.
+- [ ] Run Phase 3 GitHub Actions acceptance and fix any failures.
+- [ ] Review EDL contract against the nine existing skills and Phase 2 evidence pack.
+- [ ] Complete architecture-level integration and update final acceptance record.
+
+**Phase 1 and Phase 2 are complete and merged to `main`. Phase 3 is in progress on `phase3-creative-brain-edl`. Phase 4 execution/rendering has not started.**
