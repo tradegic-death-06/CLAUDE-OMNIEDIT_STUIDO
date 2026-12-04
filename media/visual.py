@@ -2,6 +2,7 @@
 from __future__ import annotations
 from pathlib import Path
 from typing import Any
+import math
 from .errors import DependencyError, AnalysisError
 
 def analyze_visual(path: str | Path, *, interval_seconds: float = 1.0,
