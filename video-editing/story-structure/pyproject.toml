@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "story-structure"
+version = "1.0.0"
+description = "Deterministic narrative outline and story-structure diagnostics"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+story-analyzer = "story_structure.story_analyzer:main"
+story-tools = "story_structure.story_tools:main"
+
+[tool.setuptools]
+packages = ["story_structure"]
+
+[tool.setuptools.package-dir]
+story_structure = "scripts"

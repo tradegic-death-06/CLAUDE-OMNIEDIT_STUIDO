@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "core-editing"
+version = "1.0.0"
+description = "Read-only media inventory, technical validation and project audit"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+core-editing = "core_editing.core_editing:main"
+
+[tool.setuptools]
+packages = ["core_editing"]
+
+[tool.setuptools.package-dir]
+core_editing = "scripts"

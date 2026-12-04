@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "emotional-beat-building"
+version = "1.0.0"
+description = "Structured emotional progression analysis for video editing"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+emotional-beat-building = "emotional_beat_building.report_engine:main"
+
+[tool.setuptools]
+packages = ["emotional_beat_building"]
+
+[tool.setuptools.package-dir]
+emotional_beat_building = "scripts"
