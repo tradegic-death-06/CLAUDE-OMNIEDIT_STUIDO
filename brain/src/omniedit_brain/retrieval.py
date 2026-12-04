@@ -92,19 +92,17 @@ def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
                     if line.startswith("#") and line.lstrip("#").strip()]
         title_text = " ".join([name, file_path.parent.name])
         heading_text = " ".join(headings)
-        weighted_text = (
-            _tokens(title_text) * 3
-            + _tokens(description) * 2
-            + _tokens(heading_text) * 1.5
-            + _tokens(body)
-        )
+        weighted_terms: Counter[str] = Counter()
+        for field_text, weight in ((title_text, 3), (description, 2), (heading_text, 2), (body, 1)):
+            for token in _tokens(field_text):
+                weighted_terms[token] += weight
         documents.append({
             "name": name,
             "path": str(entry.get("path")),
             "description": description,
             "headings": headings,
-            "terms": Counter(weighted_text),
-            "length": len(weighted_text),
+            "terms": weighted_terms,
+            "length": sum(weighted_terms.values()),
         })
 
     if not documents:
