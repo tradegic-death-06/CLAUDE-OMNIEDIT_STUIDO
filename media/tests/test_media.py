@@ -11,6 +11,8 @@ from media.audio import _tempo, analyze_audio
 from media.errors import ProbeError
 from media.probe import probe_media
 from media.scenes import detect_scenes
+from media.visual import analyze_visual
+from media.motion import analyze_motion
 from omniedit_common.models import Timeline
 from omniedit_common.validation import validate_timeline
 
@@ -127,3 +129,21 @@ def test_cli_refuses_to_overwrite_source(synthetic_av):
     assert result.returncode == 2
     assert "must not overwrite the source" in result.stderr
     assert probe_media(synthetic_av)["video_streams"]
+
+
+def test_optional_visual_sampling_and_motion_metrics(synthetic_av):
+    visual = analyze_visual(synthetic_av, interval_seconds=1.0, max_frames=10)
+    motion = analyze_motion(synthetic_av, interval_seconds=0.25, max_pairs=20)
+    assert visual["available"] is True
+    assert visual["sample_count"] >= 3
+    assert len(visual["samples"][0]["hue_histogram_12"]) == 12
+    assert motion["available"] is True
+    assert motion["sample_count"] > 0
+    assert motion["samples"][0]["mean_magnitude_px"] >= 0
+
+
+def test_optional_analysis_rejects_non_finite_intervals():
+    with pytest.raises(ValueError):
+        analyze_visual("not-used.mp4", interval_seconds=float("nan"))
+    with pytest.raises(ValueError):
+        analyze_motion("not-used.mp4", interval_seconds=float("inf"))
