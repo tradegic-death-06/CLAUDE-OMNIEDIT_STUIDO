@@ -71,4 +71,3 @@ jobs:
             ) || exit 1
       - name: Run selected skill suites with the aggregate test runner
         run: python tools/test_all_skills.py --skills $SKILLS --skip-shared --skip-scaffold --workers 4
-          done
