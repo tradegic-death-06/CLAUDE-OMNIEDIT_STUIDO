@@ -1,6 +1,7 @@
 """Optional optical-flow magnitude estimates from sampled video frames."""
 from __future__ import annotations
 from pathlib import Path
+import math
 from .errors import DependencyError, AnalysisError
 
 def analyze_motion(path: str | Path, *, interval_seconds: float = 0.25,
