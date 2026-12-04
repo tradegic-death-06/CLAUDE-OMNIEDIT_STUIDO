@@ -1,15 +1,16 @@
 # OMNIEDIT Creative Brain — Phase 3
 
-The Creative Brain defines the boundary between editorial reasoning and executable operations. Phase 3 introduces a versioned, machine-readable Editorial Decision List (EDL) and deterministic validation.
+The Creative Brain defines the boundary between editorial reasoning and executable operations. Phase 3 introduces bounded skill retrieval, a versioned Editorial Decision List (EDL), and deterministic validation.
 
 ## Architecture
 
 1. **Media evidence (Phase 2):** FFprobe/FFmpeg/OpenCV measurements and supplied annotations. Measurements are not semantic understanding.
 2. **Creative reasoning (model/skill layer):** interpret the brief and available evidence; identify narrative purpose, compare editorial alternatives, and state decisions, rationale, assumptions, and unresolved questions.
-3. **EDL contract (this package):** represent source-referenced editorial decisions and validate timing, source references, track overlaps, and declared duration.
-4. **Execution (Phase 4):** a future renderer may consume a validated EDL. It is not implemented here.
+3. **Skill retrieval (this package):** rank catalogued skills for a task using bounded BM25 lexical retrieval; return a shortlist and section headings rather than loading the whole library into model context.
+4. **EDL contract (this package):** represent source-referenced editorial decisions and validate timing, source references, track overlaps, and declared duration.
+5. **Execution (Phase 4):** a future renderer may consume a validated EDL. It is not implemented here.
 
-The EDL validator does not decide what makes a good edit. It checks whether explicit decisions are structurally coherent and traceable. Unknown facts remain unknown; evidence references are provenance labels and are not independently verified.
+Neither retrieval nor EDL validation makes creative decisions. Retrieval supplies candidate knowledge; the reasoning layer must decide which techniques fit the brief and evidence. The EDL validator checks explicit decisions rather than judging artistic quality.
 
 ## Install
 
@@ -20,6 +21,15 @@ python -m pip install -e './brain[test]'
 ```
 
 Python 3.10+ is required.
+
+## Retrieve relevant skills
+
+```bash
+omniedit-skills "J-cut L-cut incoming dialogue prelap" --root . --top-k 5
+omniedit-skills "narrative structure documentary evidence" --root . --top-k 3 --output skill-shortlist.json
+```
+
+The retrieval engine reads the machine-readable `skill-catalog.json`, extracts skill names, descriptions and section headings, then applies BM25 ranking. It returns only the top matches, matched terms and compact section metadata. It does not load the full library into the model context, infer semantic truth, or automatically apply a technique. It is lexical retrieval, not an embedding model; ambiguous tasks require broader queries and human/model judgement.
 
 ## Validate an EDL
 
@@ -34,7 +44,9 @@ Exit codes: 0 valid, 1 structurally invalid, 2 input/output error.
 
 - Sources use stable IDs and URIs. Optional duration bounds enable source-range checks.
 - Clips refer to source IDs and use source-relative in/out seconds plus timeline-relative start seconds.
-- Tracks are explicit; clips may overlap across tracks, but same-track overlaps are rejected in 1.0.
+- Video, audio, still and graphic clips can be placed on explicit tracks; audio defaults to A1 and picture to V1 when track is omitted.
+- Audio clips may reference the picture clip whose sound provenance they carry, allowing J-cut/L-cut timing to be represented without conflating picture and sound edits.
+- Clips may overlap across tracks, but same-track overlaps are rejected in 1.0.
 - Evidence references, editorial intent, rationale, role, assumptions, and unresolved questions preserve decision provenance.
 - Frame rate and total timeline duration are optional but validated when supplied.
 - Unknown extension fields are preserved for forward-compatible metadata.
@@ -48,7 +60,7 @@ See `src/omniedit_brain/schemas/edl.schema.json` for the JSON Schema.
   "schema_version": "1.0",
   "project": {
     "title": "Documentary assembly",
-    "brief": "Introduce the location, then establish the central question",
+    "brief": "Establish the location, then introduce the central question",
     "format": "documentary"
   },
   "frame_rate": 25,
@@ -84,8 +96,7 @@ See `src/omniedit_brain/schemas/edl.schema.json` for the JSON Schema.
   ],
   "decisions": [],
   "assumptions": [],
-  "unresolved_questions": [],
-  "provenance": {"evidence_pack": "evidence.json"}
+  "unresolved_questions": []
 }
 ```
 
