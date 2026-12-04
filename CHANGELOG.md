@@ -9,6 +9,8 @@ All notable repository changes are documented here.
 - Added optional audio-to-picture provenance links to represent J-cut/L-cut timing without conflating picture and sound edits.
 - Added deterministic validation for source references, source bounds, timing, duplicate IDs, same-track overlaps, and declared timeline duration.
 - Added EDL summary and validation CLI; the package does not select cuts, modify source media, or render output.
+- Added bounded BM25 retrieval over the catalogued skill library, returning ranked skill metadata and relevant section headings instead of loading every SKILL.md into model context.
+- Added the `omniedit-skills` CLI, path-traversal protection, and synthetic retrieval/CLI acceptance tests.
 - Added synthetic acceptance tests, example EDL, wheel-schema verification, and CI integration.
 - Integrated Creative Brain tests into the aggregate repository test runner.
 
