@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "match-cut"
+version = "1.0.0"
+description = "Visual and conceptual match-cut analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["match_cut"]
+
+[tool.setuptools.package-dir]
+match_cut = "scripts"

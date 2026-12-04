@@ -81,3 +81,8 @@ Check motivation, setup/payoff, legibility, sound control, dialogue intelligibil
 ## Limitations
 
 The tool does not inspect raw media, decode waveforms, detect scene boundaries, classify faces or emotions, edit timelines, or guarantee audience response. Supply measured or human-annotated metadata and verify every recommendation in the NLE.
+
+
+## Python package installation
+
+Distribution: `smash-cut`; import package: `smash_cut`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

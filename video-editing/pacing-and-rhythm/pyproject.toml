@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pacing-and-rhythm"
+version = "1.0.0"
+description = "Timeline pacing, rhythm and music analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["pacing_and_rhythm"]
+
+[tool.setuptools.package-dir]
+pacing_and_rhythm = "scripts"

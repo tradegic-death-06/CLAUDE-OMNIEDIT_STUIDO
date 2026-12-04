@@ -193,3 +193,8 @@ Tests use synthetic timing metadata. They do not certify artistic quality or rep
 - references/performance-and-reaction-timing.md: annotated performance cues and dialogue safeguards.
 - references/advanced-pacing-diagnostics.md: architecture, interpretation and reproducibility.
 - references/sources.md: research sources and implementation rationale.
+
+
+## Python package installation
+
+Distribution: `pacing-and-rhythm`; import package: `pacing_and_rhythm`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

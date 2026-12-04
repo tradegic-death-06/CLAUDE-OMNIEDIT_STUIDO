@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smash-cut"
+version = "1.0.0"
+description = "Explainable smash-cut contrast and timing analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["smash_cut"]
+
+[tool.setuptools.package-dir]
+smash_cut = "scripts"

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "j-cut-l-cut"
+version = "1.0.0"
+description = "J-cut and L-cut dialogue and audio bridge analysis"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools]
+packages = ["j_cut_l_cut"]
+
+[tool.setuptools.package-dir]
+j_cut_l_cut = "scripts"

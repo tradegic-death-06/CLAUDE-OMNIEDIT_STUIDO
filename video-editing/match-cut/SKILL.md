@@ -102,3 +102,8 @@ Annotation example:
 ## Limits
 
 No raw media is decoded or inspected. Metadata quality governs score quality. Semantic meaning and intent require human annotation. The tool cannot validate screen geography, axis, performance timing, lens distortion, motion blur, colour management, sound perspective or the surrounding sequence. Findings are review prompts, never automatic edit instructions.
+
+
+## Python package installation
+
+Distribution: `match-cut`; import package: `match_cut`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

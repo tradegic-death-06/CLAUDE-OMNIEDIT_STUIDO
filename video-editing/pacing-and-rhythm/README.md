@@ -34,3 +34,8 @@ The toolkit evaluates supplied sequence-relative timing metadata. It does not in
 - templates/ — advanced example input.
 - tests/ — unit and pipeline regression tests.
 - references/ — editorial theory, music timing, performance practice, diagnostics and sources.
+
+
+## Python package installation
+
+Distribution: `pacing-and-rhythm`; import package: `pacing_and_rhythm`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

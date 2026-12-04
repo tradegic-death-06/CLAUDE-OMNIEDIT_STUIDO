@@ -38,3 +38,8 @@ A J-cut is reported only when audio attributed to the incoming shot/scene begins
 ## Scope boundary
 
 This is an analysis tool for human-supplied timeline annotations. It does not open video/audio, listen to dialogue, identify speakers, measure loudness, inspect waveforms, infer source provenance, parse native NLE project files or make edits. It models one picture lane; overlapping picture clips and dissolves are not automatically classified. Findings are review prompts, not automatic creative decisions.
+
+
+## Python package installation
+
+Distribution: `j-cut-l-cut`; import package: `j_cut_l_cut`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

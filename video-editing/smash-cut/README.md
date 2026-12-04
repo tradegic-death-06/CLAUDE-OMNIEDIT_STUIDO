@@ -19,3 +19,8 @@ Python 3.10+; standard library only. No video/audio decoder or third-party depen
 Built-in profiles: `balanced`, `comedy`, `drama`, and `trailer`. Use `--profile-name`; use `--profiles-config` for another profile catalogue. A standalone JSON profile object supplied with `--profile` takes precedence. All six weights must be finite, non-negative, and have a positive sum.
 
 See [SKILL.md](SKILL.md) for the data contract, interpretation, and editorial workflow.
+
+
+## Python package installation
+
+Distribution: `smash-cut`; import package: `smash_cut`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

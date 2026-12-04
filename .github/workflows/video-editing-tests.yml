@@ -55,5 +55,6 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r ../../requirements-dev.txt
       - run: python -m pip install -e ../../common
+      - run: python -m pip install -e .
       - run: python -m compileall -q .
       - run: python -m pytest -q tests

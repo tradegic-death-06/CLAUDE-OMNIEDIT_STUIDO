@@ -243,3 +243,8 @@ Thresholds are configurable in `config/jl_settings.json`. A finding is not proof
 ## References
 
 See `references/sources.md` for the definition sources and implementation boundaries.
+
+
+## Python package installation
+
+Distribution: `j-cut-l-cut`; import package: `j_cut_l_cut`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.
