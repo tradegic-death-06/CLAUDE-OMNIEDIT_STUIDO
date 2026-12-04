@@ -99,3 +99,28 @@ def test_verify_reports_black_and_silence_without_treating_as_failure(tmp_path):
     assert "black_frame_intervals" in report
     assert "silence_intervals" in report
     assert report["passed"]
+
+
+@pytest.mark.parametrize("feature", [
+    {"transitions": [{"id": "t1"}]},
+    {"title_clips": [{"id": "title"}]},
+    {"clip_feature": "speed"},
+])
+def test_renderer_rejects_unimplemented_edl_11_features(tmp_path, feature):
+    source = make_media(tmp_path / "source.mp4")
+    edl = edl_for(source)
+    edl["schema_version"] = "1.1"
+    if "clip_feature" in feature:
+        edl["clips"][0]["speed"] = 2.0
+    else:
+        edl.update(feature)
+    with pytest.raises(PlanError):
+        compile_render_plan(edl, output=str(tmp_path / "out.mp4"))
+
+
+def test_renderer_rejects_unknown_clip_extension_instead_of_ignoring(tmp_path):
+    source = make_media(tmp_path / "source.mp4")
+    edl = edl_for(source)
+    edl["clips"][0]["future_feature"] = {"magic": True}
+    with pytest.raises(PlanError):
+        compile_render_plan(edl, output=str(tmp_path / "out.mp4"))
