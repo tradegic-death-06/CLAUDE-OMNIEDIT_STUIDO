@@ -8,11 +8,11 @@ OMNIEDIT STUDIO is a structured library of Claude skills and Python packages for
 |---|---|---|
 | Shared contracts | `common/` — `omniedit-common` | Shot, Transition, Timeline, Report models, schemas, validation and utilities |
 | Media evidence | `media/` — `omniedit-media` | Read-only FFprobe/FFmpeg measurements and optional OpenCV descriptors |
-| Creative Brain contract | `brain/` — `omniedit-brain` | Editorial decision provenance, versioned EDL schema and deterministic EDL validation |
+| Creative Brain | `brain/` — `omniedit-brain` | Bounded BM25 skill retrieval, EDL schema, editorial provenance and deterministic validation |
 | Editorial knowledge | `video-editing/` | Nine independently installable editing skills |
 | Execution / rendering | Not implemented | Reserved for a later phase; no timeline mutation or media rendering is currently provided |
 
-The intended flow is **media evidence → creative reasoning → validated EDL → future execution**. Technical measurements are not semantic understanding. Creative decisions must remain grounded in the brief, actual footage, transcripts, annotations and human review.
+The intended flow is **media evidence → skill retrieval → creative reasoning → validated EDL → future execution**. Technical measurements are not semantic understanding. Creative decisions must remain grounded in the brief, actual footage, transcripts, annotations and human review.
 
 ## Current skills
 
@@ -32,10 +32,16 @@ Machine-readable skill catalog: [skill-catalog.json](skill-catalog.json). Collec
 
 ## Phase 3 — Creative Brain and EDL
 
-Install the EDL package with:
+Install the package with:
 
 ```bash
 python -m pip install -e './brain[test]'
+```
+
+Retrieve relevant skills without loading every `SKILL.md` into model context:
+
+```bash
+omniedit-skills "documentary structure evidence and pacing" --root . --top-k 5
 ```
 
 Validate an explicit editorial decision list:
@@ -44,7 +50,7 @@ Validate an explicit editorial decision list:
 omniedit-edl brain/examples/documentary-assembly.edl.json
 ```
 
-EDL 1.0 records source IDs, source in/out points, timeline start positions, tracks, editorial intent, rationale and evidence references. The validator checks source references, time ranges, track overlaps and declared duration. It does not select cuts or judge artistic quality. See [brain/README.md](brain/README.md) and the packaged [EDL JSON Schema](brain/src/omniedit_brain/schemas/edl.schema.json).
+EDL 1.0 records source IDs, source in/out points, timeline start positions, tracks, editorial intent, rationale and evidence references. It supports separate audio-picture timing and optional sound-to-picture provenance for split edits. The validator checks source references, time ranges, track overlaps and declared duration. It does not select cuts or judge artistic quality. See [brain/README.md](brain/README.md) and the packaged [EDL JSON Schema](brain/src/omniedit_brain/schemas/edl.schema.json).
 
 ## Phase 2 — Media evidence
 
@@ -123,7 +129,7 @@ GitHub Actions validates common, media and brain packages, checks wheel schema i
 OMNIEDIT_STUDIO/
 ├── .github/workflows/       # Repository-wide validation and skill test matrix
 ├── animation/               # Animation collection
-├── brain/                   # Creative Brain EDL contract and validator
+├── brain/                   # Creative Brain retrieval, EDL contract and validator
 ├── common/                  # Shared Python contracts, schemas and utilities
 ├── media/                   # Local FFprobe/FFmpeg evidence analysis package
 ├── tools/                   # Repository validator, scaffold and test runner
