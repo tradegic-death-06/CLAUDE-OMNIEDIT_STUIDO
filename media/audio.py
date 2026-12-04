@@ -19,6 +19,8 @@ def analyze_audio(path, *, sample_rate=8000, window_seconds=0.02,
         raise ValueError("sample_rate must be between 2000 and 48000")
     if window_seconds <= 0 or not math.isfinite(window_seconds):
         raise ValueError("window_seconds must be positive and finite")
+    if not math.isfinite(silence_threshold_db):
+        raise ValueError("silence_threshold_db must be finite")
     if not 0 < clipping_threshold <= 1:
         raise ValueError("clipping_threshold must be in (0, 1]")
     if timeout <= 0 or not math.isfinite(timeout):
@@ -30,8 +32,9 @@ def analyze_audio(path, *, sample_rate=8000, window_seconds=0.02,
                "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(sample_rate),
                "-f", "f32le", "pipe:1"]
     window_size = max(1, round(sample_rate * window_seconds))
-    rms_windows, peak_windows = [], []
+    rms_windows, peak_windows, window_counts = [], [], []
     clipped = total = 0
+    sum_squares = 0.0
     pending = b""
     current = []
     try:
@@ -61,21 +64,24 @@ def analyze_audio(path, *, sample_rate=8000, window_seconds=0.02,
                     magnitude = abs(value)
                     clipped += magnitude >= clipping_threshold
                     total += 1
+                    sum_squares += value * value
                     current.append(value)
                     if len(current) == window_size:
                         rms_windows.append(math.sqrt(sum(x*x for x in current) / len(current)))
                         peak_windows.append(max(abs(x) for x in current))
+                        window_counts.append(len(current))
                         current.clear()
             if pending:
                 raise AnalysisError("FFmpeg produced truncated float PCM data")
             if current:
                 rms_windows.append(math.sqrt(sum(x*x for x in current) / len(current)))
                 peak_windows.append(max(abs(x) for x in current))
+                window_counts.append(len(current))
     except OSError as exc:
         raise AnalysisError(f"Audio decode failed: {exc}") from exc
     if total == 0:
         raise AnalysisError("No decodable audio samples found")
-    rms = math.sqrt(sum(x*x for x in rms_windows) / max(1, len(rms_windows)))
+    rms = math.sqrt(sum_squares / total)
     peak = max(peak_windows, default=0.0)
     silence, start = [], None
     for index, value in enumerate(rms_windows):
@@ -88,6 +94,7 @@ def analyze_audio(path, *, sample_rate=8000, window_seconds=0.02,
     if start is not None:
         silence.append(_silence(start, len(rms_windows), window_seconds))
     onset = [max(0.0, rms_windows[i] - rms_windows[i-1]) for i in range(1, len(rms_windows))]
+    onset_count = _count_onsets(onset)
     return {
         "available": True, "duration_seconds": total / sample_rate,
         "sample_rate": sample_rate, "channels_analyzed": 1,
@@ -98,7 +105,7 @@ def analyze_audio(path, *, sample_rate=8000, window_seconds=0.02,
         "clipping_threshold": clipping_threshold,
         "silence_threshold_dbfs": silence_threshold_db,
         "silence_regions": [x for x in silence if x["duration_seconds"] >= 0.10],
-        "onset_count": sum(x > 0 for x in onset),
+        "onset_count": onset_count,
         "tempo_estimate_bpm": _tempo(onset, window_seconds),
         "limitations": [
             "RMS and peak are measured on a mono downmix; channel-specific peaks can differ.",
@@ -114,6 +121,16 @@ def _db(value):
 def _silence(start, end, window):
     return {"start_seconds": round(start*window, 4), "end_seconds": round(end*window, 4),
             "duration_seconds": round((end-start)*window, 4)}
+
+def _count_onsets(onset):
+    if len(onset) < 3:
+        return 0
+    peak = max(onset, default=0.0)
+    if peak <= 1e-9:
+        return 0
+    threshold = max(1e-4, peak * 0.20)
+    return sum(1 for i in range(1, len(onset)-1)
+               if onset[i] >= threshold and onset[i] > onset[i-1] and onset[i] >= onset[i+1])
 
 def _tempo(onset, window):
     if len(onset) < 100 or max(onset, default=0) <= 1e-9:
