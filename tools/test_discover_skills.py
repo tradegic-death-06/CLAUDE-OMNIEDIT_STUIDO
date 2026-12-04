@@ -69,7 +69,7 @@ def test_push_discovery_uses_full_multi_commit_event_range(monkeypatch, tmp_path
     captured = {}
 
     class Result:
-        stdout = "video-editing/skill-2/engine.py\\n"
+        stdout = "video-editing/skill-2/engine.py" + chr(10)
 
     def fake_run(command, **kwargs):
         captured["command"] = command
