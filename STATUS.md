@@ -41,7 +41,7 @@
 ## Phase 3 — Creative Brain and EDL (in progress)
 - [x] Defined the boundary between measured media evidence, model-led editorial reasoning, and future execution.
 - [x] Added installable `omniedit-brain` package and versioned EDL 1.0 JSON Schema.
-- [x] Added source-referenced clip decisions with source/timeline timebases, tracks, rationale, evidence references, assumptions and unresolved questions.
+- [x] Added source-referenced video, audio, still and graphic clip decisions with independent track timing, editorial rationale and evidence references.\n- [x] Added optional audio-to-picture provenance links so J-cut/L-cut timing can be represented without conflating picture and sound edits.
 - [x] Added deterministic validation for IDs, source references, source bounds, timing, same-track overlap and declared duration.
 - [x] Added EDL summary and validation CLI; no rendering or source modification.
 - [x] Added synthetic EDL acceptance tests and package wheel/schema checks to CI.
