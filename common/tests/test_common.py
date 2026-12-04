@@ -41,3 +41,7 @@ def test_shared_adapter_preserves_explicit_match_timestamp():
     raw={"shots":[{"id":"a","start":0,"end":1,"time_seconds":0.4}]}
     adapted=adapt_shared_timeline(raw,time_field="time_seconds",strict=False)
     assert adapted["shots"][0]["time_seconds"]==0.4
+
+
+def test_report_json_rejects_non_finite_numbers():
+ with pytest.raises(ValueError): render_json({"title":"Invalid","scores":{"score":float("nan")}})

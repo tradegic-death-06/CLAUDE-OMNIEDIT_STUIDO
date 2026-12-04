@@ -9,7 +9,7 @@ def _data(report):
     return value
 
 def render_json(report, indent=2):
-    return json.dumps(_data(report), indent=indent, ensure_ascii=False, sort_keys=True) + chr(10)
+    return json.dumps(_data(report), indent=indent, ensure_ascii=False, sort_keys=True, allow_nan=False) + chr(10)
 
 def render_markdown(report):
     data = _data(report)

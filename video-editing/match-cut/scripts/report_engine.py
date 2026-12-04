@@ -2,6 +2,7 @@
 import argparse,json,sys
 from pathlib import Path
 from .match_engine import analyze_sequence
+from omniedit_common.reporting import render_json
 def render_markdown(r):
  lines=[f'# {r["title"]}',"",f'Profile: **{r["profile"]}**',f'Candidates: **{r["candidate_count"]}**']
  for c in r["candidates"]:
@@ -12,7 +13,7 @@ def render_markdown(r):
 def main(argv=None):
  p=argparse.ArgumentParser();p.add_argument("input");p.add_argument("--settings",required=True);p.add_argument("--profile",default="balanced");p.add_argument("--format",choices=["json","markdown"],default="json");p.add_argument("--output");a=p.parse_args(argv)
  try:
-  s=json.loads(Path(a.input).read_text());cfg=json.loads(Path(a.settings).read_text());r=analyze_sequence(s,cfg,a.profile);txt=json.dumps(r,indent=2)+"\n" if a.format=="json" else render_markdown(r)
+  s=json.loads(Path(a.input).read_text());cfg=json.loads(Path(a.settings).read_text());r=analyze_sequence(s,cfg,a.profile);txt=render_json(r) if a.format=="json" else render_markdown(r)
   if a.output:Path(a.output).write_text(txt)
   else:sys.stdout.write(txt)
   return 0

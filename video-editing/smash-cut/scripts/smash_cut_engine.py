@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 from .common_adapter import adapt_timeline
 from .errors import InputError
+from omniedit_common.reporting import render_json
 EMOTIONS={'anger','fear','joy','sadness','surprise','disgust','calm','tension','humour','absurdity','seriousness','neutral'}
 WEIGHT_KEYS={'tonal','audio','visual','pacing','emotion','narrative'}
 DEFAULT_PROFILE={'smash_cut_threshold':55,'weights':{'tonal':.18,'audio':.18,'visual':.16,'pacing':.14,'emotion':.18,'narrative':.16},'timing_offsets':[-.5,-.25,0,.25,.5]}
@@ -126,7 +127,7 @@ def main(argv=None):
     try:
         d=json.loads(args.input.read_text(encoding='utf-8'))
         p=json.loads(args.profile.read_text(encoding='utf-8')) if args.profile else (None if args.profile_name=='balanced' and not args.profiles_config.exists() else load_profile(args.profiles_config,args.profile_name))
-        r=analyze(d,p); out=json.dumps(r,indent=2,ensure_ascii=False,allow_nan=False)+'\n' if args.format=='json' else markdown_report(r)
+        r=analyze(d,p); out=render_json(r) if args.format=='json' else markdown_report(r)
         if args.output: args.output.write_text(out,encoding='utf-8')
         else: print(out,end='')
         return 0

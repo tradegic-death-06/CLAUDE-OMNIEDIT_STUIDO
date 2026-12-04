@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from .jl_engine import analyze_project
+from omniedit_common.reporting import render_json
 
 def render_markdown(report: dict) -> str:
     c = report["classification_counts"]
@@ -54,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
         project = json.loads(args.input.read_text(encoding="utf-8"))
         settings = json.loads(args.settings.read_text(encoding="utf-8")) if args.settings else None
         report = analyze_project(project, settings)
-        output = json.dumps(report, indent=2, ensure_ascii=False) + chr(10) if args.format == "json" else render_markdown(report)
+        output = render_json(report) if args.format == "json" else render_markdown(report)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(output, encoding="utf-8")

@@ -48,3 +48,15 @@ def test_schedule_and_manual_dispatch_select_all(monkeypatch):
     monkeypatch.setattr(discover_skills, "changed_files", lambda event: None)
     assert discover_skills.select_skills(catalog, "schedule") == sorted(x["path"] for x in catalog)
     assert discover_skills.select_skills(catalog, "workflow_dispatch") == sorted(x["path"] for x in catalog)
+
+
+def test_shared_report_and_timeline_engine_files_are_not_identical_copies():
+    import hashlib
+    root = Path(__file__).resolve().parents[1] / "video-editing"
+    for filename in ("report_engine.py", "timeline_engine.py"):
+        seen = {}
+        for path in root.rglob(filename):
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+            seen.setdefault(digest, []).append(path.relative_to(root).as_posix())
+        duplicates = [paths for paths in seen.values() if len(paths) > 1]
+        assert not duplicates, f"Duplicate {filename} implementations: {duplicates}"

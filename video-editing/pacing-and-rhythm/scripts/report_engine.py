@@ -3,6 +3,7 @@
 from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
+from omniedit_common.reporting import render_json
 from typing import Any, Dict
 try:
     from .timeline_engine import normalize_timeline, timeline_summary
@@ -102,7 +103,7 @@ def main(argv: list[str] | None=None) -> int:
             if args.profile_name not in profile["profiles"]: raise ValueError(f"Unknown profile name: {args.profile_name}")
             profile=profile["profiles"][args.profile_name]
         report=analyze_project(project,profile)
-        rendered=json.dumps(report,indent=2,ensure_ascii=False)+"\n" if args.format=="json" else render_markdown(report)
+        rendered=render_json(report) if args.format=="json" else render_markdown(report)
         if args.output:
             args.output.parent.mkdir(parents=True,exist_ok=True)
             args.output.write_text(rendered,encoding="utf-8")
