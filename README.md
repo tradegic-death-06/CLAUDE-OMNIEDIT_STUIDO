@@ -44,10 +44,11 @@ Retrieve relevant skills without loading every `SKILL.md` into model context:
 omniedit-skills "documentary structure evidence and pacing" --root . --top-k 5
 ```
 
-Validate an explicit editorial decision list:
+Compile a reasoning-authored editorial plan into a validated EDL, then validate it:
 
 ```bash
-omniedit-edl brain/examples/documentary-assembly.edl.json
+omniedit-plan brain/examples/documentary-plan.json --output assembly.edl.json
+omniedit-edl assembly.edl.json
 ```
 
 EDL 1.0 records source IDs, source in/out points, timeline start positions, tracks, editorial intent, rationale and evidence references. It supports separate audio-picture timing and optional sound-to-picture provenance for split edits. The validator checks source references, time ranges, track overlaps and declared duration. It does not select cuts or judge artistic quality. See [brain/README.md](brain/README.md) and the packaged [EDL JSON Schema](brain/src/omniedit_brain/schemas/edl.schema.json).
