@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run shared foundation, tooling and catalog-selected skill suites concurrently."""
+"""Run shared foundation, tooling, Creative Brain and catalog-selected skill suites concurrently."""
 from __future__ import annotations
 
 import argparse
@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def run_suite(label: str, cwd: Path, path: str) -> tuple[str, int, str]:
     env = os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    common = str(ROOT / "common" / "src")
-    env["PYTHONPATH"] = common + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    import_paths = [str(ROOT / "common" / "src"), str(ROOT / "brain" / "src")]
+    env["PYTHONPATH"] = os.pathsep.join(import_paths + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
     result = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", path],
         cwd=cwd, env=env, capture_output=True, text=True,
@@ -32,7 +32,7 @@ def main(argv=None) -> int:
     parser.add_argument("--skills", nargs="+",
                         help="Optional catalog skill paths or slugs; defaults to every catalogued skill")
     parser.add_argument("--skip-shared", action="store_true",
-                        help="Skip the tools and common suites (for an already validated CI matrix)")
+                        help="Skip the tools, common, media and Creative Brain suites (for an already validated CI matrix)")
     parser.add_argument("--skip-scaffold", action="store_true",
                         help="Skip the temporary scaffold acceptance check")
     args = parser.parse_args(argv)
@@ -74,6 +74,7 @@ def main(argv=None) -> int:
             ("tools", ROOT, "tools/test_discover_skills.py"),
             ("common", ROOT, "common/tests"),
             ("media", ROOT, "media/tests"),
+            ("brain", ROOT, "brain/tests"),
         ])
     tasks.extend(
         (item["path"], ROOT / item["path"], "tests")
