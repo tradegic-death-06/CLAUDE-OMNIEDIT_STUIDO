@@ -60,3 +60,27 @@ def test_shared_report_and_timeline_engine_files_are_not_identical_copies():
             seen.setdefault(digest, []).append(path.relative_to(root).as_posix())
         duplicates = [paths for paths in seen.values() if len(paths) > 1]
         assert not duplicates, f"Duplicate {filename} implementations: {duplicates}"
+
+
+def test_push_discovery_uses_full_multi_commit_event_range(monkeypatch, tmp_path):
+    event_file = tmp_path / "event.json"
+    event_file.write_text('{"before":"abc123"}', encoding="utf-8")
+    monkeypatch.setenv("GITHUB_EVENT_PATH", str(event_file))
+    captured = {}
+
+    class Result:
+        stdout = "video-editing/skill-2/engine.py\\n"
+
+    def fake_run(command, **kwargs):
+        captured["command"] = command
+        return Result()
+
+    monkeypatch.setattr(discover_skills.subprocess, "run", fake_run)
+    assert discover_skills.changed_files("push") == {"video-editing/skill-2/engine.py"}
+    assert captured["command"] == ["git", "diff", "--name-only", "abc123", "HEAD"]
+
+
+def test_batch_builder_rejects_zero_batch_limit():
+    import pytest
+    with pytest.raises(ValueError, match="max_batches"):
+        discover_skills.build_batches(["video-editing/skill-a"], max_batches=0)

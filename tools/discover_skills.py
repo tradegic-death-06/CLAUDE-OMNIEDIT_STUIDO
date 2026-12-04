@@ -20,6 +20,18 @@ def changed_files(event: str) -> set[str] | None:
     base = os.environ.get("GITHUB_BASE_REF")
     if event == "pull_request" and base:
         command = ["git", "diff", "--name-only", f"origin/{base}...HEAD"]
+    elif event == "push":
+        event_path = os.environ.get("GITHUB_EVENT_PATH")
+        before = None
+        if event_path:
+            try:
+                before = json.loads(Path(event_path).read_text(encoding="utf-8")).get("before")
+            except (OSError, json.JSONDecodeError, AttributeError):
+                before = None
+        if before and set(before) != {"0"}:
+            command = ["git", "diff", "--name-only", before, "HEAD"]
+        else:
+            command = ["git", "diff", "--name-only", "HEAD^", "HEAD"]
     else:
         command = ["git", "diff", "--name-only", "HEAD^", "HEAD"]
     try:
@@ -45,8 +57,8 @@ def select_skills(catalog: list[dict], event: str) -> list[str]:
 
 
 def build_batches(skills: list[str], max_batches: int = MAX_BATCHES) -> list[dict[str, list[str]]]:
-    if not skills:
-        skills = []
+    if max_batches < 1:
+        raise ValueError("max_batches must be at least 1")
     if not skills:
         return [{"skills": []}]
     batch_size = max(1, math.ceil(len(skills) / max_batches))
