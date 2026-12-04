@@ -10,7 +10,7 @@ The Creative Brain defines the boundary between editorial reasoning and executab
 4. **EDL contract (this package):** represent source-referenced editorial decisions and validate timing, source references, track overlaps, and declared duration.
 5. **Execution (Phase 4):** a future renderer may consume a validated EDL. It is not implemented here.
 
-Neither retrieval nor EDL validation makes creative decisions. Retrieval supplies candidate knowledge; the reasoning layer must decide which techniques fit the brief and evidence. The EDL validator checks explicit decisions rather than judging artistic quality.
+Neither retrieval nor EDL validation makes creative decisions. Retrieval supplies candidate knowledge; the reasoning layer must decide which techniques fit the brief and evidence. The plan compiler converts those explicit decisions into a validated EDL without automatic shot selection or timing inference. The EDL validator checks structure rather than judging artistic quality.
 
 ## Install
 
@@ -30,6 +30,17 @@ omniedit-skills "narrative structure documentary evidence" --root . --top-k 3 --
 ```
 
 The retrieval engine reads the machine-readable `skill-catalog.json`, extracts skill names, descriptions and section headings, then applies BM25 ranking. It returns only the top matches, matched terms and compact section metadata. It does not load the full library into the model context, infer semantic truth, or automatically apply a technique. It is lexical retrieval, not an embedding model; ambiguous tasks require broader queries and human/model judgement.
+
+## Compile an editorial plan into an EDL
+
+The reasoning layer (or a human editor) authors an explicit plan using source IDs, source in/out points, timeline positions, tracks, editorial intent, rationale, and evidence references. The compiler does not choose shots, infer timings, or invent story facts; it copies only the declared EDL fields and runs the same deterministic validator.
+
+```bash
+omniedit-plan examples/documentary-plan.json --output assembly.edl.json
+omniedit-edl assembly.edl.json
+```
+
+The plan may carry provenance for the media evidence pack and retrieved skill shortlist, plus assumptions and unresolved questions. Those fields remain attached to the EDL for review. A successful compile means the plan satisfies the EDL 1.0 structural contract, not that its creative decisions are correct.
 
 ## Validate an EDL
 
