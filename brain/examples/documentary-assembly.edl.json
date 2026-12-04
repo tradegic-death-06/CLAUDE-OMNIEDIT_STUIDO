@@ -9,7 +9,7 @@
   "timeline_duration_seconds": 18.7,
   "sources": [
     {"id": "A001", "uri": "media/location.mp4", "duration_seconds": 42, "media_type": "video", "metadata_ref": "probe:video-0"},
-    {"id": "A002", "uri": "media/interview.mp4", "duration_seconds": 360, "media_type": "video", "metadata_ref": "probe:video-0"}
+    {"id": "A002", "uri": "media/interview.mp4", "duration_seconds": 360, "media_type": "video", "metadata_ref": "probe:video-0"},\n    {"id": "A003", "uri": "media/interview-audio.wav", "duration_seconds": 360, "media_type": "audio", "metadata_ref": "probe:audio-0"}
   ],
   "clips": [
     {
