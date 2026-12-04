@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tradegic-death-06.github.io/CLAUDE-OMNIEDIT_STUIDO/schemas/edl.schema.json",
+  "title": "OMNIEDIT Editorial Decision List",
+  "description": "Non-destructive source-referenced editorial decisions. This schema does not define rendering instructions.",
+  "type": "object",
+  "required": ["schema_version", "project", "sources", "clips"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "project": {
+      "type": "object",
+      "required": ["title"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "brief": {"type": "string"},
+        "audience": {"type": "string"},
+        "format": {"type": "string"},
+        "creative_intent": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "frame_rate": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "timeline_duration_seconds": {"type": ["number", "null"], "exclusiveMinimum": 0},
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "uri"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "uri": {"type": "string", "minLength": 1},
+          "duration_seconds": {"type": ["number", "null"], "exclusiveMinimum": 0},
+          "media_type": {"type": "string"},
+          "metadata_ref": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "clips": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "source_id", "source_in_seconds", "source_out_seconds", "timeline_start_seconds"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "source_id": {"type": "string", "minLength": 1},
+          "source_in_seconds": {"type": "number", "minimum": 0},
+          "source_out_seconds": {"type": "number", "exclusiveMinimum": 0},
+          "timeline_start_seconds": {"type": "number", "minimum": 0},
+          "track": {"type": "string", "minLength": 1, "default": "V1"},
+          "role": {"type": "string"},
+          "editorial_intent": {"type": "string"},
+          "rationale": {"type": "string"},
+          "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}}
+        },
+        "additionalProperties": true
+      }
+    },
+    "decisions": {"type": "array", "items": {"type": "object"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "unresolved_questions": {"type": "array", "items": {"type": "string"}},
+    "provenance": {"type": "object"}
+  },
+  "additionalProperties": true
+}
