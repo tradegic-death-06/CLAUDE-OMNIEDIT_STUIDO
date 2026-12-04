@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 import pytest
 from media.adapters import audio_annotations, pacing_annotations, scene_timeline, skill_evidence
-from media.audio import _estimate_tempo, analyze_audio
+from media.audio import _tempo, analyze_audio
 from media.errors import AnalysisError, DependencyError, ProbeError
 from media.probe import probe_media
 from media.scenes import detect_scenes
@@ -59,7 +59,7 @@ def test_silence_and_clipping_accounting_with_wav(tmp_path):
     assert result["clipped_samples"] > 0
 
 def test_tempo_estimator_returns_none_for_flat_signal():
-    assert _estimate_tempo([0.0] * 1000, 0.02) is None
+    assert _tempo([0.0] * 1000, 0.02) is None
 
 def test_adapters_preserve_unknown_semantics():
     evidence = {

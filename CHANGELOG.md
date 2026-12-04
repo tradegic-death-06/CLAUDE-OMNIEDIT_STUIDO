@@ -20,3 +20,12 @@ All notable repository changes are documented here.
 - Updated repository indexes to use the machine-readable catalog.
 
 Phase 1 implementation and CI acceptance completed; fast-forward merged to `main`.
+
+## 2026-12-04 — Phase 2 Media Understanding (in progress)
+
+- Added the installable `omniedit-media` package with FFprobe stream metadata and FFmpeg scene-change candidate detection.
+- Added windowed mono audio RMS/peak, silence, clipping, onset and rough tempo measurements.
+- Added optional OpenCV sampled-frame appearance metrics and Farneback optical-flow measurements.
+- Added evidence-preserving adapters for Core Editing, Pacing and Rhythm, Match Cut, Smash Cut, Cutting on Action, J-Cut/L-Cut, and Emotional Beat Building.
+- Added synthetic FFmpeg media tests and CI setup for the local FFmpeg toolchain.
+- Phase 2 acceptance and CI verification are pending.

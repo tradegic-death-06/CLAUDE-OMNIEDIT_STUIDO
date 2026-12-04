@@ -21,4 +21,12 @@
 - [x] Fresh GitHub checkout validation and green CI across all nine skill suites.
 - [x] Phase 1 fast-forward merged to `main`.
 
-**Phase 1 is complete. Phase 2 has not started.**
+## Phase 2 — Media Understanding
+- [x] Created an installable `omniedit-media` package with safe FFprobe metadata inspection.
+- [x] Added FFmpeg scene-change candidates and windowed audio loudness, silence, clipping, onset and rough-tempo measurements.
+- [x] Added optional OpenCV visual sampling and optical-flow motion metrics.
+- [x] Added evidence-preserving adapters for seven existing skill workflows; semantic labels and action/emotion inference remain unknown.
+- [ ] Validate synthetic-media tests in GitHub Actions and address any failures.
+- [ ] Complete compatibility documentation and acceptance checks.
+
+**Phase 1 is complete and merged. Phase 2 is in progress; Phase 3 rendering has not started.**

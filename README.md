@@ -1,6 +1,6 @@
 # OMNIEDIT STUDIO — Claude Skill Library
 
-OMNIEDIT STUDIO is a structured library of Claude skills for video-editing workflows. The repository currently contains nine video-editing skills, with Python tools, JSON schemas, example projects, tests, and editorial references where applicable.
+OMNIEDIT STUDIO is a structured library of Claude skills for video-editing workflows. The repository currently contains nine video-editing skills, a shared Python foundation, and a local media-understanding package, with schemas, example projects, tests, and editorial references where applicable.
 
 The current tools primarily analyze **user-supplied annotations and project metadata**. They support editorial planning and decision-making; they are not yet an end-to-end media editor.
 
@@ -22,9 +22,9 @@ Machine-readable skill catalog: [skill-catalog.json](skill-catalog.json). Collec
 
 ## Scope and current limitations
 
-Do not interpret an analysis report as evidence that the software has watched or understood the source footage. Except for Core Editing's optional FFprobe-based technical inventory, the current skill tools rely on structured annotations or metadata supplied by the user or another process.
+Do not interpret an analysis report as evidence that the software has watched or understood the source footage. The new `media/` package can inspect local media with FFprobe/FFmpeg and measure candidate scene changes, audio loudness/silence/clipping/onsets, and optional sampled visual/motion metrics. These are evidence measurements, not semantic understanding. Existing skill engines still rely on supplied annotations and their own domain-specific interpretation.
 
-The repository does **not** currently provide an automated pipeline that decodes and understands video/audio, detects scenes or beats from raw media, edits a timeline, renders or exports a finished video, or controls Premiere Pro / DaVinci Resolve. Final editorial decisions require review of the actual footage and sound in an editing application.
+The repository does **not** yet provide semantic video/audio understanding, automatic action/emotion/story interpretation, a verified edit-decision-list workflow, timeline editing, rendering/export, or control of Premiere Pro / DaVinci Resolve. Phase 2 media measurements do not imply those capabilities. Final editorial decisions require review of the actual footage and sound in an editing application.
 
 ## Use a skill in Claude
 
