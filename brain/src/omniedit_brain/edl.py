@@ -33,8 +33,8 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
     if not isinstance(document, dict):
         return [_issue("EDL_NOT_OBJECT", "$", "EDL root must be an object")]
 
-    if document.get("schema_version") != "1.0":
-        issues.append(_issue("UNSUPPORTED_SCHEMA_VERSION", "$.schema_version", "schema_version must be '1.0'"))
+    if document.get("schema_version") not in {"1.0", "1.1"}:
+        issues.append(_issue("UNSUPPORTED_SCHEMA_VERSION", "$.schema_version", "schema_version must be '1.0' or '1.1'"))
 
     project = document.get("project")
     if not isinstance(project, dict) or not isinstance(project.get("title"), str) or not project["title"].strip():
@@ -174,6 +174,148 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
             issues.append(_issue("INVALID_TIMELINE_DURATION", "$.timeline_duration_seconds", "timeline_duration_seconds must be positive and finite"))
         elif declared_duration + 1e-9 < maximum_end:
             issues.append(_issue("TIMELINE_DURATION_TOO_SHORT", "$.timeline_duration_seconds", "Declared timeline duration ends before the final clip"))
+
+    # EDL 1.1 feature validation. Unknown extension fields remain preserved for
+    # forward compatibility; known executable features receive strict structural checks.
+    if document.get("schema_version") == "1.1":
+        transitions = document.get("transitions", [])
+        if not isinstance(transitions, list):
+            issues.append(_issue("INVALID_TRANSITIONS", "$.transitions", "transitions must be an array"))
+            transitions = []
+        transition_ids = set()
+        for ti, transition in enumerate(transitions):
+            p = f"$.transitions[{ti}]"
+            if not isinstance(transition, dict):
+                issues.append(_issue("TRANSITION_NOT_OBJECT", p, "Transition must be an object"))
+                continue
+            tid = transition.get("id")
+            if not isinstance(tid, str) or not tid.strip() or tid in transition_ids:
+                issues.append(_issue("INVALID_TRANSITION_ID", p + ".id", "Transition id must be non-empty and unique"))
+            transition_ids.add(tid)
+            if transition.get("type") not in {"dissolve", "wipe", "dip_to_black", "dip_to_white", "match_cut"}:
+                issues.append(_issue("INVALID_TRANSITION_TYPE", p + ".type", "Unsupported transition type"))
+            left, right = transition.get("from_clip_id"), transition.get("to_clip_id")
+            if left not in clip_by_id or right not in clip_by_id or left == right:
+                issues.append(_issue("INVALID_TRANSITION_CLIPS", p, "Transition must reference two distinct existing clips"))
+            duration = transition.get("duration_seconds")
+            if not _finite_number(duration) or duration <= 0:
+                issues.append(_issue("INVALID_TRANSITION_DURATION", p + ".duration_seconds", "Transition duration must be positive and finite"))
+
+        for index, clip in enumerate(clips):
+            if not isinstance(clip, dict):
+                continue
+            p = f"$.clips[{index}]"
+            duration = None
+            a, b = clip.get("source_in_seconds"), clip.get("source_out_seconds")
+            if _finite_number(a) and _finite_number(b) and b > a:
+                duration = b - a
+            speed = clip.get("speed")
+            if speed is not None:
+                if _finite_number(speed):
+                    if speed <= 0:
+                        issues.append(_issue("INVALID_SPEED", p + ".speed", "Speed must be positive and finite"))
+                elif isinstance(speed, dict) and speed.get("mode") == "ramp":
+                    keys = speed.get("keyframes")
+                    if not isinstance(keys, list) or len(keys) < 2:
+                        issues.append(_issue("INVALID_SPEED_RAMP", p + ".speed.keyframes", "Speed ramp requires at least two keyframes"))
+                    else:
+                        previous = -1.0
+                        for ki, key in enumerate(keys):
+                            kp = f"{p}.speed.keyframes[{ki}]"
+                            if not isinstance(key, dict):
+                                issues.append(_issue("INVALID_SPEED_KEYFRAME", kp, "Speed keyframe must be an object"))
+                                continue
+                            t, v = key.get("time_seconds"), key.get("speed")
+                            if not _finite_number(t) or t < 0 or t <= previous or (duration is not None and t > duration):
+                                issues.append(_issue("INVALID_SPEED_KEYFRAME_TIME", kp + ".time_seconds", "Keyframe times must be increasing and within clip duration"))
+                            if not _finite_number(v) or v <= 0:
+                                issues.append(_issue("INVALID_SPEED_KEYFRAME_VALUE", kp + ".speed", "Keyframe speed must be positive and finite"))
+                            if _finite_number(t):
+                                previous = t
+                else:
+                    issues.append(_issue("INVALID_SPEED", p + ".speed", "speed must be a positive number or a ramp object"))
+
+            transform = clip.get("transform")
+            if transform is not None:
+                if not isinstance(transform, dict):
+                    issues.append(_issue("INVALID_TRANSFORM", p + ".transform", "transform must be an object"))
+                else:
+                    crop = transform.get("crop")
+                    if crop is not None:
+                        if not isinstance(crop, dict):
+                            issues.append(_issue("INVALID_CROP", p + ".transform.crop", "crop must be an object"))
+                        else:
+                            vals = [crop.get(k) for k in ("x", "y", "width", "height")]
+                            if not all(_finite_number(v) for v in vals) or vals[0] < 0 or vals[1] < 0 or vals[2] <= 0 or vals[3] <= 0 or vals[0] + vals[2] > 1 or vals[1] + vals[3] > 1:
+                                issues.append(_issue("INVALID_CROP", p + ".transform.crop", "Normalized crop rectangle must fit within [0,1]"))
+                    zoom = transform.get("zoom")
+                    if zoom is not None and (not _finite_number(zoom) or zoom <= 0):
+                        issues.append(_issue("INVALID_ZOOM", p + ".transform.zoom", "zoom must be positive and finite"))
+                    position = transform.get("position")
+                    if position is not None and (not isinstance(position, dict) or not all(_finite_number(position.get(k)) for k in ("x", "y"))):
+                        issues.append(_issue("INVALID_POSITION", p + ".transform.position", "position requires finite x and y coordinates"))
+
+            audio = clip.get("audio")
+            if audio is not None:
+                if not isinstance(audio, dict):
+                    issues.append(_issue("INVALID_AUDIO_SETTINGS", p + ".audio", "audio settings must be an object"))
+                else:
+                    gain = audio.get("gain_db")
+                    if gain is not None and (not _finite_number(gain) or gain < -96 or gain > 24):
+                        issues.append(_issue("INVALID_AUDIO_GAIN", p + ".audio.gain_db", "gain_db must be between -96 and 24"))
+                    fade_in, fade_out = audio.get("fade_in_seconds", 0), audio.get("fade_out_seconds", 0)
+                    if not _finite_number(fade_in) or not _finite_number(fade_out) or fade_in < 0 or fade_out < 0 or (duration is not None and fade_in + fade_out > duration):
+                        issues.append(_issue("INVALID_AUDIO_FADES", p + ".audio", "Audio fades must be non-negative and fit within the clip"))
+                    replacement = audio.get("replace_source_id")
+                    if replacement is not None:
+                        replacement_source = source_by_id.get(replacement)
+                        if replacement_source is None or replacement_source.get("media_type") != "audio":
+                            issues.append(_issue("INVALID_AUDIO_REPLACEMENT", p + ".audio.replace_source_id", "Replacement source must reference a declared audio source"))
+                        offset = audio.get("replace_source_in_seconds", 0)
+                        if not _finite_number(offset) or offset < 0:
+                            issues.append(_issue("INVALID_AUDIO_REPLACEMENT_OFFSET", p + ".audio.replace_source_in_seconds", "Replacement audio offset must be non-negative and finite"))
+
+            regions = clip.get("regions", [])
+            if not isinstance(regions, list):
+                issues.append(_issue("INVALID_REGIONS", p + ".regions", "regions must be an array"))
+                regions = []
+            for ri, region in enumerate(regions):
+                rp = f"{p}.regions[{ri}]"
+                if not isinstance(region, dict) or region.get("operation") not in {"inpaint", "delogo"}:
+                    issues.append(_issue("INVALID_REGION_OPERATION", rp, "Region operation must be inpaint or delogo"))
+                    continue
+                vals = [region.get(k) for k in ("x", "y", "width", "height")]
+                if not all(_finite_number(v) for v in vals) or vals[0] < 0 or vals[1] < 0 or vals[2] <= 0 or vals[3] <= 0 or vals[0] + vals[2] > 1 or vals[1] + vals[3] > 1:
+                    issues.append(_issue("INVALID_REGION_BOUNDS", rp, "Normalized region rectangle must fit within [0,1]"))
+                rs, re_ = region.get("start_seconds", 0), region.get("end_seconds", duration)
+                if not _finite_number(rs) or rs < 0 or (re_ is not None and (not _finite_number(re_) or re_ <= rs or (duration is not None and re_ > duration))):
+                    issues.append(_issue("INVALID_REGION_TIME", rp, "Region time range must be positive and within clip duration"))
+
+            text_spec = clip.get("text")
+            if clip.get("media_kind") == "title" or text_spec is not None:
+                if not isinstance(text_spec, dict) or not isinstance(text_spec.get("content"), str) or not text_spec["content"].strip():
+                    issues.append(_issue("INVALID_TITLE_TEXT", p + ".text", "Title clips require non-empty text.content"))
+
+        title_clips = document.get("title_clips", [])
+        if not isinstance(title_clips, list):
+            issues.append(_issue("INVALID_TITLE_CLIPS", "$.title_clips", "title_clips must be an array"))
+        else:
+            title_ids = set()
+            for ti, title in enumerate(title_clips):
+                tp = f"$.title_clips[{ti}]"
+                if not isinstance(title, dict):
+                    issues.append(_issue("TITLE_CLIP_NOT_OBJECT", tp, "Title clip must be an object"))
+                    continue
+                tid, start, dur, txt = title.get("id"), title.get("timeline_start_seconds"), title.get("duration_seconds"), title.get("text")
+                if not isinstance(tid, str) or not tid.strip() or tid in title_ids:
+                    issues.append(_issue("INVALID_TITLE_ID", tp + ".id", "Title id must be non-empty and unique"))
+                title_ids.add(tid)
+                if not _finite_number(start) or start < 0 or not _finite_number(dur) or dur <= 0:
+                    issues.append(_issue("INVALID_TITLE_TIMING", tp, "Title start must be non-negative and duration positive"))
+                if not isinstance(txt, str) or not txt.strip():
+                    issues.append(_issue("INVALID_TITLE_TEXT", tp + ".text", "Title text must be non-empty"))
+                if _finite_number(start) and _finite_number(dur):
+                    maximum_end = max(maximum_end, start + dur)
 
     decisions = document.get("decisions", [])
     if not isinstance(decisions, list):
