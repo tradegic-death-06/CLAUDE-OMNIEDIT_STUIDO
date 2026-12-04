@@ -11,6 +11,8 @@ from media.audio import _tempo, analyze_audio
 from media.errors import ProbeError
 from media.probe import probe_media
 from media.scenes import detect_scenes
+from omniedit_common.models import Timeline
+from omniedit_common.validation import validate_timeline
 
 ROOT = Path(__file__).resolve().parents[2]
 FFMPEG = shutil.which("ffmpeg")
@@ -103,3 +105,25 @@ def test_cli_writes_valid_evidence_pack(synthetic_av, tmp_path):
     validate_schema(evidence, schema)
     assert evidence["source"]["name"] == synthetic_av.name
     assert evidence["audio_analysis"] is None
+
+
+def test_scene_adapter_satisfies_shared_timeline_contract():
+    evidence = {
+        "probe": {"duration_seconds": 3.0, "video_streams": [{"avg_frame_rate": "25/1"}]},
+        "scene_analysis": {"cuts": [{"time_seconds": 1.0}, {"time_seconds": 2.0}]}
+    }
+    adapted = scene_timeline(evidence)
+    timeline = validate_timeline(Timeline.from_dict(adapted))
+    assert len(timeline.shots) == 3
+    assert timeline.shots[0].start == 0.0
+    assert timeline.shots[-1].end == 3.0
+
+
+def test_cli_refuses_to_overwrite_source(synthetic_av):
+    result = subprocess.run(
+        [sys.executable, "-m", "media.annotate", str(synthetic_av),
+         "--output", str(synthetic_av)],
+        cwd=ROOT, capture_output=True, text=True, check=False)
+    assert result.returncode == 2
+    assert "must not overwrite the source" in result.stderr
+    assert probe_media(synthetic_av)["video_streams"]
