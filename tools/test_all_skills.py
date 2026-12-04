@@ -73,6 +73,7 @@ def main(argv=None) -> int:
         tasks.extend([
             ("tools", ROOT, "tools/test_discover_skills.py"),
             ("common", ROOT, "common/tests"),
+            ("media", ROOT, "media/tests"),
         ])
     tasks.extend(
         (item["path"], ROOT / item["path"], "tests")
