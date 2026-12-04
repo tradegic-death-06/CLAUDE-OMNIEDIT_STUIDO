@@ -40,4 +40,4 @@
 - [x] Verified media package installation, imports, wheel build, and bundled evidence schema.
 - [x] Documented the evidence-pack CLI, optional vision dependencies, and semantic limitations.
 
-**Phase 1 is complete and merged to `main`. Phase 2 implementation and acceptance are complete on `phase2-media-foundation`; Phase 3 rendering has not started.**
+**Phase 1 and Phase 2 are complete and merged to `main`. Phase 3 rendering has not started.**
