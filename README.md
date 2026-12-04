@@ -1,8 +1,18 @@
 # OMNIEDIT STUDIO — Claude Skill Library
 
-OMNIEDIT STUDIO is a structured library of Claude skills for video-editing workflows. The repository currently contains nine video-editing skills, with Python tools, JSON schemas, example projects, tests, and editorial references where applicable.
+OMNIEDIT STUDIO is a structured library of Claude skills and Python packages for editorial workflows. The repository currently contains nine video-editing skills, a shared foundation, local media-evidence analysis, and the Phase 3 Creative Brain / EDL foundation.
 
-The shared foundation supports editorial planning, while the optional `omniedit-media` package adds local, read-only measurements from source media. These measurements are evidence, not semantic understanding or an end-to-end editor.
+## Architecture and current capabilities
+
+| Layer | Package / location | Responsibility |
+|---|---|---|
+| Shared contracts | `common/` — `omniedit-common` | Shot, Transition, Timeline, Report models, schemas, validation and utilities |
+| Media evidence | `media/` — `omniedit-media` | Read-only FFprobe/FFmpeg measurements and optional OpenCV descriptors |
+| Creative Brain contract | `brain/` — `omniedit-brain` | Editorial decision provenance, versioned EDL schema and deterministic EDL validation |
+| Editorial knowledge | `video-editing/` | Nine independently installable editing skills |
+| Execution / rendering | Not implemented | Reserved for a later phase; no timeline mutation or media rendering is currently provided |
+
+The intended flow is **media evidence → creative reasoning → validated EDL → future execution**. Technical measurements are not semantic understanding. Creative decisions must remain grounded in the brief, actual footage, transcripts, annotations and human review.
 
 ## Current skills
 
@@ -20,11 +30,27 @@ The shared foundation supports editorial planning, while the optional `omniedit-
 
 Machine-readable skill catalog: [skill-catalog.json](skill-catalog.json). Collection index: [Video Editing](video-editing/README.md). Animation material has its own [collection index](animation/README.md).
 
-## Scope and current limitations
+## Phase 3 — Creative Brain and EDL
 
-Do not interpret a media evidence report as semantic understanding. Install the optional media package with `python -m pip install -e './media[test]'` (FFmpeg/FFprobe must also be installed and available on `PATH`). Run `python -m media.annotate input.mp4 --output evidence.json`; optional sampled-frame and optical-flow metrics require `python -m pip install -e './media[vision]'`.
+Install the EDL package with:
 
-The package measures technical stream metadata, candidate scene boundaries, windowed audio loudness/silence/clipping/onset/rough-tempo values, and optional visual/motion descriptors. It does not identify objects, people, actions, emotions, story beats, or editorial intent. The repository does **not** yet provide an EDL workflow, timeline editing, rendering/export, or Premiere Pro / DaVinci Resolve control. Source media is read-only; final editorial decisions require review of the actual footage and sound.
+```bash
+python -m pip install -e './brain[test]'
+```
+
+Validate an explicit editorial decision list:
+
+```bash
+omniedit-edl brain/examples/documentary-assembly.edl.json
+```
+
+EDL 1.0 records source IDs, source in/out points, timeline start positions, tracks, editorial intent, rationale and evidence references. The validator checks source references, time ranges, track overlaps and declared duration. It does not select cuts or judge artistic quality. See [brain/README.md](brain/README.md) and the packaged [EDL JSON Schema](brain/src/omniedit_brain/schemas/edl.schema.json).
+
+## Phase 2 — Media evidence
+
+Install the optional media package with `python -m pip install -e './media[test]'` (FFmpeg/FFprobe must also be installed and available on `PATH`). Run `python -m media.annotate input.mp4 --output evidence.json`; optional sampled-frame and optical-flow metrics require `python -m pip install -e './media[vision]'`.
+
+The package measures technical stream metadata, candidate scene boundaries, windowed audio loudness/silence/clipping/onset/rough-tempo values, and optional visual/motion descriptors. It does not identify objects, people, actions, emotions, story beats, or editorial intent.
 
 ## Use a skill in Claude
 
@@ -82,19 +108,14 @@ Use Python 3.11 or newer. Install the pinned development dependencies:
 python -m pip install -r requirements-dev.txt
 ```
 
-Validate frontmatter, folder/name consistency, test presence, JSON files, and JSON Schemas:
+Run repository validation and tests:
 
 ```bash
 python tools/validate_skills.py
-```
-
-Run the complete local test suite from the repository root. The runner starts pytest separately from each skill directory so each package resolves its own imports correctly.
-
-```bash
 python tools/test_all_skills.py
 ```
 
-GitHub Actions reads the machine-readable catalog, validates the repository, and tests changed skill packages in bounded matrix batches through the aggregate parallel runner. Shared foundation and tooling changes trigger all skill suites; scheduled runs test the full catalog.
+GitHub Actions validates common, media and brain packages, checks wheel schema inclusion, and tests catalogued skill packages in bounded matrix batches.
 
 ## Repository structure
 
@@ -102,12 +123,12 @@ GitHub Actions reads the machine-readable catalog, validates the repository, and
 OMNIEDIT_STUDIO/
 ├── .github/workflows/       # Repository-wide validation and skill test matrix
 ├── animation/               # Animation collection
+├── brain/                   # Creative Brain EDL contract and validator
 ├── common/                  # Shared Python contracts, schemas and utilities
 ├── media/                   # Local FFprobe/FFmpeg evidence analysis package
 ├── tools/                   # Repository validator, scaffold and test runner
 ├── video-editing/           # Independently installable skill packages
-├── requirements-dev.txt     # Pinned development dependencies
-├── .gitignore
+├── requirements-dev.txt
 ├── CONTRIBUTING.md
 └── README.md
 ```
@@ -117,5 +138,5 @@ OMNIEDIT_STUDIO/
 - Treat measured data, supplied annotations, and editorial interpretation as separate evidence classes.
 - Preserve unknown or missing information; do not infer unsupported media facts.
 - Keep skill descriptions and documentation consistent with implemented code.
-- Validate every skill, schema, and test suite before publication.
+- Validate every package, schema, and test suite before publication.
 - Do not claim media analysis, editing, rendering, export, or NLE automation unless those capabilities are implemented and tested end to end.
