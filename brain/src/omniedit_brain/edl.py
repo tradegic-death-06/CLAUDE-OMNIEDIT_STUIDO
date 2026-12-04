@@ -95,7 +95,7 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
             clip_by_id[clip_id] = clip
 
         media_kind = clip.get("media_kind", "video")
-        if not isinstance(media_kind, str) or media_kind not in {"video", "audio", "still", "graphic"}:
+        if not isinstance(media_kind, str) or media_kind not in {"video", "audio", "still", "graphic", "title"}:
             issues.append(_issue("INVALID_MEDIA_KIND", path + ".media_kind", "media_kind must be video, audio, still, or graphic"))
             media_kind = "video"
 
