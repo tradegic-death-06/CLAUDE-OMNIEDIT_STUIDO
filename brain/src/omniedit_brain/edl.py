@@ -191,11 +191,12 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
             tid = transition.get("id")
             if not isinstance(tid, str) or not tid.strip() or tid in transition_ids:
                 issues.append(_issue("INVALID_TRANSITION_ID", p + ".id", "Transition id must be non-empty and unique"))
-            transition_ids.add(tid)
+            else:
+                transition_ids.add(tid)
             if transition.get("type") not in {"dissolve", "wipe", "dip_to_black", "dip_to_white", "match_cut"}:
                 issues.append(_issue("INVALID_TRANSITION_TYPE", p + ".type", "Unsupported transition type"))
             left, right = transition.get("from_clip_id"), transition.get("to_clip_id")
-            if left not in clip_by_id or right not in clip_by_id or left == right:
+            if not isinstance(left, str) or not isinstance(right, str) or left not in clip_by_id or right not in clip_by_id or left == right:
                 issues.append(_issue("INVALID_TRANSITION_CLIPS", p, "Transition must reference two distinct existing clips"))
             duration = transition.get("duration_seconds")
             if not _finite_number(duration) or duration <= 0:
@@ -309,7 +310,8 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
                 tid, start, dur, txt = title.get("id"), title.get("timeline_start_seconds"), title.get("duration_seconds"), title.get("text")
                 if not isinstance(tid, str) or not tid.strip() or tid in title_ids:
                     issues.append(_issue("INVALID_TITLE_ID", tp + ".id", "Title id must be non-empty and unique"))
-                title_ids.add(tid)
+                else:
+                    title_ids.add(tid)
                 if not _finite_number(start) or start < 0 or not _finite_number(dur) or dur <= 0:
                     issues.append(_issue("INVALID_TITLE_TIMING", tp, "Title start must be non-negative and duration positive"))
                 if not isinstance(txt, str) or not txt.strip():
