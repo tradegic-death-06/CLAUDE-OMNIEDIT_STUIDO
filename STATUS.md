@@ -16,8 +16,9 @@
 - [x] Initial skill scaffold generator.
 - [x] Common package installation, compilation, tests, and wheel-resource checks added to CI.
 - [x] Root test runner includes common foundation tests.
-- [ ] Migrate all nine skills to shared contracts without breaking legacy inputs.
-- [ ] Replace duplicated report/timeline implementation with shared utilities and compatibility wrappers.
+- [x] Shared report serialization adopted by all remaining skills; four timeline adapters integrated with compatibility tests.
+- [x] All nine skills now have Python distribution metadata and documented import-package names.
+- [ ] Complete timeline/report deduplication and compatibility wrappers across all nine skills.
 - [ ] Add repository-level integration and duplicate-implementation regression tests.
 - [ ] Validate generated scaffold with repository validator and full test runner.
 - [ ] Claude fresh-clone verification of latest branch head.

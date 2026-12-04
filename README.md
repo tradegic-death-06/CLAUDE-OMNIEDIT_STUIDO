@@ -96,8 +96,9 @@ GitHub Actions independently discovers the skill directories, runs the repositor
 OMNIEDIT_STUDIO/
 ├── .github/workflows/       # Repository-wide validation and skill test matrix
 ├── animation/               # Animation collection
-├── tools/                   # Repository validator and full-suite test runner
-├── video-editing/           # Nine independent skill packages
+├── common/                  # Shared Python contracts, schemas and utilities
+├── tools/                   # Repository validator, scaffold and test runner
+├── video-editing/           # Independently installable skill packages
 ├── requirements-dev.txt     # Pinned development dependencies
 ├── .gitignore
 ├── CONTRIBUTING.md
