@@ -101,26 +101,35 @@ def test_verify_reports_black_and_silence_without_treating_as_failure(tmp_path):
     assert report["passed"]
 
 
-@pytest.mark.parametrize("feature", [
-    {"transitions": [{"id": "t1"}]},
-    {"title_clips": [{"id": "title"}]},
-    {"clip_feature": "speed"},
+@pytest.mark.parametrize("feature_key", [
+    "speed", "transform", "audio", "regions", "text",
 ])
-def test_renderer_rejects_unimplemented_edl_11_features(tmp_path, feature):
+def test_renderer_rejects_each_unimplemented_edl_11_clip_feature(tmp_path, feature_key):
     source = make_media(tmp_path / "source.mp4")
     edl = edl_for(source)
     edl["schema_version"] = "1.1"
-    if "clip_feature" in feature:
-        edl["clips"][0]["speed"] = 2.0
-    else:
-        edl.update(feature)
+    edl["clips"][0][feature_key] = {"unsupported": True}
     with pytest.raises(PlanError):
         compile_render_plan(edl, output=str(tmp_path / "out.mp4"))
 
 
-def test_renderer_rejects_unknown_clip_extension_instead_of_ignoring(tmp_path):
+@pytest.mark.parametrize("top_level_feature", ["transitions", "title_clips"])
+def test_renderer_rejects_unimplemented_edl_11_top_level_features(tmp_path, top_level_feature):
+    source = make_media(tmp_path / "source.mp4")
+    edl = edl_for(source)
+    edl["schema_version"] = "1.1"
+    edl[top_level_feature] = [{"id": "future-operation"}]
+    with pytest.raises(PlanError):
+        compile_render_plan(edl, output=str(tmp_path / "out.mp4"))
+
+
+def test_renderer_rejects_unknown_clip_and_edl_extensions(tmp_path):
     source = make_media(tmp_path / "source.mp4")
     edl = edl_for(source)
     edl["clips"][0]["future_feature"] = {"magic": True}
+    with pytest.raises(PlanError):
+        compile_render_plan(edl, output=str(tmp_path / "out.mp4"))
+    edl = edl_for(source)
+    edl["future_operation"] = {"magic": True}
     with pytest.raises(PlanError):
         compile_render_plan(edl, output=str(tmp_path / "out.mp4"))
