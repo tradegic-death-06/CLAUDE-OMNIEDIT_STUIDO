@@ -26,6 +26,12 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
         raise PlanError("Only EDL schema_version 1.0 or 1.1 is supported")
     if edl.get("transitions") or edl.get("title_clips"):
         raise PlanError("This renderer cannot execute EDL transitions or title_clips")
+    supported_edl_keys = {"schema_version", "project", "frame_rate", "timeline_duration_seconds",
+                          "sources", "clips", "decisions", "assumptions", "unresolved_questions",
+                          "provenance", "transitions", "title_clips"}
+    unknown_edl_keys = set(edl) - supported_edl_keys
+    if unknown_edl_keys:
+        raise PlanError(f"EDL contains unsupported top-level render features: {', '.join(sorted(unknown_edl_keys))}")
     supported_clip_keys = {"id", "source_id", "source_in_seconds", "source_out_seconds",
                            "timeline_start_seconds", "track", "media_kind", "role",
                            "editorial_intent", "rationale", "evidence_refs"}
