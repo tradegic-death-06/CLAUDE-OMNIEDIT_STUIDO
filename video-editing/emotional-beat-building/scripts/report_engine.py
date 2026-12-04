@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from .emotional_engine import analyze_project
 from omniedit_common.reporting import render_json
+from omniedit_common.cli import add_output_arguments, emit_text
 
 def render_markdown(report: dict) -> str:
     intensity = report["intensity"]
@@ -57,8 +58,7 @@ def render_markdown(report: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Analyse a human-annotated emotional editing sequence.")
     parser.add_argument("input", type=Path)
-    parser.add_argument("--format", choices=("json", "markdown"), default="markdown")
-    parser.add_argument("--output", type=Path)
+    add_output_arguments(parser, default_format="markdown", include_profile=False)
     parser.add_argument("--profiles", type=Path, help="Optional JSON file containing emotion profiles and diagnostics settings.")
     args = parser.parse_args(argv)
     try:
@@ -72,11 +72,7 @@ def main(argv: list[str] | None = None) -> int:
             settings = config.get("diagnostics", {})
         report = analyze_project(project, profiles, settings)
         rendered = render_json(report) if args.format == "json" else render_markdown(report)
-        if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(rendered + ("" if rendered.endswith("\n") else "\n"), encoding="utf-8")
-        else:
-            print(rendered)
+        emit_text(rendered, args.output)
         return 0
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         parser.exit(2, f"error: {exc}\n")

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse, json, sys
 from pathlib import Path
 from omniedit_common.reporting import render_json
+from omniedit_common.cli import add_output_arguments, emit_text
 from typing import Any, Dict
 try:
     from .timeline_engine import normalize_timeline, timeline_summary
@@ -94,8 +95,7 @@ def main(argv: list[str] | None=None) -> int:
     parser.add_argument("input",type=Path,help="Pacing project JSON")
     parser.add_argument("--profile",type=Path,help="Optional profile collection or profile JSON")
     parser.add_argument("--profile-name",default="neutral")
-    parser.add_argument("--format",choices=("json","markdown"),default="json")
-    parser.add_argument("--output",type=Path,help="Output file; stdout when omitted")
+    add_output_arguments(parser, default_format="json", include_profile=False)
     args=parser.parse_args(argv)
     try:
         project=load_json(args.input); profile=load_json(args.profile) if args.profile else None

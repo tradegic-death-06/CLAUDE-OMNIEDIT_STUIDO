@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from .jl_engine import analyze_project
 from omniedit_common.reporting import render_json
+from omniedit_common.cli import add_output_arguments, emit_text
 
 def render_markdown(report: dict) -> str:
     c = report["classification_counts"]
@@ -47,8 +48,7 @@ def render_markdown(report: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="J/L cut project JSON")
-    parser.add_argument("--format", choices=("json", "markdown"), default="markdown")
-    parser.add_argument("--output", type=Path)
+    add_output_arguments(parser, default_format="markdown", include_profile=False)
     parser.add_argument("--settings", type=Path, help="Optional JSON diagnostic settings")
     args = parser.parse_args(argv)
     try:
@@ -56,11 +56,7 @@ def main(argv: list[str] | None = None) -> int:
         settings = json.loads(args.settings.read_text(encoding="utf-8")) if args.settings else None
         report = analyze_project(project, settings)
         output = render_json(report) if args.format == "json" else render_markdown(report)
-        if args.output:
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(output, encoding="utf-8")
-        else:
-            print(output, end="")
+        emit_text(output, args.output)
         return 0
     except (OSError, json.JSONDecodeError, ValueError, TypeError, KeyError) as exc:
         parser.exit(2, f"error: {exc}" + chr(10))
