@@ -12,8 +12,10 @@ def analyze_visual(path: str | Path, *, interval_seconds: float = 1.0,
         import numpy as np
     except ImportError as exc:
         raise DependencyError("Visual analysis requires optional dependencies: pip install 'omniedit-media[vision]'") from exc
-    if interval_seconds <= 0 or max_frames < 1:
-        raise ValueError("interval_seconds and max_frames must be positive")
+    if not math.isfinite(interval_seconds) or interval_seconds <= 0 or isinstance(max_frames, bool) or not isinstance(max_frames, int) or max_frames < 1:
+        raise ValueError("interval_seconds must be finite and positive; max_frames must be a positive integer")
+    if not Path(path).is_file():
+        raise AnalysisError(f"Media file does not exist: {path}")
     capture = cv2.VideoCapture(str(path))
     if not capture.isOpened():
         raise AnalysisError(f"OpenCV could not open video: {path}")
