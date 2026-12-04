@@ -46,9 +46,12 @@
 - [x] Added deterministic validation for IDs, source references, source bounds, timing, same-track overlap and declared duration.
 - [x] Added EDL summary and validation CLI; no rendering or source modification.
 - [x] Added synthetic EDL acceptance tests and package wheel/schema checks to CI.
+- [x] Added bounded BM25 skill retrieval from the machine-readable catalog; returns a top-k shortlist and section metadata rather than loading the whole library.
+- [x] Added retrieval CLI, path-traversal protection, and ranking/CLI acceptance tests.
 - [x] Reviewed the EDL contract against the nine existing editing skills and Phase 2 evidence-pack boundaries.
 - [x] GitHub Actions run #140 passed: package installs/imports, common/media/brain tests, all nine skill suites, schema validation, wheel builds and bundled schema checks.
 - [x] Fixed the EDL example/test formatting issue found by the first CI run and reran the complete workflow successfully.
+- [ ] Run GitHub Actions acceptance for the retrieval layer and final documentation changes.
 - [ ] Final human review and approval before merging Phase 3.
 
 **Phase 1 and Phase 2 are complete and merged to `main`. Phase 3 is in progress on `phase3-creative-brain-edl`. Phase 4 execution/rendering has not started.**
