@@ -1,22 +1,69 @@
 #!/usr/bin/env python3
-"""Run shared foundation tests and each skill's pytest suite."""
-import os,subprocess,sys
+"""Run shared foundation and skill suites concurrently in isolated processes."""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]; SKILL_ROOT=ROOT/"video-editing"
-def run(label,cwd,path):
- print(f"\n===== {label} =====",flush=True); env=os.environ.copy(); env["PYTHONDONTWRITEBYTECODE"]="1"
- common=str(ROOT/"common"/"src"); env["PYTHONPATH"]=common+(os.pathsep+env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
- return subprocess.run([sys.executable,"-m","pytest","-q","-p","no:cacheprovider",path],cwd=cwd,env=env).returncode
-def main():
- results=[("common",run("COMMON FOUNDATION",ROOT,"common/tests"))]
- skills=sorted(p.parent for p in SKILL_ROOT.glob("*/SKILL.md"))
- if not skills: print("No skills found",file=sys.stderr); return 2
- for p in skills:
-  if not (p/"tests").is_dir(): results.append((p.name,2)); continue
-  results.append((p.name,run(str(p.relative_to(ROOT)),p,"tests")))
- print("\n===== TEST SUMMARY =====")
- for n,c in results: print(f"{'PASS' if c==0 else 'FAIL'} {n}")
- failed=[n for n,c in results if c]
- if failed: print("Failed: "+", ".join(failed),file=sys.stderr); return 1
- print(f"All {len(results)} suites passed."); return 0
-if __name__=="__main__": raise SystemExit(main())
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL_ROOT = ROOT / "video-editing"
+
+
+def run_suite(label: str, cwd: Path, path: str) -> tuple[str, int, str]:
+    env = os.environ.copy()
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    common = str(ROOT / "common" / "src")
+    env["PYTHONPATH"] = common + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", path],
+        cwd=cwd, env=env, capture_output=True, text=True,
+    )
+    return label, result.returncode, result.stdout + result.stderr
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1),
+                        help="Maximum concurrent test processes (default: up to 8)")
+    args = parser.parse_args(argv)
+    if args.workers < 1:
+        parser.error("--workers must be at least 1")
+
+    scaffold = subprocess.run([sys.executable, str(ROOT / "tools" / "test_scaffold.py")],
+                              cwd=ROOT, capture_output=True, text=True)
+    print(scaffold.stdout, end="")
+    if scaffold.stderr:
+        print(scaffold.stderr, end="", file=sys.stderr)
+    if scaffold.returncode:
+        print("Scaffold validation failed; skill suites were not started.", file=sys.stderr)
+        return scaffold.returncode
+
+    skills = sorted(p.parent for p in SKILL_ROOT.glob("*/SKILL.md"))
+    if not skills:
+        print("No skills found", file=sys.stderr)
+        return 2
+    tasks = [("common", ROOT, "common/tests")]
+    tasks.extend((p.relative_to(ROOT).as_posix(), p, "tests") for p in skills)
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        results = list(pool.map(lambda item: run_suite(*item), tasks))
+
+    print("\n===== TEST RESULTS =====")
+    for label, code, output in results:
+        print(f"\n===== {label} =====")
+        if output.strip():
+            print(output.rstrip())
+        print(f"{'PASS' if code == 0 else 'FAIL'} {label}")
+    failed = [label for label, code, _ in results if code]
+    if failed:
+        print("\nFailed: " + ", ".join(failed), file=sys.stderr)
+        return 1
+    print(f"\nAll {len(results)} test suites passed using up to {args.workers} workers.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

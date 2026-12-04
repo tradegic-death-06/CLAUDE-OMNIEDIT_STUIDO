@@ -14,4 +14,8 @@ All notable repository changes are documented here.
 - Added Python distribution metadata and documented import-package names for all nine skills.
 - Updated the skill test matrix to install each skill package before testing.
 
-Migration of the nine existing skills and repository-wide integration checks remain in progress.
+- Added a machine-readable skill catalog and made the skill scaffold update it automatically.
+- Added changed-skill CI discovery, bounded matrix batching, scheduled full runs, and parallel local test execution.
+- Added an automated scaffold acceptance check that validates and removes its temporary skill.
+
+Repository-wide deduplication and final integration verification remain in progress.

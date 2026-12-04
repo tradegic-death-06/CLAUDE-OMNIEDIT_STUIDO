@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Validate the repository's Claude skill packages and structured resources."""
+"""Validate skill packages against the machine-readable repository catalog."""
 from __future__ import annotations
 
 import json
-import sys
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_ROOT = ROOT / "video-editing"
+CATALOG_PATH = ROOT / "skill-catalog.json"
 
 
 def fail(message: str, errors: list[str]) -> None:
@@ -25,7 +26,6 @@ def read_frontmatter(path: Path, errors: list[str]) -> dict[str, str] | None:
     except ValueError:
         fail(f"{path.relative_to(ROOT)}: missing YAML frontmatter closing delimiter", errors)
         return None
-
     values: dict[str, str] = {}
     for line in lines[1:end]:
         if not line.strip() or line.lstrip().startswith("#"):
@@ -35,22 +35,57 @@ def read_frontmatter(path: Path, errors: list[str]) -> dict[str, str] | None:
             continue
         key, value = line.split(":", 1)
         values[key.strip()] = value.strip().strip("\"'")
-
     for key in ("name", "description"):
         if not values.get(key):
             fail(f"{path.relative_to(ROOT)}: frontmatter field {key!r} is missing or empty", errors)
     return values
 
 
+def load_catalog(errors: list[str]) -> list[dict]:
+    try:
+        data = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"skill-catalog.json: cannot load catalog: {exc}", errors)
+        return []
+    if not isinstance(data, dict) or data.get("schema_version") != 1 or not isinstance(data.get("skills"), list):
+        fail("skill-catalog.json: expected schema_version 1 and a skills array", errors)
+        return []
+    entries = data["skills"]
+    names, paths = set(), set()
+    for index, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            fail(f"skill-catalog.json: skills[{index}] must be an object", errors)
+            continue
+        for key in ("name", "path", "distribution", "package"):
+            if not isinstance(entry.get(key), str) or not entry[key].strip():
+                fail(f"skill-catalog.json: skills[{index}].{key} must be non-empty text", errors)
+        name, path = entry.get("name"), entry.get("path")
+        if name in names:
+            fail(f"skill-catalog.json: duplicate skill name {name!r}", errors)
+        if path in paths:
+            fail(f"skill-catalog.json: duplicate skill path {path!r}", errors)
+        names.add(name)
+        paths.add(path)
+        if name and path != f"video-editing/{name}":
+            fail(f"skill-catalog.json: {name!r} must map to video-editing/{name}", errors)
+    return [item for item in entries if isinstance(item, dict)]
+
+
 def main() -> int:
     errors: list[str] = []
-    skill_dirs = sorted(p for p in SKILL_ROOT.iterdir() if p.is_dir()) if SKILL_ROOT.exists() else []
-    if not skill_dirs:
-        fail("No skill directories found under video-editing/", errors)
+    catalog = load_catalog(errors)
+    catalog_by_path = {item.get("path"): item for item in catalog if isinstance(item.get("path"), str)}
+    actual_dirs = sorted(p for p in SKILL_ROOT.iterdir() if p.is_dir()) if SKILL_ROOT.exists() else []
+    actual_paths = {p.relative_to(ROOT).as_posix() for p in actual_dirs if (p / "SKILL.md").is_file()}
+    catalog_paths = set(catalog_by_path)
+    for missing in sorted(actual_paths - catalog_paths):
+        fail(f"{missing}: skill is missing from skill-catalog.json", errors)
+    for stale in sorted(catalog_paths - actual_paths):
+        fail(f"skill-catalog.json: catalog entry has no SKILL.md at {stale}", errors)
 
     skill_count = 0
     test_count = 0
-    for directory in skill_dirs:
+    for directory in actual_dirs:
         skill_doc = directory / "SKILL.md"
         if not skill_doc.is_file():
             fail(f"{directory.relative_to(ROOT)}: skill directory has no SKILL.md", errors)
@@ -58,24 +93,34 @@ def main() -> int:
         skill_count += 1
         frontmatter = read_frontmatter(skill_doc, errors)
         if frontmatter is not None and frontmatter.get("name") != directory.name:
-            fail(
-                f"{skill_doc.relative_to(ROOT)}: name {frontmatter.get('name')!r} "
-                f"does not match directory {directory.name!r}",
-                errors,
-            )
+            fail(f"{skill_doc.relative_to(ROOT)}: name {frontmatter.get('name')!r} does not match directory {directory.name!r}", errors)
         tests = list((directory / "tests").glob("test_*.py")) if (directory / "tests").is_dir() else []
         if not tests:
             fail(f"{directory.relative_to(ROOT)}: no tests/test_*.py files found", errors)
         test_count += len(tests)
 
+        entry = catalog_by_path.get(directory.relative_to(ROOT).as_posix())
+        if entry:
+            project_file = directory / "pyproject.toml"
+            readme_file = directory / "README.md"
+            if not project_file.is_file():
+                fail(f"{directory.relative_to(ROOT)}: missing pyproject.toml", errors)
+            else:
+                project_text = project_file.read_text(encoding="utf-8")
+                match = re.search(r'^name\s*=\s*"([^"]+)"', project_text, re.MULTILINE)
+                if not match or match.group(1) != entry.get("distribution"):
+                    fail(f"{project_file.relative_to(ROOT)}: project distribution does not match catalog", errors)
+            for doc in (readme_file, skill_doc):
+                if not doc.is_file() or entry.get("package") not in doc.read_text(encoding="utf-8"):
+                    fail(f"{doc.relative_to(ROOT)}: documented Python package {entry.get('package')!r} is missing", errors)
+
     json_files = sorted(ROOT.rglob("*.json"))
-    schema_files = [p for p in json_files if p.name.endswith(".schema.json")]
+    schema_files = [path for path in json_files if path.name.endswith(".schema.json")]
     for path in json_files:
         try:
             json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
             fail(f"{path.relative_to(ROOT)}: invalid JSON: {exc}", errors)
-
     try:
         from jsonschema.validators import validator_for
     except ImportError:
@@ -85,7 +130,7 @@ def main() -> int:
             try:
                 schema = json.loads(path.read_text(encoding="utf-8"))
                 validator_for(schema).check_schema(schema)
-            except Exception as exc:  # report schema errors rather than hiding them
+            except Exception as exc:
                 fail(f"{path.relative_to(ROOT)}: invalid JSON Schema: {exc}", errors)
 
     if errors:
@@ -93,12 +138,7 @@ def main() -> int:
         for error in errors:
             print(f"- {error}")
         return 1
-
-    print(
-        "SKILL VALIDATION PASSED: "
-        f"{skill_count} skills, {test_count} test modules, "
-        f"{len(json_files)} JSON files, {len(schema_files)} JSON Schemas"
-    )
+    print(f"SKILL VALIDATION PASSED: {skill_count} skills, {test_count} test modules, {len(json_files)} JSON files, {len(schema_files)} JSON Schemas")
     return 0
 
 

@@ -68,6 +68,12 @@ Copy-Item -Recurse .\video-editing\core-editing "$HOME\.claude\skills\core-editi
 
 Replace `core-editing` with the required skill folder name. Copy an updated folder again when installing a newer revision.
 
+## Skill catalog and scalable validation
+
+[`skill-catalog.json`](skill-catalog.json) is the machine-readable index of skill paths, Python distributions, and import-package names. The repository validator checks that the catalog, `SKILL.md` files, `pyproject.toml` metadata, and documented package names remain synchronized. Use `python tools/new_skill.py <lowercase-skill-slug>` to scaffold and register a new skill.
+
+GitHub Actions tests changed skills on ordinary pushes when possible, tests all skills when shared foundation, tooling, or catalog files change, and performs a scheduled full run. Test jobs are automatically batched so the matrix remains below GitHub's 256-job limit. The local test runner supports parallel workers with `python tools/test_all_skills.py --workers 4`.
+
 ## Development and validation
 
 Use Python 3.11 or newer. Install the pinned development dependencies:

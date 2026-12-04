@@ -19,6 +19,9 @@
 - [x] Shared report serialization adopted by all remaining skills; four timeline adapters integrated with compatibility tests.
 - [x] All nine skills now have Python distribution metadata and documented import-package names.
 - [ ] Complete timeline/report deduplication and compatibility wrappers across all nine skills.
+- [x] Add machine-readable skill catalog and catalog-aware scaffold/validator.
+- [x] Add changed-skill CI discovery, automatic batching below the GitHub matrix limit, and scheduled full validation.
+- [x] Add parallel local test execution and scaffold acceptance test.
 - [ ] Add repository-level integration and duplicate-implementation regression tests.
 - [ ] Validate generated scaffold with repository validator and full test runner.
 - [ ] Claude fresh-clone verification of latest branch head.

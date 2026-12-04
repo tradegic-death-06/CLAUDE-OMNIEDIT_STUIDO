@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "skills": [
+    {
+      "name": "core-editing",
+      "path": "video-editing/core-editing",
+      "distribution": "core-editing",
+      "package": "core_editing"
+    },
+    {
+      "name": "story-structure",
+      "path": "video-editing/story-structure",
+      "distribution": "story-structure",
+      "package": "story_structure"
+    },
+    {
+      "name": "pacing-and-rhythm",
+      "path": "video-editing/pacing-and-rhythm",
+      "distribution": "pacing-and-rhythm",
+      "package": "pacing_and_rhythm"
+    },
+    {
+      "name": "emotional-beat-building",
+      "path": "video-editing/emotional-beat-building",
+      "distribution": "emotional-beat-building",
+      "package": "emotional_beat_building"
+    },
+    {
+      "name": "j-cut-l-cut",
+      "path": "video-editing/j-cut-l-cut",
+      "distribution": "j-cut-l-cut",
+      "package": "j_cut_l_cut"
+    },
+    {
+      "name": "match-cut",
+      "path": "video-editing/match-cut",
+      "distribution": "match-cut",
+      "package": "match_cut"
+    },
+    {
+      "name": "smash-cut",
+      "path": "video-editing/smash-cut",
+      "distribution": "smash-cut",
+      "package": "smash_cut"
+    },
+    {
+      "name": "cutting-on-action",
+      "path": "video-editing/cutting-on-action",
+      "distribution": "cutting-on-action",
+      "package": "cutting_on_action"
+    },
+    {
+      "name": "cutaways-and-b-roll",
+      "path": "video-editing/cutaways-and-b-roll",
+      "distribution": "cutaways-and-b-roll",
+      "package": "cutaways_broll"
+    }
+  ]
+}
