@@ -65,6 +65,25 @@ def test_rejects_same_track_overlap_but_allows_other_tracks():
     assert "SAME_TRACK_OVERLAP" not in codes(doc)
 
 
+def test_supports_split_audio_tracks_and_picture_provenance():
+    doc = copy.deepcopy(EXAMPLE)
+    doc["sources"].append({"id": "audio-1", "uri": "media/interview.wav", "duration_seconds": 40, "media_type": "audio"})
+    doc["clips"].append({
+        "id": "A01", "source_id": "audio-1", "media_kind": "audio",
+        "source_in_seconds": 4, "source_out_seconds": 6,
+        "timeline_start_seconds": 2.5, "track": "A1",
+        "source_context_clip_id": "C02", "role": "dialogue-prelap",
+        "editorial_intent": "Introduce incoming dialogue before the picture cut",
+        "evidence_refs": ["transcript:line-14"]
+    })
+    assert validate_edl(doc) == []
+    summary = summarize_edl(doc)
+    assert summary["audio_clip_count"] == 1
+    assert summary["video_clip_count"] == 2
+    doc["clips"][-1]["source_context_clip_id"] = "missing-picture"
+    assert "UNKNOWN_SOURCE_CONTEXT_CLIP" in codes(doc)
+
+
 def test_rejects_timeline_duration_shorter_than_last_clip():
     doc = copy.deepcopy(EXAMPLE)
     doc["timeline_duration_seconds"] = 10
