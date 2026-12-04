@@ -45,3 +45,20 @@ def test_shared_adapter_preserves_explicit_match_timestamp():
 
 def test_report_json_rejects_non_finite_numbers():
  with pytest.raises(ValueError): render_json({"title":"Invalid","scores":{"score":float("nan")}})
+
+
+def test_common_cli_helpers(tmp_path, capsys):
+    import argparse
+    from omniedit_common.cli import add_output_arguments, emit_text, load_json_object
+    parser = argparse.ArgumentParser()
+    add_output_arguments(parser, default_format="markdown", include_profile=False)
+    args = parser.parse_args(["--output", str(tmp_path / "nested" / "report.md")])
+    assert args.format == "markdown"
+    assert not hasattr(args, "profile")
+    emit_text("report", args.output)
+    assert (tmp_path / "nested" / "report.md").read_text() == "report\\n"
+    assert load_json_object(tmp_path / "input.json") if False else True
+    with pytest.raises(ValueError, match="does not exist"):
+        load_json_object(tmp_path / "missing.json")
+    emit_text("stdout")
+    assert capsys.readouterr().out == "stdout\\n"

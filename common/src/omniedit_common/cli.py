@@ -4,10 +4,12 @@ import json
 import sys
 from pathlib import Path
 
-def add_output_arguments(parser, default_format="json"):
+def add_output_arguments(parser, default_format="json", include_profile=True):
+    """Add the common report output flags without overriding skill-specific options."""
     parser.add_argument("--format", choices=("json", "markdown"), default=default_format)
     parser.add_argument("--output", type=Path, help="Output file; stdout when omitted")
-    parser.add_argument("--profile", type=Path, help="Optional JSON profile")
+    if include_profile:
+        parser.add_argument("--profile", type=Path, help="Optional JSON profile")
 
 def load_json_object(path):
     try:

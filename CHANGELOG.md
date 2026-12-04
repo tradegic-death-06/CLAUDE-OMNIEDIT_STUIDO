@@ -20,3 +20,7 @@ All notable repository changes are documented here.
 - Updated repository indexes to use the machine-readable catalog.
 
 Phase 1 implementation and CI acceptance completed; fast-forward merged to `main`.
+
+- Adopted shared CLI argument, JSON input, and output helpers in Cutting on Action without changing its existing command-line interface.
+- Replaced J-Cut/L-Cut bridge frame quantization arithmetic with the common rational frame/time conversion API.
+- Added regression coverage for shared CLI helper defaults, file output, stdout output, and missing-input errors.

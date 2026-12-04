@@ -4,16 +4,16 @@ import json
 import sys
 from pathlib import Path
 from .engine import analyze
+from omniedit_common.cli import add_output_arguments, emit_text, load_json_object
 from omniedit_common.reporting import render_json
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Analyse metadata-driven cutting-on-action candidates")
     parser.add_argument("input", type=Path)
-    parser.add_argument("--format", choices=["json", "markdown"], default="json")
-    parser.add_argument("--output", type=Path)
+    add_output_arguments(parser, default_format="json", include_profile=False)
     args = parser.parse_args(argv)
     try:
-        data = json.loads(args.input.read_text(encoding="utf-8"))
+        data = load_json_object(args.input)
         result = analyze(data)
         if args.format == "json":
             rendered = render_json(result)
@@ -33,11 +33,8 @@ def main(argv=None):
                     lines += [f"- Diagnostic: {d}" for d in candidate["diagnostics"]] or [
                         "- No continuity warnings from supplied metadata."]
                     lines.append("")
-            rendered = "\n".join(lines) + "\n"
-        if args.output:
-            args.output.write_text(rendered, encoding="utf-8")
-        else:
-            sys.stdout.write(rendered)
+            rendered = "\n".join(lines)
+        emit_text(rendered, args.output)
         return 0
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)

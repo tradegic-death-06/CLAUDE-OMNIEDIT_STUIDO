@@ -9,7 +9,7 @@
 - [x] Installable common Python package with shared Shot, Transition, Timeline, Finding, and Report models.
 - [x] Shared JSON Schemas packaged in the wheel and accessible through package-resource helpers.
 - [x] Timeline validation, legacy adapters, frame/time conversion, report serialization, and CLI helpers.
-- [x] Four skill-specific shared Timeline adapters with regression coverage and legacy compatibility preserved.
+- [x] Four skill-specific shared Timeline adapters with regression coverage and legacy compatibility preserved.\n- [x] Shared CLI argument/output helpers adopted by Cutting on Action while preserving its existing flags and defaults.\n- [x] Shared frame/time conversion adopted by J-Cut/L-Cut bridge quantization; regression coverage added for shared CLI helpers.
 - [x] All nine skills use shared JSON report serialization while retaining domain-specific Markdown output.
 - [x] All nine skills have Python distribution metadata and documented import-package names.
 - [x] Machine-readable skill catalog with catalog-aware scaffold generation and validation.
@@ -21,4 +21,4 @@
 - [x] Fresh GitHub checkout validation and green CI across all nine skill suites.
 - [x] Phase 1 fast-forward merged to `main`.
 
-**Phase 1 is complete. Phase 2 has not started.**
+**Phase 1 is merged to main. Integration hardening remains in progress until the full CLI/timebase adoption audit and acceptance run are complete. Phase 2 is not authorized by this status update.**

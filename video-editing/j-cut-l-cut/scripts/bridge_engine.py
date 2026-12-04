@@ -1,12 +1,15 @@
 """Classify prelaps and postlaps from explicit audio-to-picture provenance."""
 from __future__ import annotations
 
+from omniedit_common.timeline import seconds_to_frames, frames_to_seconds
+
 def _frame_metrics(seconds: float, fps: float | None) -> dict:
     result = {"duration_seconds": round(seconds, 6), "duration_ms": round(seconds*1000, 3)}
     if fps:
-        frames = round(seconds*fps)
+        frames = seconds_to_frames(seconds, fps)
+        quantized_seconds = frames_to_seconds(frames, fps)
         result.update({"duration_frames": frames,
-                       "frame_quantization_error_ms": round((frames/fps-seconds)*1000, 3)})
+                       "frame_quantization_error_ms": round((quantized_seconds-seconds)*1000, 3)})
     return result
 
 def analyze_bridges(project: dict, settings: dict | None = None) -> list[dict]:
