@@ -48,6 +48,8 @@
 - [x] Added synthetic EDL acceptance tests and package wheel/schema checks to CI.
 - [x] Added bounded BM25 skill retrieval from the machine-readable catalog; returns a top-k shortlist and section metadata rather than loading the whole library.
 - [x] Added retrieval CLI, path-traversal protection, and ranking/CLI acceptance tests.
+- [x] Added an explicit editorial-plan contract and deterministic plan-to-EDL compiler; it preserves supplied choices/provenance and never selects footage or infers timing.
+- [x] Added `omniedit-plan` CLI, documentary plan example, compiler/CLI acceptance tests, and CI smoke validation.
 - [x] Reviewed the EDL contract against the nine existing editing skills and Phase 2 evidence-pack boundaries.
 - [x] GitHub Actions run #140 passed: package installs/imports, common/media/brain tests, all nine skill suites, schema validation, wheel builds and bundled schema checks.
 - [x] Fixed the EDL example/test formatting issue found by the first CI run and reran the complete workflow successfully.
