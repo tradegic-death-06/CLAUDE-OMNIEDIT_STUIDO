@@ -1,0 +1,50 @@
+"""Regression tests for catalog-driven skill discovery and CI batching."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import discover_skills
+
+
+def sample_catalog(count=7):
+    return [
+        {"name": f"skill-{i}", "path": f"video-editing/skill-{i}",
+         "distribution": f"skill-{i}", "package": f"skill_{i}"}
+        for i in range(count)
+    ]
+
+
+def test_batches_never_exceed_matrix_limit_and_preserve_every_skill():
+    paths = [f"video-editing/skill-{i}" for i in range(5000)]
+    batches = discover_skills.build_batches(paths)
+    flattened = [path for batch in batches for path in batch["skills"]]
+    assert len(batches) <= 200
+    assert flattened == paths
+    assert all(batch["skills"] for batch in batches)
+
+
+def test_small_catalog_keeps_one_skill_per_parallel_job():
+    paths = [f"video-editing/skill-{i}" for i in range(9)]
+    batches = discover_skills.build_batches(paths)
+    assert len(batches) == 9
+    assert all(len(batch["skills"]) == 1 for batch in batches)
+
+
+def test_common_changes_select_every_skill(monkeypatch):
+    catalog = sample_catalog()
+    monkeypatch.setattr(discover_skills, "changed_files", lambda event: {"common/src/shared.py"})
+    assert discover_skills.select_skills(catalog, "push") == sorted(x["path"] for x in catalog)
+
+
+def test_skill_change_selects_only_that_skill(monkeypatch):
+    catalog = sample_catalog()
+    monkeypatch.setattr(discover_skills, "changed_files",
+                        lambda event: {"video-editing/skill-3/scripts/engine.py"})
+    assert discover_skills.select_skills(catalog, "push") == ["video-editing/skill-3"]
+
+
+def test_schedule_and_manual_dispatch_select_all(monkeypatch):
+    catalog = sample_catalog()
+    monkeypatch.setattr(discover_skills, "changed_files", lambda event: None)
+    assert discover_skills.select_skills(catalog, "schedule") == sorted(x["path"] for x in catalog)
+    assert discover_skills.select_skills(catalog, "workflow_dispatch") == sorted(x["path"] for x in catalog)

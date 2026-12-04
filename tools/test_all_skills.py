@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run shared foundation and skill suites concurrently in isolated processes."""
+"""Run shared foundation, tooling and skill suites concurrently in isolated processes."""
 from __future__ import annotations
 
 import argparse
@@ -39,14 +39,17 @@ def main(argv=None) -> int:
     if scaffold.stderr:
         print(scaffold.stderr, end="", file=sys.stderr)
     if scaffold.returncode:
-        print("Scaffold validation failed; skill suites were not started.", file=sys.stderr)
+        print("Scaffold validation failed; test suites were not started.", file=sys.stderr)
         return scaffold.returncode
 
     skills = sorted(p.parent for p in SKILL_ROOT.glob("*/SKILL.md"))
     if not skills:
         print("No skills found", file=sys.stderr)
         return 2
-    tasks = [("common", ROOT, "common/tests")]
+    tasks = [
+        ("tools", ROOT, "tools/test_discover_skills.py"),
+        ("common", ROOT, "common/tests"),
+    ]
     tasks.extend((p.relative_to(ROOT).as_posix(), p, "tests") for p in skills)
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         results = list(pool.map(lambda item: run_suite(*item), tasks))
