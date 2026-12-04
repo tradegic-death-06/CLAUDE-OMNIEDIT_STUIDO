@@ -17,8 +17,8 @@
 - [x] Parallel local test runner and automated `demo-skill` scaffold acceptance check.
 - [x] Hash-based regression test against byte-identical report/timeline engine copies.
 - [x] Complete repository integration checks, including catalog discovery, package metadata, scaffold creation/removal, and duplicate-engine regression coverage.
-- [x] Exercise the aggregate parallel test runner for every selected skill batch in CI; validate common and tooling suites separately.
-- [x] Fresh GitHub checkout validation and complete green CI across all nine skill suites.
-- [ ] Final Phase 1 merge to main.
+- [x] Aggregate parallel test runner exercised for every selected skill batch in CI; common and tooling suites validated separately.
+- [x] Fresh GitHub checkout validation and green CI across all nine skill suites.
+- [x] Phase 1 fast-forward merged to `main`.
 
-Phase 1 remains in progress. Do not begin Phase 2 until all acceptance criteria pass.
+**Phase 1 is complete. Phase 2 has not started.**
