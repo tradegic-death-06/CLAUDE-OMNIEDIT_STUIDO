@@ -49,6 +49,8 @@ def main(argv=None) -> int:
     parser.add_argument("--no-audio", action="store_true")
     args = parser.parse_args(argv)
     try:
+        if args.video.resolve() == args.output.resolve():
+            raise ValueError("Output path must not overwrite the source media file")
         result = analyze(args.video, scene_threshold=args.scene_threshold,
                          visual=args.visual, motion=args.motion,
                          include_audio=not args.no_audio)
