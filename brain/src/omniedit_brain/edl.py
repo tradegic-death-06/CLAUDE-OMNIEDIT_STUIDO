@@ -75,6 +75,7 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
         clips = []
 
     seen_clip_ids: set[str] = set()
+    clip_by_id: dict[str, dict[str, Any]] = {}
     by_track: dict[str, list[tuple[float, float, str, int]]] = defaultdict(list)
     maximum_end = 0.0
     for index, clip in enumerate(clips):
@@ -90,8 +91,18 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
         else:
             seen_clip_ids.add(clip_id)
 
+        if isinstance(clip_id, str) and clip_id.strip():
+            clip_by_id[clip_id] = clip
+
+        media_kind = clip.get("media_kind", "video")
+        if media_kind not in {"video", "audio", "still", "graphic"}:
+            issues.append(_issue("INVALID_MEDIA_KIND", path + ".media_kind", "media_kind must be video, audio, still, or graphic"))
+            media_kind = "video"
+
         source_id = clip.get("source_id")
         source = source_by_id.get(source_id) if isinstance(source_id, str) else None
+        if source is not None and source.get("media_type") in {"video", "audio"} and media_kind in {"video", "audio"} and source["media_type"] != media_kind:
+            issues.append(_issue("SOURCE_MEDIA_KIND_MISMATCH", path + ".source_id", "Clip media_kind does not match declared source media_type"))
         if source is None:
             issues.append(_issue("UNKNOWN_SOURCE", path + ".source_id", f"Clip references unknown source: {source_id!r}"))
 
@@ -113,7 +124,7 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
             if _finite_number(duration) and source_out > duration + 1e-9:
                 issues.append(_issue("SOURCE_OUT_OF_BOUNDS", path + ".source_out_seconds", "Clip out-point exceeds declared source duration"))
 
-        track = clip.get("track", "V1")
+        track = clip.get("track", "A1" if media_kind == "audio" else "V1")
         if not isinstance(track, str) or not track.strip():
             issues.append(_issue("INVALID_TRACK", path + ".track", "track must be non-empty text"))
             track = "V1"
@@ -131,6 +142,18 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
         for field in ("editorial_intent", "rationale"):
             if field in clip and not isinstance(clip[field], str):
                 issues.append(_issue("INVALID_EDITORIAL_TEXT", path + "." + field, field + " must be text"))
+
+    for index, clip in enumerate(clips):
+        if not isinstance(clip, dict) or "source_context_clip_id" not in clip:
+            continue
+        context_id = clip.get("source_context_clip_id")
+        context_clip = clip_by_id.get(context_id) if isinstance(context_id, str) else None
+        if context_clip is None:
+            issues.append(_issue("UNKNOWN_SOURCE_CONTEXT_CLIP", f"$.clips[{index}].source_context_clip_id", "source_context_clip_id must reference an existing picture clip"))
+        elif context_clip.get("media_kind", "video") not in {"video", "still"}:
+            issues.append(_issue("INVALID_SOURCE_CONTEXT_CLIP", f"$.clips[{index}].source_context_clip_id", "Audio provenance must reference a picture clip"))
+        elif clip.get("media_kind", "video") != "audio":
+            issues.append(_issue("SOURCE_CONTEXT_REQUIRES_AUDIO", f"$.clips[{index}].source_context_clip_id", "source_context_clip_id is only valid on audio clips"))
 
     for track, intervals in by_track.items():
         intervals.sort()
@@ -184,10 +207,12 @@ def summarize_edl(document: dict[str, Any]) -> dict[str, Any]:
         "source_count": len(sources) if isinstance(sources, list) else 0,
         "clip_count": len(clips) if isinstance(clips, list) else 0,
         "track_count": len(track_count),
+        "video_clip_count": sum(1 for item in clips if isinstance(item, dict) and item.get("media_kind", "video") in {"video", "still"}),
+        "audio_clip_count": sum(1 for item in clips if isinstance(item, dict) and item.get("media_kind") == "audio"),
         "calculated_duration_seconds": round(final_end, 9),
         "limitations": [
             "Structural validity does not establish that an editorial choice is good, truthful, or contextually appropriate.",
-            "EDL 1.0 supports source-referenced cuts on named tracks; transitions, effects, retiming, compositing and rendering are out of scope.",
+            "EDL 1.0 supports source-referenced video, still, graphic and audio clips on named tracks; transitions, effects, retiming, compositing and rendering are out of scope.",
             "Evidence references are provenance labels; this validator does not independently verify the referenced media or annotations.",
         ],
     }
