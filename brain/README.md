@@ -91,4 +91,4 @@ See `src/omniedit_brain/schemas/edl.schema.json` for the JSON Schema.
 
 ## Scope boundary
 
-EDL 1.0 describes cuts and source ranges only. Transitions, effects, retiming, compositing, audio mixing, NLE project generation, rendering, export, and automatic media modification are not supported. Do not treat a valid EDL as a rendered or playback-verified edit.
+EDL 1.0 describes source-referenced clips and track placement, including separate audio-picture timing. It does not encode transition curves, effects, retiming, compositing, mix automation, NLE project generation, rendering, export, or automatic media modification. Do not treat a valid EDL as a rendered or playback-verified edit.
