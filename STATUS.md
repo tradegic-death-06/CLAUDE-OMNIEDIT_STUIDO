@@ -41,12 +41,14 @@
 ## Phase 3 — Creative Brain and EDL (in progress)
 - [x] Defined the boundary between measured media evidence, model-led editorial reasoning, and future execution.
 - [x] Added installable `omniedit-brain` package and versioned EDL 1.0 JSON Schema.
-- [x] Added source-referenced video, audio, still and graphic clip decisions with independent track timing, editorial rationale and evidence references.\n- [x] Added optional audio-to-picture provenance links so J-cut/L-cut timing can be represented without conflating picture and sound edits.
+- [x] Added source-referenced video, audio, still and graphic clip decisions with independent track timing, editorial rationale and evidence references.
+- [x] Added optional audio-to-picture provenance links so J-cut/L-cut timing can be represented without conflating picture and sound edits.
 - [x] Added deterministic validation for IDs, source references, source bounds, timing, same-track overlap and declared duration.
 - [x] Added EDL summary and validation CLI; no rendering or source modification.
 - [x] Added synthetic EDL acceptance tests and package wheel/schema checks to CI.
-- [ ] Run Phase 3 GitHub Actions acceptance and fix any failures.
-- [ ] Review EDL contract against the nine existing skills and Phase 2 evidence pack.
-- [ ] Complete architecture-level integration and update final acceptance record.
+- [x] Reviewed the EDL contract against the nine existing editing skills and Phase 2 evidence-pack boundaries.
+- [x] GitHub Actions run #140 passed: package installs/imports, common/media/brain tests, all nine skill suites, schema validation, wheel builds and bundled schema checks.
+- [x] Fixed the EDL example/test formatting issue found by the first CI run and reran the complete workflow successfully.
+- [ ] Final human review and approval before merging Phase 3.
 
 **Phase 1 and Phase 2 are complete and merged to `main`. Phase 3 is in progress on `phase3-creative-brain-edl`. Phase 4 execution/rendering has not started.**
