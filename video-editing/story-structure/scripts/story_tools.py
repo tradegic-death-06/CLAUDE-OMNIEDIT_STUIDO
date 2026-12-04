@@ -15,6 +15,8 @@ from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from omniedit_common.reporting import render_json
+
 
 def load_json(path: Path) -> Dict[str, Any]:
     try:
@@ -294,7 +296,7 @@ def main(argv: Optional[Iterable[str]] = None) -> int:
         report = build_advanced_report(story)
         if args.order is not None:
             report["order_comparison"] = compare_scene_order(story, args.order)
-        rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+        rendered = render_json(report)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(rendered, encoding="utf-8")

@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 from .engine import analyze
+from omniedit_common.reporting import render_json
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Analyse metadata-driven cutting-on-action candidates")
@@ -15,7 +16,7 @@ def main(argv=None):
         data = json.loads(args.input.read_text(encoding="utf-8"))
         result = analyze(data)
         if args.format == "json":
-            rendered = json.dumps(result, indent=2, ensure_ascii=False) + "\n"
+            rendered = render_json(result)
         else:
             lines = [f"# Cutting on Action Report: {result['project_id']}", "",
                 f"- Frame rate: {result['frame_rate']} fps",

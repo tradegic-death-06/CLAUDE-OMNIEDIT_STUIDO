@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 from .emotional_engine import analyze_project
+from omniedit_common.reporting import render_json
 
 def render_markdown(report: dict) -> str:
     intensity = report["intensity"]
@@ -70,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
             profiles = config.get("default_emotions", {})
             settings = config.get("diagnostics", {})
         report = analyze_project(project, profiles, settings)
-        rendered = json.dumps(report, indent=2, ensure_ascii=False) if args.format == "json" else render_markdown(report)
+        rendered = render_json(report) if args.format == "json" else render_markdown(report)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             args.output.write_text(rendered + ("" if rendered.endswith("\n") else "\n"), encoding="utf-8")

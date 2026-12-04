@@ -14,6 +14,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from omniedit_common.reporting import render_json
+
 VIDEO = {".mp4", ".mov", ".m4v", ".mkv", ".avi", ".webm", ".mpg", ".mpeg", ".mts", ".m2ts", ".mxf"}
 AUDIO = {".wav", ".mp3", ".aac", ".m4a", ".flac", ".aiff", ".aif", ".ogg"}
 IMAGE = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".gif", ".webp", ".exr"}
@@ -161,7 +163,7 @@ def make_report(data=None, findings=None, project_audit=None) -> dict[str, Any]:
 
 def write_json(data: dict[str, Any], path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(render_json(data), encoding="utf-8")
 
 def write_markdown(data: dict[str, Any], path: Path) -> None:
     s = data.get("summary", {})

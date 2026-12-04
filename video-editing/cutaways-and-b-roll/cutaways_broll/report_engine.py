@@ -1,8 +1,8 @@
 """Stable JSON and Markdown report rendering."""
-import json
+from omniedit_common.reporting import render_json
 
 def to_json(report: dict, indent: int = 2) -> str:
-    return json.dumps(report, indent=indent, ensure_ascii=False, sort_keys=True) + "\n"
+    return render_json(report, indent=indent)
 
 def to_markdown(report: dict) -> str:
     lines=[f"# Editorial report: {report['project']['title']}","",f"Profile: `{report['project']['profile']}`","", "## Recommendations", ""]

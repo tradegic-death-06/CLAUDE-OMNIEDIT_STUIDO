@@ -15,6 +15,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
+from omniedit_common.reporting import render_json
+
 
 SEVERITY_ORDER = {"error": 0, "warning": 1, "info": 2}
 REQUIRED_SCENE_FIELDS = ("id", "title", "summary")
