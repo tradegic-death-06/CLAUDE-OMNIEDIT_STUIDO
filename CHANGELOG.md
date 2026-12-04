@@ -11,6 +11,8 @@ All notable repository changes are documented here.
 - Added EDL summary and validation CLI; the package does not select cuts, modify source media, or render output.
 - Added bounded BM25 retrieval over the catalogued skill library, returning ranked skill metadata and relevant section headings instead of loading every SKILL.md into model context.
 - Added the `omniedit-skills` CLI, path-traversal protection, and synthetic retrieval/CLI acceptance tests.
+- Added a structured editorial-plan contract and deterministic plan-to-EDL compiler, preserving authored clip choices, rationale, evidence provenance, assumptions and unresolved questions.
+- Added the `omniedit-plan` CLI, documentary plan example, compiler tests and CI smoke validation. The compiler does not choose shots or infer timings.
 - Added synthetic acceptance tests, example EDL, wheel-schema verification, and CI integration.
 - Integrated Creative Brain tests into the aggregate repository test runner.
 
