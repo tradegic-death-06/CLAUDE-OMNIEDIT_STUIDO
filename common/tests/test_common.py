@@ -56,8 +56,8 @@ def test_common_cli_helpers(tmp_path, capsys):
     assert args.format == "markdown"
     assert not hasattr(args, "profile")
     emit_text("report", args.output)
-    assert (tmp_path / "nested" / "report.md").read_text() == "report\\n"
+    assert (tmp_path / "nested" / "report.md").read_text() == "report" + chr(10)
     with pytest.raises(ValueError, match="does not exist"):
         load_json_object(tmp_path / "missing.json")
     emit_text("stdout")
-    assert capsys.readouterr().out == "stdout\\n"
+    assert capsys.readouterr().out == "stdout" + chr(10)
