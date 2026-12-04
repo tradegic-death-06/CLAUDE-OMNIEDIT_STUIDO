@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -42,7 +43,8 @@ def main(argv=None) -> int:
         print("Scaffold validation failed; test suites were not started.", file=sys.stderr)
         return scaffold.returncode
 
-    skills = sorted(p.parent for p in SKILL_ROOT.glob("*/SKILL.md"))
+    catalog = json.loads((ROOT / "skill-catalog.json").read_text(encoding="utf-8"))
+    skills = sorted(ROOT / item["path"] for item in catalog["skills"])
     if not skills:
         print("No skills found", file=sys.stderr)
         return 2
