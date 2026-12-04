@@ -282,9 +282,11 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
                 regions = []
             for ri, region in enumerate(regions):
                 rp = f"{p}.regions[{ri}]"
-                if not isinstance(region, dict) or region.get("operation") not in {"inpaint", "delogo"}:
-                    issues.append(_issue("INVALID_REGION_OPERATION", rp, "Region operation must be inpaint or delogo"))
+                if not isinstance(region, dict):
+                    issues.append(_issue("INVALID_REGION_OPERATION", rp, "Region must be an object"))
                     continue
+                if region.get("operation") not in {"inpaint", "delogo"}:
+                    issues.append(_issue("INVALID_REGION_OPERATION", rp, "Region operation must be inpaint or delogo"))
                 vals = [region.get(k) for k in ("x", "y", "width", "height")]
                 if not all(_finite_number(v) for v in vals) or vals[0] < 0 or vals[1] < 0 or vals[2] <= 0 or vals[3] <= 0 or vals[0] + vals[2] > 1 or vals[1] + vals[3] > 1:
                     issues.append(_issue("INVALID_REGION_BOUNDS", rp, "Normalized region rectangle must fit within [0,1]"))
