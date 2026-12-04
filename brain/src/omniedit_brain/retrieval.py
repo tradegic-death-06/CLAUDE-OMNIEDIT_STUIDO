@@ -19,6 +19,7 @@ TOKEN_RE = re.compile(r"[a-z0-9]+(?:[-'][a-z0-9]+)*", re.IGNORECASE)
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", re.DOTALL)
 CACHE_NAME = "retrieval-index-v1.json"
 _INDEX_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+_CATALOG_CACHE: dict[str, tuple[tuple[int, int], list[Any]]] = {}
 
 
 def _tokens(text: str) -> list[str]:
@@ -52,13 +53,18 @@ def _catalog(root: Path) -> tuple[list[Any], tuple[int, int]]:
     path = root / "skill-catalog.json"
     try:
         stat = path.stat()
+        fingerprint = (stat.st_mtime_ns, stat.st_size)
+        cached = _CATALOG_CACHE.get(str(root))
+        if cached is not None and cached[0] == fingerprint:
+            return cached[1], fingerprint
         value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot read skill catalog at {path}: {exc}") from exc
     entries = value.get("skills") if isinstance(value, dict) else None
     if not isinstance(entries, list):
         raise ValueError("skill-catalog.json must contain a skills array")
-    return entries, (stat.st_mtime_ns, stat.st_size)
+    _CATALOG_CACHE[str(root)] = (fingerprint, entries)
+    return entries, fingerprint
 
 
 def _build_index(root: Path, entries: list[Any], fingerprint: tuple[int, int],
@@ -133,6 +139,7 @@ def _load_index(root: Path, entries: list[Any], fingerprint: tuple[int, int],
 def clear_index_cache() -> None:
     """Clear the process-local index cache (primarily useful for tests)."""
     _INDEX_CACHE.clear()
+    _CATALOG_CACHE.clear()
 
 
 def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
