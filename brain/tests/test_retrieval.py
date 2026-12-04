@@ -58,3 +58,11 @@ def test_catalog_paths_cannot_escape_repository_root(tmp_path):
 def test_empty_query_terms_return_no_matches(tmp_path):
     make_repo(tmp_path)
     assert search_skills("!!! ???", root=tmp_path) == []
+
+
+def test_retrieval_cli_returns_json(tmp_path, capsys):
+    make_repo(tmp_path)
+    from omniedit_brain.retrieval_cli import main
+    assert main(["J-cut incoming audio", "--root", str(tmp_path), "--top-k", "2"]) == 0
+    output = json.loads(capsys.readouterr().out)
+    assert output["results"][0]["name"] == "j-cut-l-cut"
