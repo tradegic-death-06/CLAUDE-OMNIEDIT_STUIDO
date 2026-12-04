@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omniedit.local/schemas/media-evidence.schema.json",
+  "title": "OMNIEDIT Media Evidence Pack",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source",
+    "probe",
+    "scene_analysis",
+    "audio_analysis",
+    "visual_analysis",
+    "motion_analysis",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "path",
+        "name"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "probe": {
+      "type": "object",
+      "required": [
+        "path",
+        "duration_seconds",
+        "streams",
+        "video_streams",
+        "audio_streams"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "streams": {
+          "type": "array"
+        },
+        "video_streams": {
+          "type": "array"
+        },
+        "audio_streams": {
+          "type": "array"
+        }
+      },
+      "additionalProperties": true
+    },
+    "scene_analysis": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "audio_analysis": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "visual_analysis": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "motion_analysis": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}
