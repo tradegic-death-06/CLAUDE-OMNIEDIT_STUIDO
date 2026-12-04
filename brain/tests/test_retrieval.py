@@ -66,3 +66,53 @@ def test_retrieval_cli_returns_json(tmp_path, capsys):
     assert main(["J-cut incoming audio", "--root", str(tmp_path), "--top-k", "2"]) == 0
     output = json.loads(capsys.readouterr().out)
     assert output["results"][0]["name"] == "j-cut-l-cut"
+
+
+def test_persistent_index_cache_and_catalog_invalidation(tmp_path):
+    from omniedit_brain.retrieval import clear_index_cache
+    make_repo(tmp_path)
+    clear_index_cache()
+    first = search_skills("J-cut incoming audio", root=tmp_path)
+    cache = tmp_path / ".omniedit-cache" / "retrieval-index-v1.json"
+    assert cache.is_file()
+    # Warm process queries use the cached postings, not the skill files.
+    (tmp_path / "video-editing" / "j-cut-l-cut" / "SKILL.md").unlink()
+    second = search_skills("J-cut incoming audio", root=tmp_path)
+    assert first == second
+    # A catalog metadata change invalidates both catalog and retrieval indexes.
+    catalog = json.loads((tmp_path / "skill-catalog.json").read_text(encoding="utf-8"))
+    catalog["skills"] = catalog["skills"][1:]
+    (tmp_path / "skill-catalog.json").write_text(json.dumps(catalog), encoding="utf-8")
+    clear_index_cache()
+    assert search_skills("J-cut incoming audio", root=tmp_path) == []
+
+
+def test_5000_skill_synthetic_retrieval_index_benchmark(tmp_path):
+    import time
+    from omniedit_brain.retrieval import clear_index_cache
+    entries = []
+    for i in range(5000):
+        name = f"synthetic-skill-{i:05d}"
+        relative = f"skills/{name}"
+        folder = tmp_path / relative
+        folder.mkdir(parents=True)
+        (folder / "SKILL.md").write_text(
+            f"---\\nname: {name}\\ndescription: editorial transition and pacing technique {i}\\n---\\n"
+            f"# Technique {i}\\n## Timing and rhythm\\n",
+            encoding="utf-8",
+        )
+        entries.append({"name": name, "path": relative})
+    (tmp_path / "skill-catalog.json").write_text(json.dumps({"skills": entries}), encoding="utf-8")
+    clear_index_cache()
+    started = time.perf_counter()
+    first = search_skills("editorial transition pacing", root=tmp_path, top_k=8)
+    cold_seconds = time.perf_counter() - started
+    started = time.perf_counter()
+    second = search_skills("editorial transition pacing", root=tmp_path, top_k=8)
+    warm_seconds = time.perf_counter() - started
+    assert len(first) == 8
+    assert first == second
+    assert (tmp_path / ".omniedit-cache" / "retrieval-index-v1.json").is_file()
+    # The warm path must reuse the process index; avoid fragile absolute timing
+    # assertions across hosted CI hardware.
+    assert warm_seconds < cold_seconds
