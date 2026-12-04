@@ -2,7 +2,7 @@
 
 OMNIEDIT STUDIO is a structured library of Claude skills for video-editing workflows. The repository currently contains nine video-editing skills, with Python tools, JSON schemas, example projects, tests, and editorial references where applicable.
 
-The current tools primarily analyze **user-supplied annotations and project metadata**. They support editorial planning and decision-making; they are not yet an end-to-end media editor.
+The shared foundation supports editorial planning, while the optional `omniedit-media` package adds local, read-only measurements from source media. These measurements are evidence, not semantic understanding or an end-to-end editor.
 
 ## Current skills
 
@@ -22,9 +22,9 @@ Machine-readable skill catalog: [skill-catalog.json](skill-catalog.json). Collec
 
 ## Scope and current limitations
 
-Do not interpret an analysis report as evidence that the software has watched or understood the source footage. Except for Core Editing's optional FFprobe-based technical inventory, the current skill tools rely on structured annotations or metadata supplied by the user or another process.
+Do not interpret a media evidence report as semantic understanding. Install the optional media package with `python -m pip install -e './media[test]'` (FFmpeg/FFprobe must also be installed and available on `PATH`). Run `python -m media.annotate input.mp4 --output evidence.json`; optional sampled-frame and optical-flow metrics require `python -m pip install -e './media[vision]'`.
 
-The repository does **not** currently provide an automated pipeline that decodes and understands video/audio, detects scenes or beats from raw media, edits a timeline, renders or exports a finished video, or controls Premiere Pro / DaVinci Resolve. Final editorial decisions require review of the actual footage and sound in an editing application.
+The package measures technical stream metadata, candidate scene boundaries, windowed audio loudness/silence/clipping/onset/rough-tempo values, and optional visual/motion descriptors. It does not identify objects, people, actions, emotions, story beats, or editorial intent. The repository does **not** yet provide an EDL workflow, timeline editing, rendering/export, or Premiere Pro / DaVinci Resolve control. Source media is read-only; final editorial decisions require review of the actual footage and sound.
 
 ## Use a skill in Claude
 
@@ -103,6 +103,7 @@ OMNIEDIT_STUDIO/
 ├── .github/workflows/       # Repository-wide validation and skill test matrix
 ├── animation/               # Animation collection
 ├── common/                  # Shared Python contracts, schemas and utilities
+├── media/                   # Local FFprobe/FFmpeg evidence analysis package
 ├── tools/                   # Repository validator, scaffold and test runner
 ├── video-editing/           # Independently installable skill packages
 ├── requirements-dev.txt     # Pinned development dependencies

@@ -27,3 +27,14 @@ Phase 1 implementation and CI acceptance completed; fast-forward merged to `main
 
 - Completed Phase 1 CLI/timebase integration hardening and preserved legacy frame-rounding behaviour.
 - Final GitHub Actions acceptance: shared package/tooling validation and all nine skill test suites passed on commit `28650c9`.
+
+
+## 2026-12-04 — Phase 2 Media Understanding (complete)
+
+- Added the installable `omniedit-media` package with FFprobe metadata, FFmpeg scene candidates, audio signal measurements, and optional OpenCV visual/motion metrics.
+- Added evidence-preserving adapters for seven existing skill workflows and a versioned, wheel-packaged evidence schema.
+- Rebased Phase 2 implementation onto a clean branch from the latest Phase 1 `main` foundation rather than merging the diverged prototype branch.
+- Added FFmpeg-backed synthetic media tests, package/wheel checks, and media-suite integration into GitHub Actions and the aggregate test runner.
+- Hardened source-preservation checks, input validation, weighted audio RMS, and onset peak counting.
+- Verified generated scene timelines against the shared Phase 1 Timeline model.
+- GitHub Actions acceptance passed: media tests, common tests, repository tooling, and all nine skill suites (PR validation run #92).
