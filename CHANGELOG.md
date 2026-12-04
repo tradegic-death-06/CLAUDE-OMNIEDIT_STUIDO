@@ -2,7 +2,7 @@
 
 All notable repository changes are documented here.
 
-## 2026-12-04 — Phase 3 Creative Brain and EDL (in progress)
+## 2026-12-04 — Phase 3 Creative Brain and EDL (complete)
 
 - Added the installable `omniedit-brain` package and versioned EDL 1.0 schema.
 - Added source-referenced video, audio, still and graphic clip records with independent source/timeline timebases, tracks, editorial intent, rationale, and evidence provenance.
@@ -54,3 +54,7 @@ Phase 1 implementation and CI acceptance completed; fast-forward merged to `main
 - Hardened source-preservation checks, input validation, weighted audio RMS, and onset peak counting.
 - Verified generated scene timelines against the shared Phase 1 Timeline model.
 - GitHub Actions acceptance passed: media tests, common tests, repository tooling, and all nine skill suites (PR validation run #102).
+
+- Final GitHub Actions run #178 passed, including the plan compilation smoke test, all common/media/brain tests, wheel/schema checks, repository tooling, and all nine skill suites.
+- Merged Phase 3 PR #2 to `main` with squash commit `4b13e06ed4d66fbae7399ec526554149f97f2c64`.
+- Phase 4 execution/rendering remains out of scope and has not started.
