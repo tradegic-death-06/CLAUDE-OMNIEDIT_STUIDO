@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "title": "Documentary assembly",
+    "brief": "Establish the location, then introduce the central question",
+    "format": "documentary"
+  },
+  "frame_rate": 25,
+  "timeline_duration_seconds": 18.7,
+  "sources": [
+    {"id": "A001", "uri": "media/location.mp4", "duration_seconds": 42, "media_type": "video", "metadata_ref": "probe:video-0"},
+    {"id": "A002", "uri": "media/interview.mp4", "duration_seconds": 360, "media_type": "video", "metadata_ref": "probe:video-0"}
+  ],
+  "clips": [
+    {
+      "id": "C001",
+      "source_id": "A001",
+      "source_in_seconds": 3.2,
+      "source_out_seconds": 8.4,
+      "timeline_start_seconds": 0,
+      "track": "V1",
+      "role": "establishing",
+      "editorial_intent": "Orient the audience before introducing testimony",
+      "rationale": "The brief prioritises geographic context",
+      "evidence_refs": ["scene:0001"]
+    },
+    {
+      "id": "C002",
+      "source_id": "A002",
+      "source_in_seconds": 51,
+      "source_out_seconds": 64.5,
+      "timeline_start_seconds": 5.2,
+      "track": "V1",
+      "role": "interview",
+      "editorial_intent": "State the central question",
+      "rationale": "Transcript annotation marks this as the first complete statement",
+      "evidence_refs": ["transcript:line-008"]
+    }
+  ],
+  "decisions": [],
+  "assumptions": [],
+  "unresolved_questions": [],
+  "provenance": {"evidence_pack": "evidence.json"}
+}
