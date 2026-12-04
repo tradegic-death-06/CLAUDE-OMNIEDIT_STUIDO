@@ -38,6 +38,8 @@ def main() -> int:
             data = json.loads(CATALOG.read_text(encoding="utf-8"))
             data["skills"] = [item for item in data["skills"] if item.get("name") != TEMP_NAME]
             CATALOG.write_text(json.dumps(data, indent=2) + chr(10), encoding="utf-8")
+            if target.exists() or any(item.get("name") == TEMP_NAME for item in data["skills"]):
+                raise AssertionError("Temporary demo-skill scaffold was not fully removed")
 
 
 if __name__ == "__main__":

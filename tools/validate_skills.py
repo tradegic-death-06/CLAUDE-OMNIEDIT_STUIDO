@@ -66,6 +66,9 @@ def load_catalog(errors: list[str]) -> list[dict]:
             fail(f"skill-catalog.json: duplicate skill path {path!r}", errors)
         names.add(name)
         paths.add(path)
+        package = entry.get("package")
+        if package and not re.fullmatch(r"[a-z][a-z0-9_]*", package):
+            fail(f"skill-catalog.json: invalid Python package name {package!r}", errors)
         if name and path != f"video-editing/{name}":
             fail(f"skill-catalog.json: {name!r} must map to video-editing/{name}", errors)
     return [item for item in entries if isinstance(item, dict)]
@@ -110,6 +113,8 @@ def main() -> int:
                 match = re.search(r'^name\s*=\s*"([^"]+)"', project_text, re.MULTILINE)
                 if not match or match.group(1) != entry.get("distribution"):
                     fail(f"{project_file.relative_to(ROOT)}: project distribution does not match catalog", errors)
+                if entry.get("package") not in project_text:
+                    fail(f"{project_file.relative_to(ROOT)}: import package is not declared in setuptools configuration", errors)
             for doc in (readme_file, skill_doc):
                 if not doc.is_file() or entry.get("package") not in doc.read_text(encoding="utf-8"):
                     fail(f"{doc.relative_to(ROOT)}: documented Python package {entry.get('package')!r} is missing", errors)
