@@ -16,8 +16,9 @@
 - [x] Changed-skill CI discovery, bounded batching below GitHub's matrix limit, and scheduled full validation.
 - [x] Parallel local test runner and automated `demo-skill` scaffold acceptance check.
 - [x] Hash-based regression test against byte-identical report/timeline engine copies.
-- [ ] Finish repository-level integration checks and run the complete local test runner.
-- [ ] Verify the latest branch head through a complete green GitHub Actions run.
-- [ ] Fresh-clone acceptance checks and final Phase 1 merge to main.
+- [x] Complete repository integration checks, including catalog discovery, package metadata, scaffold creation/removal, and duplicate-engine regression coverage.
+- [x] Exercise the aggregate parallel test runner for every selected skill batch in CI; validate common and tooling suites separately.
+- [x] Fresh GitHub checkout validation and complete green CI across all nine skill suites.
+- [ ] Final Phase 1 merge to main.
 
 Phase 1 remains in progress. Do not begin Phase 2 until all acceptance criteria pass.

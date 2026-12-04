@@ -94,7 +94,7 @@ Run the complete local test suite from the repository root. The runner starts py
 python tools/test_all_skills.py
 ```
 
-GitHub Actions independently discovers the skill directories, runs the repository validator, and tests each skill in a separate matrix job.
+GitHub Actions reads the machine-readable catalog, validates the repository, and tests changed skill packages in bounded matrix batches through the aggregate parallel runner. Shared foundation and tooling changes trigger all skill suites; scheduled runs test the full catalog.
 
 ## Repository structure
 

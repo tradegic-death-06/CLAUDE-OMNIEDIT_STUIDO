@@ -19,4 +19,7 @@ All notable repository changes are documented here.
 - Added changed-skill CI discovery, bounded matrix batching, scheduled full runs, and parallel local test execution.
 - Added an automated scaffold acceptance check that validates and removes its temporary skill.
 
-Repository-wide deduplication and final integration verification remain in progress.
+- Updated both repository indexes to point to the machine-readable catalog.
+- Routed each CI skill batch through the aggregate parallel test runner, while keeping common/tooling validation separate.
+
+Phase 1 implementation and CI acceptance are complete; merge to main remains pending.

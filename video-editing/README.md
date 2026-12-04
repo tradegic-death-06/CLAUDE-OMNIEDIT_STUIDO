@@ -36,4 +36,4 @@ cd video-editing/match-cut
 python -m pytest -q tests
 ```
 
-GitHub Actions discovers every directory containing a `SKILL.md`, validates the repository resources, and runs each skill's tests in a separate matrix job.
+The repository-level [`skill-catalog.json`](../skill-catalog.json) is the machine-readable index of skill paths and Python package names. GitHub Actions validates the catalog against the skill directories and uses it to select and batch changed skill tests. Shared foundation changes and scheduled runs validate the full catalog.
