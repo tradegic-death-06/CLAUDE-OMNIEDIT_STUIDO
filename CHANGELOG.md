@@ -5,13 +5,13 @@ All notable repository changes are documented here.
 ## 2026-12-04 — Phase 3 Creative Brain and EDL (in progress)
 
 - Added the installable `omniedit-brain` package and versioned EDL 1.0 schema.
-- Added source-referenced editorial clip records with source and timeline timebases, tracks, editorial intent, rationale, and evidence provenance.
+- Added source-referenced video, audio, still and graphic clip records with independent source/timeline timebases, tracks, editorial intent, rationale, and evidence provenance.\n- Added optional audio-to-picture provenance links to represent J-cut/L-cut timing without conflating picture and sound edits.
 - Added deterministic validation for source references, source bounds, timing, duplicate IDs, same-track overlaps, and declared timeline duration.
 - Added EDL summary and validation CLI; the package does not select cuts, modify source media, or render output.
 - Added synthetic acceptance tests, example EDL, wheel-schema verification, and CI integration.
 - Integrated Creative Brain tests into the aggregate repository test runner.
 
-Implementation is on `phase3-creative-brain-edl`; GitHub Actions acceptance is pending.
+GitHub Actions acceptance passed on run #140: shared foundation, media and brain tests, wheel/schema checks, repository tooling, and all nine skill suites. Phase 3 remains in draft review and has not been merged.
 
 ## 2026-12-04 — Phase 1 Shared Foundation
 
