@@ -61,3 +61,8 @@ print(candidate["continuity_score"], candidate["diagnostics"])
 - Same or immediately following phases may correspond; backward phase jumps are excluded.
 - The engine does not decode media, infer pose, identify subjects or measure sound continuity.
 - Always review the cut in context.
+
+
+## Python package installation
+
+The distribution is `cutting-on-action` and the import package is `cutting_on_action`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

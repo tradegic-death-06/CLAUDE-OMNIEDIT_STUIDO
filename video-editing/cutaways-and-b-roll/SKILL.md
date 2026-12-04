@@ -87,3 +87,8 @@ python -m cutaways_broll.cli INPUT.json --format markdown --output report.md
 ## Runtime constraints
 
 Python 3.10+. Runtime implementation uses only the standard library. Optional tests use pytest and jsonschema.
+
+
+## Python package installation
+
+The distribution is `cutaways-and-b-roll` and the import package is `cutaways_broll`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

@@ -60,3 +60,12 @@ python -m pytest -q
 ## License
 
 MIT. See the repository-level license if one is supplied; this skill folder does not introduce a separate license file.
+
+## Python package
+
+Distribution: `cutaways-and-b-roll`; import package: `cutaways_broll`. Install the shared foundation from the repository before installing this skill:
+
+```bash
+python -m pip install -e ../../common
+python -m pip install -e .
+```

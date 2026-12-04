@@ -47,3 +47,11 @@ This tool analyzes structured notes supplied by the user. It does not transcribe
 ## Related skill
 
 [Core Editing](../core-editing/README.md) provides broader editorial judgement and technical media utilities. Story Structure concentrates on narrative architecture and progression.
+## Python package
+
+Distribution: `story-structure`; import package: `story_structure`. Install the shared foundation from the repository before installing this skill:
+
+```bash
+python -m pip install -e ../../common
+python -m pip install -e .
+```

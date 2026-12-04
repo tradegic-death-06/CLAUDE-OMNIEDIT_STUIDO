@@ -162,3 +162,8 @@ A technical inventory cannot judge story, performance, emotional effect, visual 
 - `references/editing-workflows.md`: preparation, assembly, refinement, review, and handoff.
 - `references/timeline-and-editing-operations.md`: timeline mechanics and safeguards.
 - `references/sources.md`: technical documentation and source policy.
+
+
+## Python package installation
+
+The distribution is `core-editing` and its import package is `core_editing`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`. The installed API module is `core_editing.core_editing`.

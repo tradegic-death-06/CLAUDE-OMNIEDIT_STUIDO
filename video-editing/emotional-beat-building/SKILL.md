@@ -173,3 +173,8 @@ Diagnostic settings are in `config/emotional_profiles.json`. Thresholds are revi
 ## Limitations
 
 No video/audio decoding, facial-expression analysis, speech recognition, waveform analysis, audience testing, psychological diagnosis, automatic emotion classification, native NLE parsing, timeline modification or media export. The software validates and analyses structured annotations only.
+
+
+## Python package installation
+
+The distribution is `emotional-beat-building` and the import package is `emotional_beat_building`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.

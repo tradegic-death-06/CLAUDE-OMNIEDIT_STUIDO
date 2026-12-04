@@ -53,3 +53,14 @@ core-editing/
 All bundled operations are read-only with respect to source media and project files. Reports are written only to the selected output path. The project audit checks filesystem organisation; it does not parse proprietary NLE project files or prove timeline media is online. Technical metadata cannot determine creative quality.
 
 See `SKILL.md` for execution instructions, JSON configuration, Python API examples, error handling, editorial standards, and evidence boundaries.
+
+## Python package
+
+Distribution: `core-editing`; import package: `core_editing`. Install the shared foundation from the repository before installing this skill:
+
+```bash
+python -m pip install -e ../../common
+python -m pip install -e .
+```
+
+The installed API is available from `core_editing.core_editing`.

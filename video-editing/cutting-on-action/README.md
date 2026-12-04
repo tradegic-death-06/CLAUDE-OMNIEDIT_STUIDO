@@ -47,3 +47,12 @@ Include a minimal input JSON, expected behavior and actual output with bug repor
 
 ## License
 No license has been declared. All rights are reserved unless the repository owner adds an explicit license; do not assume this project is open-source licensed.
+
+## Python package
+
+Distribution: `cutting-on-action`; import package: `cutting_on_action`. Install the shared foundation from the repository before installing this skill:
+
+```bash
+python -m pip install -e ../../common
+python -m pip install -e .
+```

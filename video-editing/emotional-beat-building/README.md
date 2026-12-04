@@ -29,3 +29,12 @@ Provide a title, finite positive sequence duration and ordered non-overlapping b
 The toolkit does not watch footage, recognise facial expressions, infer a person's internal state, measure audience emotion, analyse waveforms or modify an editing timeline. Emotion labels, intensity values and cues are editorial annotations supplied by a human. Findings are review prompts, not automatic edit decisions.
 
 See [SKILL.md](./SKILL.md) for the operating method and [references/](./references/) for the editorial framework.
+
+## Python package
+
+Distribution: `emotional-beat-building`; import package: `emotional_beat_building`. Install the shared foundation from the repository before installing this skill:
+
+```bash
+python -m pip install -e ../../common
+python -m pip install -e .
+```

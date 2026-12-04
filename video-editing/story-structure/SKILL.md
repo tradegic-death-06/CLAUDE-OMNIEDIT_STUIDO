@@ -226,3 +226,7 @@ Before delivery, verify that:
 ## References
 
 See `references/` for the narrative frameworks, documentary-specific safeguards, and source list.
+
+## Python package installation
+
+The distribution is `story-structure` and its import package is `story_structure`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.
