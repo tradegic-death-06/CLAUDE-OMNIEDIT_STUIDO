@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "skill-catalog.json"
-TEMP_NAME = "phase1-scaffold-check"
+TEMP_NAME = "demo-skill"
 
 
 def main() -> int:

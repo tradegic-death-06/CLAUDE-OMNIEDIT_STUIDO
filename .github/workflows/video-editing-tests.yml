@@ -37,6 +37,7 @@ jobs:
       - run: python -c "import glob,zipfile; p=glob.glob('/tmp/common-wheel/*.whl')[0]; z=zipfile.ZipFile(p); assert all(any(n.endswith('/schemas/'+s+'.schema.json') for n in z.namelist()) for s in ('shot','timeline','report')); print('WHEEL SCHEMAS OK')"
       - run: python -m compileall -q common/src tools
       - run: python -m pytest -q common/tests
+      - run: python -m pytest -q tools/test_discover_skills.py
       - run: python tools/validate_skills.py
       - run: python tools/test_scaffold.py
 

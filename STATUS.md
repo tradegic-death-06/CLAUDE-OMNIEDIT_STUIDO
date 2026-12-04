@@ -6,25 +6,18 @@
 - [x] Baseline validation and skill tests passed before Phase 1.
 
 ## Phase 1 — Shared Foundation
-- [x] Initial common Python package and installable project metadata.
-- [x] Shared Shot, Transition, Timeline, Finding, and Report models.
-- [x] Shared JSON Schemas; the Timeline schema is self-contained and validates without an external registry.
-- [x] Schemas included in the built wheel and accessible through package-resource helpers.
-- [x] Timeline validation and legacy seconds-field adapter.
-- [x] Frame/time conversion utilities.
-- [x] JSON/Markdown report rendering and CLI helpers.
-- [x] Initial skill scaffold generator.
-- [x] Common package installation, compilation, tests, and wheel-resource checks added to CI.
-- [x] Root test runner includes common foundation tests.
-- [x] Shared report serialization adopted by all remaining skills; four timeline adapters integrated with compatibility tests.
-- [x] All nine skills now have Python distribution metadata and documented import-package names.
-- [ ] Complete timeline/report deduplication and compatibility wrappers across all nine skills.
-- [x] Add machine-readable skill catalog and catalog-aware scaffold/validator.
-- [x] Add changed-skill CI discovery, automatic batching below the GitHub matrix limit, and scheduled full validation.
-- [x] Add parallel local test execution and scaffold acceptance test.
-- [ ] Add repository-level integration and duplicate-implementation regression tests.
-- [ ] Validate generated scaffold with repository validator and full test runner.
-- [ ] Claude fresh-clone verification of latest branch head.
-- [ ] Green GitHub Actions for latest branch head.
+- [x] Installable common Python package with shared Shot, Transition, Timeline, Finding, and Report models.
+- [x] Shared JSON Schemas packaged in the wheel and accessible through package-resource helpers.
+- [x] Timeline validation, legacy adapters, frame/time conversion, report serialization, and CLI helpers.
+- [x] Four skill-specific shared Timeline adapters with regression coverage and legacy compatibility preserved.
+- [x] All nine skills use shared JSON report serialization while retaining domain-specific Markdown output.
+- [x] All nine skills have Python distribution metadata and documented import-package names.
+- [x] Machine-readable skill catalog with catalog-aware scaffold generation and validation.
+- [x] Changed-skill CI discovery, bounded batching below GitHub's matrix limit, and scheduled full validation.
+- [x] Parallel local test runner and automated `demo-skill` scaffold acceptance check.
+- [x] Hash-based regression test against byte-identical report/timeline engine copies.
+- [ ] Finish repository-level integration checks and run the complete local test runner.
+- [ ] Verify the latest branch head through a complete green GitHub Actions run.
+- [ ] Fresh-clone acceptance checks and final Phase 1 merge to main.
 
-Phase 1 is in progress, not complete. Do not begin Phase 2 until all acceptance criteria pass.
+Phase 1 remains in progress. Do not begin Phase 2 until all acceptance criteria pass.

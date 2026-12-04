@@ -18,7 +18,7 @@ The current tools primarily analyze **user-supplied annotations and project meta
 | [Cutting on Action](video-editing/cutting-on-action/SKILL.md) | Candidate cut points based on annotated action phase and movement continuity. |
 | [Cutaways and B-Roll](video-editing/cutaways-and-b-roll/SKILL.md) | Supporting-footage selection, relevance, continuity, coverage, and integrity checks. |
 
-Collection index: [Video Editing](video-editing/README.md). Animation material has its own [collection index](animation/README.md).
+Machine-readable skill catalog: [skill-catalog.json](skill-catalog.json). Collection index: [Video Editing](video-editing/README.md). Animation material has its own [collection index](animation/README.md).
 
 ## Scope and current limitations
 
