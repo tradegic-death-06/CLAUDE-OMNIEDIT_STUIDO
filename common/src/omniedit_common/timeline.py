@@ -13,7 +13,8 @@ def seconds_to_frames(seconds,frame_rate,rounding="nearest"):
     if value < 0: raise ValueError("seconds must be non-negative")
     if rounding=="floor": return value.numerator//value.denominator
     if rounding=="ceil": return -(-value.numerator//value.denominator)
-    if rounding!="nearest": raise ValueError("rounding must be nearest, floor, or ceil")
+    if rounding=="nearest_even": return round(value)
+    if rounding!="nearest": raise ValueError("rounding must be nearest, nearest_even, floor, or ceil")
     return int(value+Fraction(1,2))
 
 def frames_to_seconds(frames,frame_rate):

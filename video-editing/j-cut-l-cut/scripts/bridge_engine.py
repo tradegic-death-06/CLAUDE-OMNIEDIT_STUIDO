@@ -6,7 +6,7 @@ from omniedit_common.timeline import seconds_to_frames, frames_to_seconds
 def _frame_metrics(seconds: float, fps: float | None) -> dict:
     result = {"duration_seconds": round(seconds, 6), "duration_ms": round(seconds*1000, 3)}
     if fps:
-        frames = seconds_to_frames(seconds, fps)
+        frames = seconds_to_frames(seconds, fps, rounding="nearest_even")
         quantized_seconds = frames_to_seconds(frames, fps)
         result.update({"duration_frames": frames,
                        "frame_quantization_error_ms": round((quantized_seconds-seconds)*1000, 3)})

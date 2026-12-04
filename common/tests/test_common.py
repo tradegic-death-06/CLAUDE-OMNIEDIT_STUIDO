@@ -19,6 +19,8 @@ def test_invalid(p):
  with pytest.raises(ValueError): validate_timeline(Timeline.from_dict(p))
 def test_frames():
  assert seconds_to_frames(1,23.976)==24; assert seconds_to_frames(1,25,"floor")==25; assert frames_to_seconds(48,24)==2
+ assert seconds_to_frames(0.5,1,"nearest_even")==0
+ assert seconds_to_frames(1.5,1,"nearest_even")==2
 def test_report():
  r=Report("Demo",[Finding("warning","GAP","Gap")],{"score":None},[],[]); assert '"title": "Demo"' in render_json(r); assert "GAP" in render_markdown(r); assert "unknown" in render_markdown(r)
 def test_packaged_schema_resolution():
