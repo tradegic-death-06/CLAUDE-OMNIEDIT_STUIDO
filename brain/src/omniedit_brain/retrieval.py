@@ -34,7 +34,7 @@ def _frontmatter(text: str) -> tuple[dict[str, str], str]:
         if ":" not in line or line.lstrip().startswith("#"):
             continue
         key, value = line.split(":", 1)
-        fields[key.strip()] = value.strip().strip("\\"'")
+        fields[key.strip()] = value.strip().strip(chr(34) + chr(39))
     return fields, match.group(2)
 
 
