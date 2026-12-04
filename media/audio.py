@@ -32,7 +32,7 @@ def analyze_audio(path, *, sample_rate=8000, window_seconds=0.02,
                "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(sample_rate),
                "-f", "f32le", "pipe:1"]
     window_size = max(1, round(sample_rate * window_seconds))
-    rms_windows, peak_windows, window_counts = [], [], []
+    rms_windows, peak_windows = [], []
     clipped = total = 0
     sum_squares = 0.0
     pending = b""
@@ -69,14 +69,12 @@ def analyze_audio(path, *, sample_rate=8000, window_seconds=0.02,
                     if len(current) == window_size:
                         rms_windows.append(math.sqrt(sum(x*x for x in current) / len(current)))
                         peak_windows.append(max(abs(x) for x in current))
-                        window_counts.append(len(current))
                         current.clear()
             if pending:
                 raise AnalysisError("FFmpeg produced truncated float PCM data")
             if current:
                 rms_windows.append(math.sqrt(sum(x*x for x in current) / len(current)))
                 peak_windows.append(max(abs(x) for x in current))
-                window_counts.append(len(current))
     except OSError as exc:
         raise AnalysisError(f"Audio decode failed: {exc}") from exc
     if total == 0:
