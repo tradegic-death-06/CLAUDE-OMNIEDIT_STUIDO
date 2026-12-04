@@ -104,7 +104,8 @@ def test_schema_is_valid_and_example_conforms():
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
     jsonschema.validate(EXAMPLE, schema)
-    example_path = Path(__file__).parents[1] / "examples" / "documentary-assembly.edl.json"\n    jsonschema.validate(json.loads(example_path.read_text(encoding="utf-8")), schema)
+    example_path = Path(__file__).parents[1] / "examples" / "documentary-assembly.edl.json"
+    jsonschema.validate(json.loads(example_path.read_text(encoding="utf-8")), schema)
 
 
 def test_cli_validation_exit_codes(tmp_path):
