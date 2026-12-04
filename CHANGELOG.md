@@ -24,3 +24,6 @@ Phase 1 implementation and CI acceptance completed; fast-forward merged to `main
 - Adopted shared CLI argument, JSON input, and output helpers in Cutting on Action without changing its existing command-line interface.
 - Replaced J-Cut/L-Cut bridge frame quantization arithmetic with the common rational frame/time conversion API.
 - Added regression coverage for shared CLI helper defaults, file output, stdout output, and missing-input errors.
+
+- Completed Phase 1 CLI/timebase integration hardening and preserved legacy frame-rounding behaviour.
+- Final GitHub Actions acceptance: shared package/tooling validation and all nine skill test suites passed on commit `28650c9`.
