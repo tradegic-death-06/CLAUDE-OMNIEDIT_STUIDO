@@ -6,10 +6,11 @@
     "format": "documentary"
   },
   "frame_rate": 25,
-  "timeline_duration_seconds": 18.7,
+  "timeline_duration_seconds": 19.2,
   "sources": [
     {"id": "A001", "uri": "media/location.mp4", "duration_seconds": 42, "media_type": "video", "metadata_ref": "probe:video-0"},
-    {"id": "A002", "uri": "media/interview.mp4", "duration_seconds": 360, "media_type": "video", "metadata_ref": "probe:video-0"},\n    {"id": "A003", "uri": "media/interview-audio.wav", "duration_seconds": 360, "media_type": "audio", "metadata_ref": "probe:audio-0"}
+    {"id": "A002", "uri": "media/interview.mp4", "duration_seconds": 360, "media_type": "video", "metadata_ref": "probe:video-0"},
+    {"id": "A003", "uri": "media/interview-audio.wav", "duration_seconds": 360, "media_type": "audio", "metadata_ref": "probe:audio-0"}
   ],
   "clips": [
     {
@@ -34,6 +35,20 @@
       "role": "interview",
       "editorial_intent": "State the central question",
       "rationale": "Transcript annotation marks this as the first complete statement",
+      "evidence_refs": ["transcript:line-008"]
+    },
+    {
+      "id": "AUDIO001",
+      "source_id": "A003",
+      "media_kind": "audio",
+      "source_in_seconds": 50.5,
+      "source_out_seconds": 65,
+      "timeline_start_seconds": 4.7,
+      "track": "A1",
+      "source_context_clip_id": "C002",
+      "role": "dialogue-prelap",
+      "editorial_intent": "Let the interview answer begin just before its picture appears",
+      "rationale": "The incoming statement provides a motivated J-cut into the interview",
       "evidence_refs": ["transcript:line-008"]
     }
   ],
