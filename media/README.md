@@ -1,17 +1,17 @@
 # OMNIEDIT Media Understanding
 
 Local, read-only media inspection and analysis. Requires FFmpeg and FFprobe on PATH.
-Install with `python -m pip install -e ./media`. Optional visual and motion metrics:
-`python -m pip install -e './media[vision]'`.
+Install with `python -m pip install -e './media[test]'`. Optional visual and motion metrics:
+`python -m pip install -e './media[vision,test]'`.
 
 Run from the repository root (the CLI requires an explicit output path):
 
 ```bash
-python -m media.annotate input.mp4 --output timeline.json
+python -m media.annotate input.mp4 --output evidence.json
 python -m media.annotate input.mp4 --output evidence.json --visual --motion
 ```
 
-The output is validated against `schemas/evidence.schema.json` in tests and is an evidence pack containing normalized FFprobe metadata, candidate
+The output is a JSON evidence pack validated against `schemas/evidence.schema.json` in tests. It contains normalized FFprobe metadata, candidate
 scene boundaries, audio loudness/silence/clipping/onset/rough-tempo metrics, and
 optional sampled-frame and optical-flow measurements. The source is never modified.
 
