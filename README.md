@@ -22,7 +22,7 @@ Machine-readable skill catalog: [skill-catalog.json](skill-catalog.json). Collec
 
 ## Scope and current limitations
 
-Do not interpret an analysis report as evidence that the software has watched or understood the source footage. The new `media/` package can inspect local media with FFprobe/FFmpeg and measure candidate scene changes, audio loudness/silence/clipping/onsets, and optional sampled visual/motion metrics. These are evidence measurements, not semantic understanding. Existing skill engines still rely on supplied annotations and their own domain-specific interpretation.
+Do not interpret an analysis report as evidence that the software has watched or understood the source footage. Install the optional media package with `python -m pip install -e ./media` (FFmpeg/FFprobe must also be installed). Run `python -m media.annotate input.mp4 --output evidence.json`; optional OpenCV metrics require `python -m pip install -e './media[vision]'`. The new `media/` package can inspect local media with FFprobe/FFmpeg and measure candidate scene changes, audio loudness/silence/clipping/onsets, and optional sampled visual/motion metrics. These are evidence measurements, not semantic understanding. Existing skill engines still rely on supplied annotations and their own domain-specific interpretation.
 
 The repository does **not** yet provide semantic video/audio understanding, automatic action/emotion/story interpretation, a verified edit-decision-list workflow, timeline editing, rendering/export, or control of Premiere Pro / DaVinci Resolve. Phase 2 media measurements do not imply those capabilities. Final editorial decisions require review of the actual footage and sound in an editing application.
 

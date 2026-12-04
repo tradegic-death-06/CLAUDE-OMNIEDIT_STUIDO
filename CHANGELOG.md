@@ -27,5 +27,5 @@ Phase 1 implementation and CI acceptance completed; fast-forward merged to `main
 - Added windowed mono audio RMS/peak, silence, clipping, onset and rough tempo measurements.
 - Added optional OpenCV sampled-frame appearance metrics and Farneback optical-flow measurements.
 - Added evidence-preserving adapters for Core Editing, Pacing and Rhythm, Match Cut, Smash Cut, Cutting on Action, J-Cut/L-Cut, and Emotional Beat Building.
-- Added synthetic FFmpeg media tests and CI setup for the local FFmpeg toolchain.
+- Added a versioned evidence-pack JSON Schema, packaged it in the media wheel, and added synthetic FFmpeg media tests plus CI setup for the local FFmpeg toolchain.
 - Phase 2 acceptance and CI verification are pending.

@@ -26,6 +26,7 @@
 - [x] Added FFmpeg scene-change candidates and windowed audio loudness, silence, clipping, onset and rough-tempo measurements.
 - [x] Added optional OpenCV visual sampling and optical-flow motion metrics.
 - [x] Added evidence-preserving adapters for seven existing skill workflows; semantic labels and action/emotion inference remain unknown.
+- [x] Added a versioned JSON Schema for the media evidence pack and wheel resource packaging.
 - [ ] Validate synthetic-media tests in GitHub Actions and address any failures.
 - [ ] Complete compatibility documentation and acceptance checks.
 
