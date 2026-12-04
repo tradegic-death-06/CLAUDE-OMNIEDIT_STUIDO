@@ -22,8 +22,18 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
     each source's embedded audio. Separate audio tracks, stills, graphics, effects,
     transitions and retiming are rejected rather than silently ignored.
     """
-    if not isinstance(edl, dict) or edl.get("schema_version") != "1.0":
-        raise PlanError("Only EDL schema_version 1.0 is supported")
+    if not isinstance(edl, dict) or edl.get("schema_version") not in {"1.0", "1.1"}:
+        raise PlanError("Only EDL schema_version 1.0 or 1.1 is supported")
+    if edl.get("transitions") or edl.get("title_clips"):
+        raise PlanError("This renderer cannot execute EDL transitions or title_clips")
+    supported_clip_keys = {"id", "source_id", "source_in_seconds", "source_out_seconds",
+                           "timeline_start_seconds", "track", "media_kind", "role",
+                           "editorial_intent", "rationale", "evidence_refs"}
+    for index, item in enumerate(edl.get("clips", [])):
+        if isinstance(item, dict):
+            unsupported = set(item) - supported_clip_keys
+            if unsupported:
+                raise PlanError(f"Clip {item.get('id', index)} contains unsupported render features: {', '.join(sorted(unsupported))}")
     sources = edl.get("sources")
     clips = edl.get("clips")
     if not isinstance(sources, list) or not isinstance(clips, list) or not clips:
@@ -69,7 +79,7 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
         "plan_version": "1.0", "output": str(Path(output).expanduser().resolve()),
         "frame_rate": fps, "duration_seconds": cursor, "clips": planned,
         "operation": "stream_copy" if len(planned) == 1 and planned[0]["source_in_seconds"] == 0 else "transcode",
-        "limitations": ["EDL v1 renderer supports a contiguous V1 picture sequence only.",
+        "limitations": ["Renderer supports a contiguous V1 picture sequence only; EDL 1.1 transitions, speed, transforms, audio processing/replacement, inpaint/delogo and titles are explicitly rejected.",
                        "Separate audio tracks, J/L-cuts, stills, graphics, effects, transitions and retiming are rejected.",
                        "Multi-clip edits are re-encoded for frame-accurate trims; a full-source single clip can use stream copy."],
     }
