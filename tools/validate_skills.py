@@ -60,16 +60,18 @@ def load_catalog(errors: list[str]) -> list[dict]:
             if not isinstance(entry.get(key), str) or not entry[key].strip():
                 fail(f"skill-catalog.json: skills[{index}].{key} must be non-empty text", errors)
         name, path = entry.get("name"), entry.get("path")
-        if name in names:
-            fail(f"skill-catalog.json: duplicate skill name {name!r}", errors)
-        if path in paths:
-            fail(f"skill-catalog.json: duplicate skill path {path!r}", errors)
-        names.add(name)
-        paths.add(path)
+        if isinstance(name, str):
+            if name in names:
+                fail(f"skill-catalog.json: duplicate skill name {name!r}", errors)
+            names.add(name)
+        if isinstance(path, str):
+            if path in paths:
+                fail(f"skill-catalog.json: duplicate skill path {path!r}", errors)
+            paths.add(path)
         package = entry.get("package")
-        if package and not re.fullmatch(r"[a-z][a-z0-9_]*", package):
+        if isinstance(package, str) and not re.fullmatch(r"[a-z][a-z0-9_]*", package):
             fail(f"skill-catalog.json: invalid Python package name {package!r}", errors)
-        if name and path != f"video-editing/{name}":
+        if isinstance(name, str) and isinstance(path, str) and path != f"video-editing/{name}":
             fail(f"skill-catalog.json: {name!r} must map to video-editing/{name}", errors)
     return [item for item in entries if isinstance(item, dict)]
 
@@ -80,6 +82,10 @@ def main() -> int:
     catalog_by_path = {item.get("path"): item for item in catalog if isinstance(item.get("path"), str)}
     actual_dirs = sorted(p for p in SKILL_ROOT.iterdir() if p.is_dir()) if SKILL_ROOT.exists() else []
     actual_paths = {p.relative_to(ROOT).as_posix() for p in actual_dirs if (p / "SKILL.md").is_file()}
+    if not actual_paths:
+        fail("No skill directories with SKILL.md were found under video-editing/", errors)
+    if not catalog:
+        fail("skill-catalog.json contains no registered skills", errors)
     catalog_paths = set(catalog_by_path)
     for missing in sorted(actual_paths - catalog_paths):
         fail(f"{missing}: skill is missing from skill-catalog.json", errors)
@@ -113,11 +119,13 @@ def main() -> int:
                 match = re.search(r'^name\s*=\s*"([^"]+)"', project_text, re.MULTILINE)
                 if not match or match.group(1) != entry.get("distribution"):
                     fail(f"{project_file.relative_to(ROOT)}: project distribution does not match catalog", errors)
-                if entry.get("package") not in project_text:
+                package = entry.get("package")
+                if isinstance(package, str) and package not in project_text:
                     fail(f"{project_file.relative_to(ROOT)}: import package is not declared in setuptools configuration", errors)
+            package = entry.get("package")
             for doc in (readme_file, skill_doc):
-                if not doc.is_file() or entry.get("package") not in doc.read_text(encoding="utf-8"):
-                    fail(f"{doc.relative_to(ROOT)}: documented Python package {entry.get('package')!r} is missing", errors)
+                if not doc.is_file() or not isinstance(package, str) or package not in doc.read_text(encoding="utf-8"):
+                    fail(f"{doc.relative_to(ROOT)}: documented Python package {package!r} is missing", errors)
 
     json_files = sorted(ROOT.rglob("*.json"))
     schema_files = [path for path in json_files if path.name.endswith(".schema.json")]
