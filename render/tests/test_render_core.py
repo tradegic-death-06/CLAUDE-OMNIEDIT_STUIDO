@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import math
 import shutil
+import struct
 import subprocess
 from pathlib import Path
 
@@ -58,6 +59,19 @@ def _probe(path: Path):
     result = subprocess.run([FFPROBE, "-v", "error", "-show_streams", "-show_format",
                              "-of", "json", str(path)], check=True, capture_output=True, text=True)
     return json.loads(result.stdout)
+
+
+def _estimate_audio_frequency(path: Path, start_seconds: float = 0.5,
+                              window_seconds: float = 0.5) -> float:
+    decoded = subprocess.run([FFMPEG, "-nostdin", "-v", "error", "-i", str(path),
+                              "-vn", "-ac", "1", "-ar", "48000", "-f", "s16le", "pipe:1"],
+                             check=True, capture_output=True).stdout
+    samples = struct.unpack("<" + "h" * (len(decoded) // 2), decoded[:len(decoded) // 2 * 2])
+    start = int(start_seconds * 48000)
+    end = min(len(samples), start + int(window_seconds * 48000))
+    window = samples[start:end]
+    crossings = sum(1 for a, b in zip(window, window[1:]) if a <= 0 < b)
+    return crossings / ((len(window) - 1) / 48000)
 
 
 def test_identity_plan_uses_stream_copy(tmp_path):
@@ -143,6 +157,8 @@ def test_constant_speed_and_speed_ramp_keep_audio_synchronized(tmp_path):
     assert constant["passed"]
     assert constant["duration_seconds"] == pytest.approx(2, abs=0.06)
     assert constant["av_sync"]["end_delta_seconds"] <= 0.15
+    # atempo must preserve the 440 Hz tone rather than doubling its pitch.
+    assert _estimate_audio_frequency(tmp_path / "double-speed.mp4") == pytest.approx(440, abs=20)
 
     ramp = edl_for(source)
     ramp["schema_version"] = "1.1"
@@ -153,6 +169,7 @@ def test_constant_speed_and_speed_ramp_keep_audio_synchronized(tmp_path):
     assert ramp_report["passed"], ramp_report
     assert ramp_report["duration_seconds"] == pytest.approx(4 * math.log(2), abs=0.08)
     assert ramp_report["av_sync"]["end_delta_seconds"] <= 0.15
+    assert _estimate_audio_frequency(tmp_path / "speed-ramp.mp4") == pytest.approx(440, abs=20)
 
 
 def test_crop_zoom_position_and_rotation_keyframes_preserve_frame_size(tmp_path):
@@ -186,6 +203,7 @@ def test_audio_gain_fades_and_replacement_drop_original_clip_audio(tmp_path):
     assert report["passed"]
     assert report["checks"]["has_audio"]
     assert sum(item["end"] - item["start"] for item in report["silence_intervals"]) < 1.0
+    assert _estimate_audio_frequency(tmp_path / "replacement-audio.mp4") == pytest.approx(880, abs=25)
 
 
 def test_delogo_inpaint_region_does_not_crop_frame(tmp_path):
