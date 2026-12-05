@@ -84,3 +84,19 @@ def test_batch_builder_rejects_zero_batch_limit():
     import pytest
     with pytest.raises(ValueError, match="max_batches"):
         discover_skills.build_batches(["video-editing/skill-a"], max_batches=0)
+
+
+
+def test_empty_changed_set_skips_skill_matrix_instead_of_running_everything(monkeypatch):
+    catalog = sample_catalog()
+    monkeypatch.setattr(discover_skills, "changed_files", lambda event: set())
+    assert discover_skills.select_skills(catalog, "pull_request") == []
+    assert discover_skills.build_batches([]) == []
+
+
+def test_twenty_thousand_skills_still_produce_at_most_two_hundred_matrix_jobs():
+    paths = [f"video-editing/skill-{i:05d}" for i in range(20_000)]
+    batches = discover_skills.build_batches(paths)
+    assert len(batches) <= 200 < 256
+    assert sum(len(batch["skills"]) for batch in batches) == 20_000
+    assert all(batch["skills"] for batch in batches)
