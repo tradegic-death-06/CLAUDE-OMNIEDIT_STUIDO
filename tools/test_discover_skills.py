@@ -91,7 +91,7 @@ def test_empty_changed_set_skips_skill_matrix_instead_of_running_everything(monk
     catalog = sample_catalog()
     monkeypatch.setattr(discover_skills, "changed_files", lambda event: set())
     assert discover_skills.select_skills(catalog, "pull_request") == []
-    assert discover_skills.build_batches([]) == []
+    assert discover_skills.build_batches([]) == [{"skills": []}]
 
 
 def test_twenty_thousand_skills_still_produce_at_most_two_hundred_matrix_jobs():

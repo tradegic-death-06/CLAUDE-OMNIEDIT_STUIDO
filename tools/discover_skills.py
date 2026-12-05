@@ -62,7 +62,7 @@ def build_batches(skills: list[str], max_batches: int = MAX_BATCHES) -> list[dic
     if max_batches < 1:
         raise ValueError("max_batches must be at least 1")
     if not skills:
-        return []
+        return [{"skills": []}]
     batch_size = max(1, math.ceil(len(skills) / max_batches))
     return [{"skills": skills[index:index + batch_size]} for index in range(0, len(skills), batch_size)]
 
@@ -84,6 +84,7 @@ def main() -> int:
     if args.github_output:
         with args.github_output.open("a", encoding="utf-8") as handle:
             handle.write("matrix=" + encoded + chr(10))
+            handle.write("skill_count=" + str(len(skills)) + chr(10))
     print(json.dumps({"skill_count": len(skills), "batch_count": len(matrix["batch"]), "matrix": matrix}, indent=2))
     return 0
 

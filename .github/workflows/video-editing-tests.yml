@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      skill_count: ${{ steps.set-matrix.outputs.skill_count }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,6 +66,7 @@ jobs:
 
   test:
     needs: [discover, validate]
+    if: needs.discover.outputs.skill_count != '0'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
