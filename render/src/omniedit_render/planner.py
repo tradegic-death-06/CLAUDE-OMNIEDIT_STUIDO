@@ -194,8 +194,9 @@ def _validate_text(value: Any, label: str) -> dict[str, Any]:
         raise PlanError(f"{label}.position requires x and y")
     result["position"] = {"x": _number(pos.get("x"), f"{label}.position.x"),
                           "y": _number(pos.get("y"), f"{label}.position.y")}
-    if result["font_size"] <= 0 or not isinstance(result["color"], str):
-        raise PlanError(f"{label} font_size/color is invalid")
+    if (result["font_size"] <= 0 or not isinstance(result["color"], str)
+            or (result["background"] is not None and not isinstance(result["background"], str))):
+        raise PlanError(f"{label} font_size/color/background is invalid")
     return result
 
 

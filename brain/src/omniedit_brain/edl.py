@@ -288,6 +288,15 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
                             kt = keyframe.get("time_seconds")
                             if not _finite_number(kt) or kt < 0 or kt <= previous_time or (duration is not None and kt > duration):
                                 issues.append(_issue("INVALID_TRANSFORM_KEYFRAME_TIME", kp + ".time_seconds", "Keyframe times must increase within clip duration"))
+                            if "crop" in keyframe:
+                                crop_key = keyframe["crop"]
+                                if (not isinstance(crop_key, dict)
+                                        or not all(_finite_number(crop_key.get(k)) for k in ("x", "y", "width", "height"))
+                                        or crop_key["x"] < 0 or crop_key["y"] < 0
+                                        or crop_key["width"] <= 0 or crop_key["height"] <= 0
+                                        or crop_key["x"] + crop_key["width"] > 1
+                                        or crop_key["y"] + crop_key["height"] > 1):
+                                    issues.append(_issue("INVALID_TRANSFORM_KEYFRAME_CROP", kp + ".crop", "Keyframe crop must fit within normalized [0,1] bounds"))
                             if "zoom" in keyframe and (not _finite_number(keyframe["zoom"]) or keyframe["zoom"] <= 0):
                                 issues.append(_issue("INVALID_TRANSFORM_KEYFRAME_ZOOM", kp + ".zoom", "Keyframe zoom must be positive and finite"))
                             if "rotation_degrees" in keyframe and not _finite_number(keyframe["rotation_degrees"]):

@@ -518,7 +518,8 @@
           "id",
           "timeline_start_seconds",
           "duration_seconds",
-          "text"
+          "text",
+          "style"
         ],
         "properties": {
           "id": {

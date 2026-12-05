@@ -280,6 +280,13 @@ class LocalBackend:
                         offset = current_duration - duration
                         graph.append(f"[{vcurrent}][{vnext}]xfade=transition={transition['filter']}:duration={_ff_expr(duration)}:offset={_ff_expr(offset)}[{vout}]")
                         graph.append(f"[{acurrent}][{anext}]acrossfade=d={_ff_expr(duration)}:c1=tri:c2=tri[{aout}]")
+                        if transition["type"] in {"dip_to_black", "dip_to_white"}:
+                            midpoint_envelope = (
+                                f"if(between(t,{_ff_expr(offset)},{_ff_expr(offset+duration)}),"
+                                f"abs(2*(t-{_ff_expr(offset)})/{_ff_expr(duration)}-1),1)"
+                            )
+                            graph.append(f"[{aout}]volume='{midpoint_envelope}':eval=frame[adip{index}]")
+                            aout = f"adip{index}"
                         current_duration += current["duration_seconds"] - duration
                     vcurrent, acurrent = vout, aout
                 for index, title in enumerate(plan["title_clips"]):
