@@ -97,8 +97,8 @@ def test_5000_skill_synthetic_retrieval_index_benchmark(tmp_path):
         folder = tmp_path / relative
         folder.mkdir(parents=True)
         (folder / "SKILL.md").write_text(
-            f"---\\nname: {name}\\ndescription: editorial transition and pacing technique {i}\\n---\\n"
-            f"# Technique {i}\\n## Timing and rhythm\\n",
+            f"---\nname: {name}\ndescription: editorial transition and pacing technique {i}\n---\n"
+            f"# Technique {i}\n## Timing and rhythm\n",
             encoding="utf-8",
         )
         entries.append({"name": name, "path": relative})
@@ -126,11 +126,10 @@ def test_skill_file_edit_invalidates_cache_without_catalog_change(tmp_path):
     assert first == []
     skill = tmp_path / "video-editing" / "story-structure" / "SKILL.md"
     skill.write_text(
-        "---\\nname: story-structure\\ndescription: distinctive phrase refresh marker\\n---\\n# Updated content\\n",
+        "---\nname: story-structure\ndescription: distinctive phrase refresh marker\n---\n# Updated content\n",
         encoding="utf-8",
     )
-    # Deliberately do not touch skill-catalog.json.
-    clear_index_cache()
+    # Deliberately do not touch skill-catalog.json or clear the process cache.
     refreshed = search_skills("distinctive phrase", root=tmp_path)
     assert refreshed and refreshed[0]["name"] == "story-structure"
 

@@ -1,9 +1,8 @@
 """Cached inverted-index BM25 retrieval over catalogued SKILL.md files.
 
-The catalog is the invalidation boundary: update skill-catalog.json whenever skill
-metadata or skill content changes. A disk cache and process cache avoid rescanning
-and retokenizing the skill library on each query. Query scoring visits postings for
-the query terms, not every skill document.
+A hashed fingerprint covers catalog metadata and every referenced SKILL.md file's
+size and mtime_ns. Persistent and process caches avoid retokenizing unchanged
+documents; query scoring visits postings for query terms.
 """
 from __future__ import annotations
 
