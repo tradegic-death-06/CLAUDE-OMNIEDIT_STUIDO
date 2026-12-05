@@ -149,23 +149,44 @@ def test_total_size_cap_applies_across_all_changed_files():
 
 
 def test_git_diff_inspector_skips_non_community_prs_and_rejects_mixed_changes(tmp_path):
+    import subprocess
+
     def git(*args):
-        import subprocess
         subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True)
+    def rev():
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=tmp_path,
+                              capture_output=True, text=True, check=True).stdout.strip()
+
     git("init", "-q")
     git("config", "user.email", "test@example.invalid")
     git("config", "user.name", "test")
     (tmp_path / "README.md").write_text("base", encoding="utf-8")
     git("add", "README.md")
     git("commit", "-qm", "base")
-    base = __import__("subprocess").run(["git", "rev-parse", "HEAD"], cwd=tmp_path,
-                                        capture_output=True, text=True, check=True).stdout.strip()
+    base = rev()
     (tmp_path / "README.md").write_text("changed", encoding="utf-8")
     git("add", "README.md")
     git("commit", "-qm", "docs only")
-    head = __import__("subprocess").run(["git", "rev-parse", "HEAD"], cwd=tmp_path,
-                                        capture_output=True, text=True, check=True).stdout.strip()
-    assert validate_git_diff(tmp_path, base, head) == []
+    docs_head = rev()
+    assert validate_git_diff(tmp_path, base, docs_head) == []
+
+    (tmp_path / "community/recipes").mkdir(parents=True)
+    (tmp_path / "community/recipes/recipe.json").write_bytes(valid_json())
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools/changed.py").write_text("print('not allowed')", encoding="utf-8")
+    git("add", "community", "tools")
+    git("commit", "-qm", "mixed contribution")
+    mixed_head = rev()
+    assert any("only under community" in item for item in validate_git_diff(tmp_path, docs_head, mixed_head))
+
+    outside = tmp_path / "outside-target"
+    outside.write_text("target", encoding="utf-8")
+    link = tmp_path / "community/recipes/escape.md"
+    link.symlink_to(outside)
+    git("add", "community/recipes/escape.md")
+    git("commit", "-qm", "symlink contribution")
+    symlink_head = rev()
+    assert any("symlinks are forbidden" in item for item in validate_git_diff(tmp_path, mixed_head, symlink_head))
 
 
 def test_workflows_are_read_only_and_scheduled_fork_report_never_fetches_or_merges():

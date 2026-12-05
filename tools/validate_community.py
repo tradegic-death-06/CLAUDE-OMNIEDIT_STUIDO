@@ -201,15 +201,11 @@ def validate_git_diff(root: Path, base: str, head: str) -> list[str]:
         if path in symlinks:
             errors.append(f"{path}: symlinks are forbidden")
             continue
-        size_text = _git(root, "cat-file", "-s", f"{head}:{path}")
-        except_deleted = False
         try:
+            size_text = _git(root, "cat-file", "-s", f"{head}:{path}")
             size = int(size_text.strip())
-        except ValueError:
-            except_deleted = True
-            size = 0
-        if except_deleted:
-            continue
+        except RuntimeError:
+            continue  # Deleted path: path policy still applies, but there is no new blob.
         total += size
         if size > MAX_FILE_BYTES:
             errors.append(f"{path}: file exceeds the {MAX_FILE_BYTES}-byte limit")
