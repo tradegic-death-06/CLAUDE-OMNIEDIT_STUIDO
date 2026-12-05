@@ -57,7 +57,9 @@ jobs:
           python-version: "3.11"
       - uses: actions/cache@v4.2.0
         with:
-          path: ~/.npm
+          path: |
+            ~/.npm
+            ${{ runner.temp }}/ffmpeg-tools/node_modules
           key: omniedit-ffmpeg-static-5.2.0-ffprobe-static-3.1.0-ubuntu-24.04
       - name: Install pinned FFmpeg and FFprobe binaries
         run: |

@@ -228,13 +228,15 @@ def run_worker(inputs: dict[str, Any], *, output_root: Path | None = None) -> di
     if not isinstance(options, dict):
         raise WorkerInputError("EDL render_options must be an object")
     requested_crf = options.get("video_crf", inputs["video_crf"])
-    if isinstance(requested_crf, bool) or not isinstance(requested_crf, (int, float)):
-        raise WorkerInputError("EDL video_crf must be numeric")
+    if (isinstance(requested_crf, bool) or not isinstance(requested_crf, (int, float))
+            or not float(requested_crf).is_integer()):
+        raise WorkerInputError("EDL video_crf must be an integer")
     options["video_crf"] = min(int(requested_crf), inputs["video_crf"])
     size_cap = inputs["max_size_mb"] * 1_000_000
     existing_cap = options.get("max_output_size_bytes", size_cap)
-    if isinstance(existing_cap, bool) or not isinstance(existing_cap, (int, float)):
-        raise WorkerInputError("EDL max_output_size_bytes must be numeric")
+    if (isinstance(existing_cap, bool) or not isinstance(existing_cap, (int, float))
+            or not float(existing_cap).is_integer()):
+        raise WorkerInputError("EDL max_output_size_bytes must be an integer")
     options["max_output_size_bytes"] = min(int(existing_cap), size_cap)
 
     output_path = root / f"{inputs['output_name']}.mp4"

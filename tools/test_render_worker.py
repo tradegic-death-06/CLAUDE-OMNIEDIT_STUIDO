@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import pytest
+import re\nfrom pathlib import Path\n\nimport pytest
 
 from render_worker import WorkerInputError, validate_https_url, validate_worker_inputs
 
@@ -81,3 +81,41 @@ def test_allowlist_is_exact_and_does_not_accept_wildcards_or_unicode():
 def test_empty_allowlist_configuration_uses_explicit_github_host_defaults():
     result = validate_worker_inputs(**valid_inputs(allowed_hosts=None))
     assert result["allowed_hosts"] >= {"github.com", "raw.githubusercontent.com"}
+
+
+
+def test_workflow_is_dispatch_only_owner_only_and_has_minimum_permissions():
+    workflow = (Path(__file__).parents[1] / ".github" / "workflows" / "render-worker.yml").read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in workflow
+    assert "pull_request:" not in workflow and "\npush:" not in workflow
+    assert "github.actor == github.repository_owner" in workflow
+    assert "contents: read" in workflow
+    assert "timeout-minutes: 45" in workflow
+    assert "actions/upload-artifact@v4.6.2" in workflow
+    assert "path: worker-output/" in workflow
+    assert "secrets." not in workflow
+    assert "persist-credentials: false" in workflow
+    assert "ALLOWED_HOSTS: ${{ vars.OMNIEDIT_RENDER_ALLOWED_HOSTS }}" in workflow
+    # All GitHub-provided dispatch values must live in env:, never in run scripts.
+    run_blocks = []
+    lines = workflow.splitlines()
+    i = 0
+    while i < len(lines):
+        stripped = lines[i].strip()
+        if stripped.startswith("run:"):
+            if stripped == "run: |":
+                i += 1
+                block = []
+                while i < len(lines) and (not lines[i].strip() or lines[i].startswith("          ")):
+                    block.append(lines[i])
+                    i += 1
+                run_blocks.append("\n".join(block))
+                continue
+            run_blocks.append(stripped[4:])
+        i += 1
+    for block in run_blocks:
+        assert "${{ inputs." not in block
+        assert "${{ github.event" not in block
+    actions = re.findall(r"uses:\s*([^\s]+)", workflow)
+    assert actions
+    assert all(re.search(r"@v[0-9]+\.[0-9]+\.[0-9]+$", action) for action in actions)
