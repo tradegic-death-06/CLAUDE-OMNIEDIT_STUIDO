@@ -86,7 +86,7 @@ def _catalog(root: Path) -> tuple[list[Any], str]:
         relative = entry.get("path")
         digest.update(f"path:{relative!r}\n".encode("utf-8", errors="backslashreplace"))
         if (not isinstance(relative, str) or not relative.strip()
-                or "\\x00" in relative or "\\\\" in relative):
+                or "\x00" in relative or "\\\\" in relative):
             digest.update(b"missing-or-unsafe\n")
             continue
         relative_path = Path(relative)
