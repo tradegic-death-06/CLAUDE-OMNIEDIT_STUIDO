@@ -80,27 +80,26 @@ def _catalog(root: Path) -> tuple[list[Any], str]:
 
     digest = hashlib.sha256()
     digest.update(f"catalog:{catalog_stat[0]}:{catalog_stat[1]}\n".encode())
+    root_text = os.fspath(root)
     for entry in entries:
         if not isinstance(entry, dict):
-            digest.update(b"invalid-entry\n")
+            digest.update(b"invalid-entry\0")
             continue
         relative = entry.get("path")
-        digest.update(f"path:{relative!r}\n".encode("utf-8", errors="backslashreplace"))
         if (not isinstance(relative, str) or not relative.strip()
-                or "\x00" in relative or "\\\\" in relative):
-            digest.update(b"missing-or-unsafe\n")
+                or "\x00" in relative or "\\" in relative
+                or os.path.isabs(relative) or ".." in relative.split("/")):
+            digest.update(b"missing-or-unsafe\0")
             continue
-        relative_path = Path(relative)
-        if relative_path.is_absolute() or ".." in relative_path.parts:
-            digest.update(b"missing-or-unsafe\n")
-            continue
+        digest.update(relative.encode("utf-8", errors="backslashreplace"))
+        digest.update(b"\0")
         try:
-            # stat() follows symlinks; full root-containment validation is done
-            # when a disk cache is loaded and whenever a new index is built.
-            skill_stat = (root / relative_path / "SKILL.md").stat()
-            digest.update(f"stat:{skill_stat.st_size}:{skill_stat.st_mtime_ns}\n".encode())
+            # os.stat avoids repeated pathlib object construction on large catalogs.
+            skill_stat = os.stat(os.path.join(root_text, relative, "SKILL.md"))
+            digest.update(skill_stat.st_size.to_bytes(8, "big", signed=False))
+            digest.update(skill_stat.st_mtime_ns.to_bytes(8, "big", signed=False))
         except OSError:
-            digest.update(b"unstatable\n")
+            digest.update(b"unstatable\0")
     return entries, digest.hexdigest()
 
 
@@ -138,10 +137,13 @@ def _build_index(root: Path, entries: list[Any], fingerprint: str,
         for term, frequency in weighted.items():
             postings.setdefault(term, []).append([doc_id, frequency])
             document_frequency[term] += 1
+    average_length = (sum(d["length"] for d in docs) / len(docs)) if docs else 1.0
+    k1, b = 1.5, 0.75
+    doc_norms = [k1 * (1.0 - b + b * doc["length"] / average_length) for doc in docs]
     return {
         "version": 1, "catalog_fingerprint": fingerprint, "documents": docs,
         "postings": postings, "document_frequency": dict(document_frequency),
-        "average_length": (sum(d["length"] for d in docs) / len(docs)) if docs else 1.0,
+        "average_length": average_length, "doc_norms": doc_norms,
     }
 
 
@@ -179,7 +181,13 @@ def _valid_cached_index(root: Path, entries: list[Any], cached: Any) -> bool:
            for term, count in dfs.items()):
         return False
     average = cached.get("average_length")
-    return isinstance(average, (int, float)) and not isinstance(average, bool) and math.isfinite(average) and average > 0
+    norms = cached.get("doc_norms")
+    if not (isinstance(average, (int, float)) and not isinstance(average, bool)
+            and math.isfinite(average) and average > 0):
+        return False
+    return (isinstance(norms, list) and len(norms) == len(docs)
+            and all(isinstance(value, (int, float)) and not isinstance(value, bool)
+                    and math.isfinite(value) and value > 0 for value in norms))
 
 
 def _load_index(root: Path, entries: list[Any], fingerprint: str,
@@ -253,28 +261,27 @@ def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
     postings = index["postings"]
     dfs = index["document_frequency"]
     n_docs = len(docs)
-    avg_len = index["average_length"] or 1.0
-    k1, b = 1.5, 0.75
-    scores: dict[int, tuple[float, list[str]]] = {}
+    doc_norms = index["doc_norms"]
+    k1 = 1.5
+    scores = [0.0] * n_docs
+    matched_terms: list[list[str]] = [[] for _ in range(n_docs)]
     for term in terms:
         rows = postings.get(term, [])
         if not rows:
             continue
         inverse = math.log(1.0 + (n_docs - dfs[term] + 0.5) / (dfs[term] + 0.5))
         for doc_id, frequency in rows:
-            length = docs[doc_id]["length"]
-            denominator = frequency + k1 * (1.0 - b + b * length / avg_len)
-            contribution = inverse * (frequency * (k1 + 1.0) / denominator)
-            score, matched = scores.get(doc_id, (0.0, []))
-            matched.append(term)
-            scores[doc_id] = (score + contribution, matched)
-    ranked = []
-    for doc_id, (score, matched) in scores.items():
-        doc = docs[doc_id]
-        ranked.append({"name": doc["name"], "path": doc["path"],
-                       "description": doc["description"], "score": round(score, 6),
-                       "matched_terms": matched, "sections": doc["headings"][:12]})
-    return heapq.nsmallest(
-        top_k, ranked,
-        key=lambda item: (-item["score"], item["name"], item["path"]),
+            contribution = inverse * (frequency * (k1 + 1.0) / (frequency + doc_norms[doc_id]))
+            scores[doc_id] += contribution
+            matched_terms[doc_id].append(term)
+    candidates = (doc_id for doc_id, score in enumerate(scores) if score > 0.0)
+    top_ids = heapq.nsmallest(
+        top_k, candidates,
+        key=lambda doc_id: (-scores[doc_id], docs[doc_id]["name"], docs[doc_id]["path"]),
     )
+    return [
+        {"name": docs[doc_id]["name"], "path": docs[doc_id]["path"],
+         "description": docs[doc_id]["description"], "score": round(scores[doc_id], 6),
+         "matched_terms": matched_terms[doc_id], "sections": docs[doc_id]["headings"][:12]}
+        for doc_id in top_ids
+    ]
