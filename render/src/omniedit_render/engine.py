@@ -298,8 +298,10 @@ class LocalBackend:
                         end=title["start_seconds"] + title["duration_seconds"],
                         text_path=text_path) + f"[{out_label}]")
                     vcurrent = out_label
-                args += ["-filter_complex", ";".join(graph), "-map", f"[{vcurrent}]",
-                         "-map", f"[{acurrent}]", "-c:v", "libx264", "-preset",
+                graph.append(f"[{vcurrent}]trim=duration={_ff_expr(plan['duration_seconds'])},setpts=PTS-STARTPTS[vfinal]")
+                graph.append(f"[{acurrent}]atrim=duration={_ff_expr(plan['duration_seconds'])},asetpts=PTS-STARTPTS[afinal]")
+                args += ["-filter_complex", ";".join(graph), "-map", "[vfinal]",
+                         "-map", "[afinal]", "-c:v", "libx264", "-preset",
                          str(plan["video_preset"]), "-crf", str(plan["video_crf"]),
                          "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a",
                          str(plan["audio_bitrate"]), "-movflags", "+faststart", str(target)]
