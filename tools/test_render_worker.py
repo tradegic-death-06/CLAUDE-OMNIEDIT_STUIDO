@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-import re\nfrom pathlib import Path\n\nimport pytest
+import re
+from pathlib import Path
+
+import pytest
 
 from render_worker import WorkerInputError, validate_https_url, validate_worker_inputs
 
