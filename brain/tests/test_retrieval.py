@@ -214,3 +214,63 @@ def test_safe_skill_path_rejects_absolute_null_and_symlink_escape(tmp_path):
     except (OSError, NotImplementedError):
         pytest.skip("symlinks unavailable on this platform")
     assert _safe_skill_path(root, "video-editing/escaped") is None
+
+
+
+@pytest.mark.skipif(__import__("os").environ.get("OMNIEDIT_RUN_RETRIEVAL_BENCHMARK") != "1",
+                    reason="run explicitly in CI to report 20k-skill benchmark metrics")
+def test_20000_skill_warm_query_latency_and_memory_benchmark(tmp_path):
+    import os
+    import statistics
+    import time
+    import tracemalloc
+    from omniedit_brain.retrieval import clear_index_cache
+
+    entries = []
+    for i in range(20_000):
+        name = f"synthetic-skill-{i:05d}"
+        relative = f"skills/{name}"
+        folder = tmp_path / relative
+        folder.mkdir(parents=True)
+        (folder / "SKILL.md").write_text(
+            f"---\nname: {name}\ndescription: editorial transition pacing technique {i}\n---\n"
+            f"# Editorial transition {i}\n## Pacing and timing\n",
+            encoding="utf-8",
+        )
+        entries.append({"name": name, "path": relative})
+
+    catalog_path = tmp_path / "skill-catalog.json"
+    catalog_path.write_text(json.dumps({"schema_version": 1, "skills": entries[:5_000]}), encoding="utf-8")
+    clear_index_cache()
+    search_skills("editorial transition pacing", root=tmp_path, top_k=10)
+    baseline = []
+    for _ in range(5):
+        started = time.perf_counter()
+        search_skills("editorial transition pacing", root=tmp_path, top_k=10)
+        baseline.append(time.perf_counter() - started)
+    baseline_ms = statistics.median(baseline) * 1000
+
+    catalog_path.write_text(json.dumps({"schema_version": 1, "skills": entries}), encoding="utf-8")
+    clear_index_cache()
+    tracemalloc.start()
+    result = search_skills("editorial transition pacing", root=tmp_path, top_k=10)
+    _, peak_bytes = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    warm = []
+    for _ in range(5):
+        started = time.perf_counter()
+        current = search_skills("editorial transition pacing", root=tmp_path, top_k=10)
+        warm.append(time.perf_counter() - started)
+        assert current == result
+    warm_ms = statistics.median(warm) * 1000
+    peak_mib = peak_bytes / (1024 * 1024)
+    print("RETRIEVAL_20K_BENCHMARK " + json.dumps({
+        "skills": 20_000, "warm_query_median_ms": round(warm_ms, 3),
+        "baseline_5k_warm_median_ms": round(baseline_ms, 3),
+        "scaling_ratio": round(warm_ms / max(baseline_ms, 0.001), 3),
+        "peak_tracemalloc_mib": round(peak_mib, 2),
+    }, sort_keys=True))
+    assert len(result) == 10
+    assert warm_ms < 100.0
+    assert warm_ms <= max(5.0, baseline_ms * 4.0)
+    assert peak_mib < 256.0

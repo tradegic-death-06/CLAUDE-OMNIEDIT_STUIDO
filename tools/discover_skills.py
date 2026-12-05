@@ -44,8 +44,10 @@ def changed_files(event: str) -> set[str] | None:
 def select_skills(catalog: list[dict], event: str) -> list[str]:
     all_paths = sorted(item["path"] for item in catalog)
     changed = changed_files(event)
-    if changed is None or not changed:
+    if changed is None:
         return all_paths
+    if not changed:
+        return []
     if any(path.startswith(("common/", "tools/", ".github/")) or path in {
         "skill-catalog.json", "requirements-dev.txt"
     } for path in changed):
@@ -53,7 +55,7 @@ def select_skills(catalog: list[dict], event: str) -> list[str]:
     selected = [skill for skill in all_paths if any(
         path == skill or path.startswith(skill + "/") for path in changed
     )]
-    return selected or all_paths
+    return selected
 
 
 def build_batches(skills: list[str], max_batches: int = MAX_BATCHES) -> list[dict[str, list[str]]]:
@@ -82,6 +84,7 @@ def main() -> int:
     if args.github_output:
         with args.github_output.open("a", encoding="utf-8") as handle:
             handle.write("matrix=" + encoded + chr(10))
+            handle.write("skill_count=" + str(len(skills)) + chr(10))
     print(json.dumps({"skill_count": len(skills), "batch_count": len(matrix["batch"]), "matrix": matrix}, indent=2))
     return 0
 
