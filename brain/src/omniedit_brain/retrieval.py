@@ -76,7 +76,7 @@ def _bulk_skill_stats(root: Path) -> dict[str, tuple[int, int]] | None:
         )
     except (OSError, subprocess.SubprocessError):
         return None
-    fields = result.stdout.split(b"\\0")
+    fields = result.stdout.split(b"\0")
     stats: dict[str, tuple[int, int]] = {}
     for index in range(0, len(fields) - 2, 3):
         try:
