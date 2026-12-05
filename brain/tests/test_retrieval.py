@@ -194,3 +194,23 @@ def test_read_only_cache_write_failure_does_not_break_retrieval(tmp_path, monkey
     results = search_skills("J-cut incoming audio", root=tmp_path)
     assert results and results[0]["name"] == "j-cut-l-cut"
     monkeypatch.setattr(retrieval.os, "replace", original_replace)
+
+
+
+def test_safe_skill_path_rejects_absolute_null_and_symlink_escape(tmp_path):
+    from omniedit_brain.retrieval import _safe_skill_path
+    make_repo(tmp_path)
+    root = tmp_path.resolve()
+    assert _safe_skill_path(root, "../outside-skill") is None
+    assert _safe_skill_path(root, str(root / "video-editing" / "j-cut-l-cut")) is None
+    assert _safe_skill_path(root, "video-editing/\x00invalid") is None
+
+    outside = tmp_path.parent / "outside-path-target"
+    outside.mkdir()
+    (outside / "SKILL.md").write_text("# outside", encoding="utf-8")
+    link = tmp_path / "video-editing" / "escaped"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks unavailable on this platform")
+    assert _safe_skill_path(root, "video-editing/escaped") is None
