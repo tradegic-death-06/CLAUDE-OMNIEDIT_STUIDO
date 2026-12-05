@@ -42,7 +42,7 @@ def _safe_file(value: Any, label: str) -> str:
     return str(path)
 
 
-def _speed_segments(clip: dict[str, Any]) -> list[dict[str, float]]:
+def _speed_segments(clip: dict[str, Any], fps: float) -> list[dict[str, float]]:
     source_in = _number(clip.get("source_in_seconds"), "source_in_seconds")
     source_out = _number(clip.get("source_out_seconds"), "source_out_seconds")
     span = source_out - source_in
@@ -81,7 +81,7 @@ def _speed_segments(clip: dict[str, Any]) -> list[dict[str, float]]:
         return points[-1][1]
 
     boundaries = [0.0] + [p[0] for p in points if 0 < p[0] < span] + [span]
-    segments = []
+    ideal_segments = []
     for left, right in zip(boundaries, boundaries[1:]):
         count = max(1, math.ceil((right - left) / 0.25))
         for i in range(count):
@@ -89,13 +89,29 @@ def _speed_segments(clip: dict[str, Any]) -> list[dict[str, float]]:
             b = left + (right - left) * (i + 1) / count
             va, vb = value_at(a), value_at(b)
             if abs(vb - va) < 1e-9:
-                effective = va
-                output_duration = (b - a) / va
+                ideal_duration = (b - a) / va
             else:
-                output_duration = (b - a) * math.log(vb / va) / (vb - va)
-                effective = (b - a) / output_duration
-            segments.append({"source_start": source_in + a, "source_end": source_in + b,
-                             "speed": effective, "duration_seconds": output_duration})
+                ideal_duration = (b - a) * math.log(vb / va) / (vb - va)
+            ideal_segments.append((a, b, ideal_duration))
+    # Quantize cumulative segment boundaries, not each segment independently.
+    # This prevents frame-rounding drift at every concat boundary while keeping
+    # the audio atempo ratio identical to the corresponding video segment duration.
+    ideal_total = sum(item[2] for item in ideal_segments)
+    total_frames = max(1, round(ideal_total * fps))
+    cumulative = 0.0
+    previous_frames = 0
+    segments = []
+    for a, b, ideal_duration in ideal_segments:
+        cumulative += ideal_duration
+        boundary_frames = round(cumulative / ideal_total * total_frames)
+        frames = boundary_frames - previous_frames
+        if frames < 1:
+            raise PlanError("Speed ramp contains more segments than available output frames")
+        output_duration = frames / fps
+        segments.append({"source_start": source_in + a, "source_end": source_in + b,
+                         "speed": (b - a) / output_duration,
+                         "duration_seconds": output_duration})
+        previous_frames = boundary_frames
     return segments
 
 
@@ -288,7 +304,7 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
         declared = source.get("duration_seconds")
         if declared is not None and src_out > _number(declared, "source duration") + 1e-6:
             raise PlanError(f"Clip {clip_id} exceeds declared source duration")
-        segments = _speed_segments(clip) if version == "1.1" else [{"source_start": src_in, "source_end": src_out,
+        segments = _speed_segments(clip, fps) if version == "1.1" else [{"source_start": src_in, "source_end": src_out,
                       "speed": 1.0, "duration_seconds": src_out - src_in}]
         duration = sum(item["duration_seconds"] for item in segments)
         transform = _validate_transform(clip.get("transform")) if version == "1.1" else None
