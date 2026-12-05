@@ -12,6 +12,9 @@ import os
 import re
 import hashlib
 import heapq
+import shutil
+import subprocess
+from decimal import Decimal, InvalidOperation
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -60,6 +63,32 @@ def _safe_skill_path(root: Path, relative: str) -> Path | None:
     return candidate
 
 
+def _bulk_skill_stats(root: Path) -> dict[str, tuple[int, int]] | None:
+    """Use GNU find's single native traversal on POSIX to collect many file stats."""
+    finder = shutil.which("find")
+    if os.name != "posix" or finder is None:
+        return None
+    try:
+        result = subprocess.run(
+            [finder, os.fspath(root), "-type", "f", "-name", "SKILL.md",
+             "-printf", "%P\\0%s\\0%T@\\0"],
+            capture_output=True, check=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    fields = result.stdout.split(b"\\0")
+    stats: dict[str, tuple[int, int]] = {}
+    for index in range(0, len(fields) - 2, 3):
+        try:
+            relative = fields[index].decode("utf-8", errors="strict")
+            size = int(fields[index + 1])
+            mtime_ns = int(Decimal(fields[index + 2].decode("ascii")) * Decimal(1_000_000_000))
+        except (UnicodeError, ValueError, InvalidOperation):
+            continue
+        stats[relative] = (size, mtime_ns)
+    return stats
+
+
 def _catalog(root: Path) -> tuple[list[Any], str]:
     """Load catalog metadata and fingerprint every referenced SKILL.md stat."""
     path = root / "skill-catalog.json"
@@ -81,6 +110,7 @@ def _catalog(root: Path) -> tuple[list[Any], str]:
     digest = hashlib.sha256()
     digest.update(f"catalog:{catalog_stat[0]}:{catalog_stat[1]}\n".encode())
     root_text = os.fspath(root)
+    bulk_stats = _bulk_skill_stats(root)
     for entry in entries:
         if not isinstance(entry, dict):
             digest.update(b"invalid-entry\0")
