@@ -1,0 +1,59 @@
+name: Report forks with new commits
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/github-script@v7.0.1
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const upstream = await github.rest.repos.get({ owner, repo });
+            const forks = await github.paginate(github.rest.repos.listForks, {
+              owner, repo, per_page: 100, sort: "newest"
+            });
+            const reports = [];
+            const failures = [];
+            for (const fork of forks) {
+              try {
+                const head = fork.owner.login + ":" + fork.default_branch;
+                const comparison = await github.rest.repos.compareCommitsWithBasehead({
+                  owner, repo,
+                  basehead: upstream.data.default_branch + "..." + head
+                });
+                if (comparison.data.ahead_by > 0) {
+                  const latest = comparison.data.commits.at(-1);
+                  reports.push({
+                    fork: fork.full_name,
+                    branch: fork.default_branch,
+                    ahead_by: comparison.data.ahead_by,
+                    sha: latest ? latest.sha : "",
+                    url: fork.html_url
+                  });
+                }
+              } catch (error) {
+                failures.push(fork.full_name + ": comparison unavailable");
+              }
+            }
+            const safe = value => String(value).replace(/[|\n\r]/g, " ");
+            const rows = reports.map(item => [
+              safe(item.fork), safe(item.branch), String(item.ahead_by),
+              safe(item.sha.slice(0, 12)), safe(item.url)
+            ]);
+            await core.summary
+              .addHeading("Forks with commits ahead of upstream")
+              .addRaw("Forks checked: " + forks.length + ". New or diverged forks: " + reports.length + ". Comparison errors: " + failures.length + ".")
+              .addTable([["Fork", "Default branch", "Ahead by", "Latest SHA", "Repository"], ...rows])
+              .addRaw(failures.length ? "\nSome comparisons were unavailable; no fork content was fetched." : "\nAll comparisons completed. No fork content was fetched.")
+              .write();
