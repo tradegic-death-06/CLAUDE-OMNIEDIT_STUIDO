@@ -155,16 +155,31 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
         elif clip.get("media_kind", "video") != "audio":
             issues.append(_issue("SOURCE_CONTEXT_REQUIRES_AUDIO", f"$.clips[{index}].source_context_clip_id", "source_context_clip_id is only valid on audio clips"))
 
+    transition_overlaps: dict[tuple[str, str], float] = {}
+    if document.get("schema_version") == "1.1" and isinstance(document.get("transitions", []), list):
+        for transition in document.get("transitions", []):
+            if not isinstance(transition, dict):
+                continue
+            left, right, duration = (transition.get("from_clip_id"),
+                                     transition.get("to_clip_id"),
+                                     transition.get("duration_seconds"))
+            if (isinstance(left, str) and isinstance(right, str) and left != right
+                    and _finite_number(duration) and duration >= 0):
+                transition_overlaps[(left, right)] = float(duration)
+
     for track, intervals in by_track.items():
         intervals.sort()
         furthest = None
         for current in intervals:
             if furthest is not None and current[0] < furthest[1] - 1e-9:
-                issues.append(_issue(
-                    "SAME_TRACK_OVERLAP",
-                    f"$.clips[{current[3]}]",
-                    f"Clip {current[2]} overlaps clip {furthest[2]} on track {track}; overlaps are not supported by EDL 1.0",
-                ))
+                overlap = furthest[1] - current[0]
+                allowed = transition_overlaps.get((furthest[2], current[2]))
+                if allowed is None or abs(overlap - allowed) > 1e-6:
+                    issues.append(_issue(
+                        "SAME_TRACK_OVERLAP",
+                        f"$.clips[{current[3]}]",
+                        f"Clip {current[2]} overlaps clip {furthest[2]} on track {track} without a matching transition",
+                    ))
             if furthest is None or current[1] > furthest[1]:
                 furthest = current
 
@@ -193,14 +208,16 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
                 issues.append(_issue("INVALID_TRANSITION_ID", p + ".id", "Transition id must be non-empty and unique"))
             else:
                 transition_ids.add(tid)
-            if transition.get("type") not in {"dissolve", "wipe", "dip_to_black", "dip_to_white", "match_cut"}:
+            if transition.get("type") not in {"dissolve", "crossfade", "fade", "wipe", "dip_to_black", "dip_to_white", "match_cut"}:
                 issues.append(_issue("INVALID_TRANSITION_TYPE", p + ".type", "Unsupported transition type"))
             left, right = transition.get("from_clip_id"), transition.get("to_clip_id")
             if not isinstance(left, str) or not isinstance(right, str) or left not in clip_by_id or right not in clip_by_id or left == right:
                 issues.append(_issue("INVALID_TRANSITION_CLIPS", p, "Transition must reference two distinct existing clips"))
             duration = transition.get("duration_seconds")
-            if not _finite_number(duration) or duration <= 0:
-                issues.append(_issue("INVALID_TRANSITION_DURATION", p + ".duration_seconds", "Transition duration must be positive and finite"))
+            if not _finite_number(duration) or duration < 0:
+                issues.append(_issue("INVALID_TRANSITION_DURATION", p + ".duration_seconds", "Transition duration must be non-negative and finite"))
+            if transition.get("type") == "match_cut" and _finite_number(duration) and duration != 0:
+                issues.append(_issue("INVALID_TRANSITION_DURATION", p + ".duration_seconds", "match_cut is a zero-duration hard cut"))
 
         for index, clip in enumerate(clips):
             if not isinstance(clip, dict):
@@ -255,6 +272,39 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
                     position = transform.get("position")
                     if position is not None and (not isinstance(position, dict) or not all(_finite_number(position.get(k)) for k in ("x", "y"))):
                         issues.append(_issue("INVALID_POSITION", p + ".transform.position", "position requires finite x and y coordinates"))
+                    rotation = transform.get("rotation_degrees")
+                    if rotation is not None and not _finite_number(rotation):
+                        issues.append(_issue("INVALID_ROTATION", p + ".transform.rotation_degrees", "rotation_degrees must be finite"))
+                    keyframes = transform.get("keyframes", [])
+                    if not isinstance(keyframes, list):
+                        issues.append(_issue("INVALID_TRANSFORM_KEYFRAMES", p + ".transform.keyframes", "keyframes must be an array"))
+                    else:
+                        previous_time = -1.0
+                        for ki, keyframe in enumerate(keyframes):
+                            kp = f"{p}.transform.keyframes[{ki}]"
+                            if not isinstance(keyframe, dict):
+                                issues.append(_issue("INVALID_TRANSFORM_KEYFRAME", kp, "Transform keyframe must be an object"))
+                                continue
+                            kt = keyframe.get("time_seconds")
+                            if not _finite_number(kt) or kt < 0 or kt <= previous_time or (duration is not None and kt > duration):
+                                issues.append(_issue("INVALID_TRANSFORM_KEYFRAME_TIME", kp + ".time_seconds", "Keyframe times must increase within clip duration"))
+                            if "crop" in keyframe:
+                                crop_key = keyframe["crop"]
+                                if (not isinstance(crop_key, dict)
+                                        or not all(_finite_number(crop_key.get(k)) for k in ("x", "y", "width", "height"))
+                                        or crop_key["x"] < 0 or crop_key["y"] < 0
+                                        or crop_key["width"] <= 0 or crop_key["height"] <= 0
+                                        or crop_key["x"] + crop_key["width"] > 1
+                                        or crop_key["y"] + crop_key["height"] > 1):
+                                    issues.append(_issue("INVALID_TRANSFORM_KEYFRAME_CROP", kp + ".crop", "Keyframe crop must fit within normalized [0,1] bounds"))
+                            if "zoom" in keyframe and (not _finite_number(keyframe["zoom"]) or keyframe["zoom"] <= 0):
+                                issues.append(_issue("INVALID_TRANSFORM_KEYFRAME_ZOOM", kp + ".zoom", "Keyframe zoom must be positive and finite"))
+                            if "rotation_degrees" in keyframe and not _finite_number(keyframe["rotation_degrees"]):
+                                issues.append(_issue("INVALID_TRANSFORM_KEYFRAME_ROTATION", kp + ".rotation_degrees", "Keyframe rotation must be finite"))
+                            if "position" in keyframe and (not isinstance(keyframe["position"], dict) or not all(_finite_number(keyframe["position"].get(k)) for k in ("x", "y"))):
+                                issues.append(_issue("INVALID_TRANSFORM_KEYFRAME_POSITION", kp + ".position", "Keyframe position requires finite x and y"))
+                            if _finite_number(kt):
+                                previous_time = kt
 
             audio = clip.get("audio")
             if audio is not None:
@@ -296,8 +346,10 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
 
             text_spec = clip.get("text")
             if clip.get("media_kind") == "title" or text_spec is not None:
-                if not isinstance(text_spec, dict) or not isinstance(text_spec.get("content"), str) or not text_spec["content"].strip():
-                    issues.append(_issue("INVALID_TITLE_TEXT", p + ".text", "Title clips require non-empty text.content"))
+                if (not isinstance(text_spec, dict) or not isinstance(text_spec.get("content"), str)
+                        or not text_spec["content"].strip() or not isinstance(text_spec.get("font_file"), str)
+                        or not text_spec["font_file"].strip()):
+                    issues.append(_issue("INVALID_TITLE_TEXT", p + ".text", "Title clips require non-empty text.content and an explicit font_file"))
 
         title_clips = document.get("title_clips", [])
         if not isinstance(title_clips, list):
@@ -316,8 +368,9 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
                     title_ids.add(tid)
                 if not _finite_number(start) or start < 0 or not _finite_number(dur) or dur <= 0:
                     issues.append(_issue("INVALID_TITLE_TIMING", tp, "Title start must be non-negative and duration positive"))
-                if not isinstance(txt, str) or not txt.strip():
-                    issues.append(_issue("INVALID_TITLE_TEXT", tp + ".text", "Title text must be non-empty"))
+                style = title.get("style", {})
+                if not isinstance(txt, str) or not txt.strip() or not isinstance(style, dict) or not isinstance(style.get("font_file"), str) or not style["font_file"].strip():
+                    issues.append(_issue("INVALID_TITLE_TEXT", tp + ".text", "Title text and style.font_file must be non-empty"))
                 if _finite_number(start) and _finite_number(dur):
                     maximum_end = max(maximum_end, start + dur)
 

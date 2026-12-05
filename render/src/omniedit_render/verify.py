@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import re
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -10,8 +11,21 @@ from .ffmpeg import binary, run
 from .errors import RenderError
 
 
+def _rate(value: Any) -> float | None:
+    if not isinstance(value, str) or not value or value == "0/0":
+        return None
+    try:
+        rate = float(Fraction(value))
+        return rate if rate > 0 else None
+    except (ValueError, ZeroDivisionError, OverflowError):
+        return None
+
+
 def verify_output(path: str | Path, *, expected_duration: float | None = None,
+                  expected_frame_rate: float | None = None,
+                  expected_frame_count: int | None = None,
                   av_sync_tolerance: float = 0.15) -> dict[str, Any]:
+    """Measure stream integrity, timing, frame count, black/silence and codecs."""
     target = Path(path).resolve()
     if not target.is_file():
         raise RenderError(f"Rendered output does not exist: {target}")
@@ -23,6 +37,7 @@ def verify_output(path: str | Path, *, expected_duration: float | None = None,
     audios = [s for s in streams if s.get("codec_type") == "audio"]
     fmt_duration = float(data.get("format", {}).get("duration", 0) or 0)
     frame_count = sum(int(s.get("nb_read_frames") or s.get("nb_frames") or 0) for s in videos)
+    measured_rate = _rate(videos[0].get("avg_frame_rate") or videos[0].get("r_frame_rate")) if videos else None
     starts = [float(s.get("start_time") or 0) for s in videos + audios]
     ends = []
     for stream in videos + audios:
@@ -40,15 +55,23 @@ def verify_output(path: str | Path, *, expected_duration: float | None = None,
                     re.findall(r"black_start:([0-9.]+) black_end:([0-9.]+)", black.stderr)]
     silence_events = [{"start": float(a), "end": float(b)} for a, b in
                       re.findall(r"silence_start:([0-9.]+).*?silence_end:([0-9.]+)", silence.stderr, re.S)]
+    if expected_frame_count is None and expected_duration is not None and expected_frame_rate is not None:
+        expected_frame_count = round(expected_duration * expected_frame_rate)
     checks = {
         "has_video": bool(videos), "has_audio": bool(audios),
         "duration_matches_expected": expected_duration is None or abs(fmt_duration - expected_duration) <= max(0.05, av_sync_tolerance),
+        "frame_count_matches_expected": expected_frame_count is None or abs(frame_count - expected_frame_count) <= 1,
+        "frame_rate_matches_expected": expected_frame_rate is None or (
+            measured_rate is not None and abs(measured_rate - expected_frame_rate) <= 0.01),
         "av_start_sync_within_tolerance": av_start_delta is None or av_start_delta <= av_sync_tolerance,
         "av_end_sync_within_tolerance": av_end_delta is None or av_end_delta <= av_sync_tolerance,
+        "black_frames_measured": isinstance(black_events, list),
+        "silence_measured": isinstance(silence_events, list),
     }
     return {
         "path": str(target), "size_bytes": target.stat().st_size,
         "duration_seconds": fmt_duration, "frame_count": frame_count,
+        "frame_rate": measured_rate,
         "streams": [{"index": s.get("index"), "codec_type": s.get("codec_type"),
                      "codec_name": s.get("codec_name"), "width": s.get("width"),
                      "height": s.get("height"), "sample_rate": s.get("sample_rate"),
@@ -58,5 +81,5 @@ def verify_output(path: str | Path, *, expected_duration: float | None = None,
                     "tolerance_seconds": av_sync_tolerance},
         "black_frame_intervals": black_events, "silence_intervals": silence_events,
         "checks": checks, "passed": all(checks.values()),
-        "note": "Black-frame and silence intervals are reported, not automatically failed: either may be intentional editorial content.",
+        "note": "Black-frame and silence intervals are measured and reported, not automatically failed: either may be intentional editorial content.",
     }

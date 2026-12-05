@@ -147,9 +147,10 @@ def edl_11():
     doc["clips"][0]["transform"] = {"crop": {"x": 0.1, "y": 0.1, "width": 0.8, "height": 0.8}, "zoom": 1.2, "position": {"x": 0.5, "y": 0.5}}
     doc["clips"][0]["audio"] = {"gain_db": -3, "fade_in_seconds": 0.5, "fade_out_seconds": 0.5, "replace_source_id": "music", "replace_source_in_seconds": 2}
     doc["clips"][0]["regions"] = [{"operation": "inpaint", "x": 0.2, "y": 0.2, "width": 0.1, "height": 0.1, "start_seconds": 0, "end_seconds": 1}]
-    doc["clips"][0]["text"] = {"content": "Chapter one"}
+    doc["clips"][0]["text"] = {"content": "Chapter one", "font_file": "fonts/test.ttf"}
+    doc["clips"][1]["timeline_start_seconds"] = 2.5
     doc["transitions"] = [{"id": "T1", "type": "dissolve", "from_clip_id": "C01", "to_clip_id": "C02", "duration_seconds": 0.5}]
-    doc["title_clips"] = [{"id": "TITLE1", "timeline_start_seconds": 0, "duration_seconds": 2, "text": "Opening"}]
+    doc["title_clips"] = [{"id": "TITLE1", "timeline_start_seconds": 0, "duration_seconds": 2, "text": "Opening", "style": {"font_file": "fonts/test.ttf"}}]
     return doc
 
 
@@ -164,7 +165,7 @@ def test_edl_11_accepts_all_declared_editorial_features():
 def test_edl_11_validates_transition_references_and_duration():
     doc = edl_11()
     doc["transitions"][0]["to_clip_id"] = "missing"
-    doc["transitions"][0]["duration_seconds"] = 0
+    doc["transitions"][0]["duration_seconds"] = -0.1
     found = codes(doc)
     assert "INVALID_TRANSITION_CLIPS" in found
     assert "INVALID_TRANSITION_DURATION" in found
@@ -211,7 +212,7 @@ def test_edl_11_validates_inpaint_and_delogo_regions():
 
 def test_edl_11_validates_text_and_title_clips():
     doc = edl_11()
-    doc["clips"][0]["text"] = {"content": " "}
+    doc["clips"][0]["text"] = {"content": " ", "font_file": "fonts/test.ttf"}
     doc["title_clips"][0]["duration_seconds"] = -1
     found = codes(doc)
     assert "INVALID_TITLE_TEXT" in found
@@ -228,3 +229,31 @@ def test_edl_11_schema_accepts_all_features_and_rejects_bad_values():
     bad["clips"][0]["speed"] = -1
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(bad, schema)
+
+
+
+def test_edl_11_accepts_zero_length_transition_as_hard_cut():
+    doc = edl_11()
+    doc["transitions"][0]["duration_seconds"] = 0
+    doc["clips"][1]["timeline_start_seconds"] = 3
+    assert "INVALID_TRANSITION_DURATION" not in codes(doc)
+
+
+def test_edl_11_validates_transform_keyframes_and_rotation():
+    doc = edl_11()
+    doc["clips"][0]["transform"]["rotation_degrees"] = 12
+    doc["clips"][0]["transform"]["keyframes"] = [
+        {"time_seconds": 0, "zoom": 1.0, "position": {"x": 0, "y": 0}, "rotation_degrees": 0},
+        {"time_seconds": 2, "zoom": 1.5, "position": {"x": 0.1, "y": -0.1}, "rotation_degrees": 20},
+    ]
+    assert "INVALID_TRANSFORM_KEYFRAME_TIME" not in codes(doc)
+    doc["clips"][0]["transform"]["keyframes"][1]["time_seconds"] = -1
+    assert "INVALID_TRANSFORM_KEYFRAME_TIME" in codes(doc)
+
+
+def test_edl_11_requires_explicit_font_file_for_text_and_titles():
+    doc = edl_11()
+    del doc["clips"][0]["text"]["font_file"]
+    del doc["title_clips"][0]["style"]["font_file"]
+    found = codes(doc)
+    assert "INVALID_TITLE_TEXT" in found
