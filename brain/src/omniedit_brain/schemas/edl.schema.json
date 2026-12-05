@@ -299,6 +299,38 @@
                     },
                     "rotation_degrees": {
                       "type": "number"
+                    },
+                    "crop": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "additionalProperties": false
@@ -394,9 +426,6 @@
               "content": {
                 "type": "string",
                 "minLength": 1
-              },
-              "font_family": {
-                "type": "string"
               },
               "font_size": {
                 "type": "number",

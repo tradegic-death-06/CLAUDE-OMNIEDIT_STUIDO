@@ -136,12 +136,14 @@ def _validate_transform(value: Any) -> dict[str, Any] | None:
         normalized = []
         last = -1.0
         for frame in frames:
-            if not isinstance(frame, dict) or set(frame) - {"time_seconds", "zoom", "position", "rotation_degrees"}:
+            if not isinstance(frame, dict) or set(frame) - {"time_seconds", "zoom", "position", "rotation_degrees", "crop"}:
                 raise PlanError("transform keyframe contains unsupported fields")
             t = _number(frame.get("time_seconds"), "transform keyframe time")
             if t < 0 or t <= last:
                 raise PlanError("transform keyframe times must be strictly increasing")
             item = {"time_seconds": t}
+            if "crop" in frame:
+                item["crop"] = _validate_rect(frame["crop"], "keyframe.crop")
             if "zoom" in frame:
                 item["zoom"] = _number(frame["zoom"], "keyframe.zoom")
                 if item["zoom"] <= 0:
