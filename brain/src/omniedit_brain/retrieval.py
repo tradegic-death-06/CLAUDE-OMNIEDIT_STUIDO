@@ -11,6 +11,7 @@ import math
 import os
 import re
 import hashlib
+import heapq
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -210,6 +211,11 @@ def _load_index(root: Path, entries: list[Any], fingerprint: str,
             # Cache persistence is optional: read-only or unavailable storage must
             # never prevent a fresh in-memory index from being used.
             pass
+    # Keep at most one in-process index per repository root. Repeated edits must
+    # not accumulate stale 20k-document indexes in long-running processes.
+    for old_key in tuple(_INDEX_CACHE):
+        if old_key[0] == str(root) and old_key != key:
+            _INDEX_CACHE.pop(old_key, None)
     _INDEX_CACHE[key] = index
     return index
 
@@ -268,5 +274,7 @@ def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
         ranked.append({"name": doc["name"], "path": doc["path"],
                        "description": doc["description"], "score": round(score, 6),
                        "matched_terms": matched, "sections": doc["headings"][:12]})
-    ranked.sort(key=lambda item: (-item["score"], item["name"], item["path"]))
-    return ranked[:top_k]
+    return heapq.nsmallest(
+        top_k, ranked,
+        key=lambda item: (-item["score"], item["name"], item["path"]),
+    )

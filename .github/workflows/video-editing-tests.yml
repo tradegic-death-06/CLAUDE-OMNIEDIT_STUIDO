@@ -51,6 +51,7 @@ jobs:
       - run: python -m pytest -q common/tests
       - run: python -m pytest -q media/tests
       - run: python -m pytest -q brain/tests
+      - run: OMNIEDIT_RUN_RETRIEVAL_BENCHMARK=1 python -m pytest -q -s brain/tests/test_retrieval.py -k 20000_skill_warm_query_latency_and_memory_benchmark
       - run: python -m compileall -q render/src
       - run: python -m pytest -q render/tests
       - run: python -m pytest -q tools/test_render_worker.py
