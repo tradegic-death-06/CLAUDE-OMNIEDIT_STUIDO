@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+import pytest
 from pathlib import Path
 
 from omniedit_brain.edl import summarize_edl, validate_edl
@@ -136,3 +137,94 @@ def test_summary_does_not_crash_on_invalid_unhashable_track():
     summary = summarize_edl(doc)
     assert summary["valid"] is False
     assert summary["issue_count"] > 0
+
+
+def edl_11():
+    doc = copy.deepcopy(EXAMPLE)
+    doc["schema_version"] = "1.1"
+    doc["sources"].append({"id": "music", "uri": "media/music.wav", "duration_seconds": 60, "media_type": "audio"})
+    doc["clips"][0]["speed"] = 1.25
+    doc["clips"][0]["transform"] = {"crop": {"x": 0.1, "y": 0.1, "width": 0.8, "height": 0.8}, "zoom": 1.2, "position": {"x": 0.5, "y": 0.5}}
+    doc["clips"][0]["audio"] = {"gain_db": -3, "fade_in_seconds": 0.5, "fade_out_seconds": 0.5, "replace_source_id": "music", "replace_source_in_seconds": 2}
+    doc["clips"][0]["regions"] = [{"operation": "inpaint", "x": 0.2, "y": 0.2, "width": 0.1, "height": 0.1, "start_seconds": 0, "end_seconds": 1}]
+    doc["clips"][0]["text"] = {"content": "Chapter one"}
+    doc["transitions"] = [{"id": "T1", "type": "dissolve", "from_clip_id": "C01", "to_clip_id": "C02", "duration_seconds": 0.5}]
+    doc["title_clips"] = [{"id": "TITLE1", "timeline_start_seconds": 0, "duration_seconds": 2, "text": "Opening"}]
+    return doc
+
+
+def test_edl_10_remains_backward_compatible():
+    assert validate_edl(EXAMPLE) == []
+
+
+def test_edl_11_accepts_all_declared_editorial_features():
+    assert validate_edl(edl_11()) == []
+
+
+def test_edl_11_validates_transition_references_and_duration():
+    doc = edl_11()
+    doc["transitions"][0]["to_clip_id"] = "missing"
+    doc["transitions"][0]["duration_seconds"] = 0
+    found = codes(doc)
+    assert "INVALID_TRANSITION_CLIPS" in found
+    assert "INVALID_TRANSITION_DURATION" in found
+
+
+def test_edl_11_validates_constant_speed_and_speed_ramps():
+    doc = edl_11()
+    doc["clips"][0]["speed"] = 0
+    assert "INVALID_SPEED" in codes(doc)
+    doc = edl_11()
+    doc["clips"][0]["speed"] = {"mode": "ramp", "keyframes": [
+        {"time_seconds": 1, "speed": 1}, {"time_seconds": 0.5, "speed": 2}]}
+    assert "INVALID_SPEED_KEYFRAME_TIME" in codes(doc)
+
+
+def test_edl_11_validates_crop_zoom_and_position():
+    doc = edl_11()
+    doc["clips"][0]["transform"]["crop"] = {"x": 0.8, "y": 0, "width": 0.4, "height": 1}
+    doc["clips"][0]["transform"]["zoom"] = 0
+    doc["clips"][0]["transform"]["position"] = {"x": "left", "y": 0}
+    found = codes(doc)
+    assert "INVALID_CROP" in found
+    assert "INVALID_ZOOM" in found
+    assert "INVALID_POSITION" in found
+
+
+def test_edl_11_validates_audio_gain_fades_and_replacement():
+    doc = edl_11()
+    doc["clips"][0]["audio"] = {"gain_db": 40, "fade_in_seconds": 5, "fade_out_seconds": 5,
+                                 "replace_source_id": "not-audio"}
+    found = codes(doc)
+    assert "INVALID_AUDIO_GAIN" in found
+    assert "INVALID_AUDIO_FADES" in found
+    assert "INVALID_AUDIO_REPLACEMENT" in found
+
+
+def test_edl_11_validates_inpaint_and_delogo_regions():
+    doc = edl_11()
+    doc["clips"][0]["regions"] = [{"operation": "crop", "x": 0.9, "y": 0.9, "width": 0.5, "height": 0.5}]
+    found = codes(doc)
+    assert "INVALID_REGION_OPERATION" in found
+    assert "INVALID_REGION_BOUNDS" in found
+
+
+def test_edl_11_validates_text_and_title_clips():
+    doc = edl_11()
+    doc["clips"][0]["text"] = {"content": " "}
+    doc["title_clips"][0]["duration_seconds"] = -1
+    found = codes(doc)
+    assert "INVALID_TITLE_TEXT" in found
+    assert "INVALID_TITLE_TIMING" in found
+
+
+def test_edl_11_schema_accepts_all_features_and_rejects_bad_values():
+    import jsonschema
+    schema_path = Path(__file__).parents[1] / "src" / "omniedit_brain" / "schemas" / "edl.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    jsonschema.Draft202012Validator.check_schema(schema)
+    jsonschema.validate(edl_11(), schema)
+    bad = edl_11()
+    bad["clips"][0]["speed"] = -1
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(bad, schema)
