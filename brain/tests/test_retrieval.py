@@ -75,10 +75,11 @@ def test_persistent_index_cache_and_catalog_invalidation(tmp_path):
     first = search_skills("J-cut incoming audio", root=tmp_path)
     cache = tmp_path / ".omniedit-cache" / "retrieval-index-v1.json"
     assert cache.is_file()
-    # Warm process queries use the cached postings, not the skill files.
+    # Removing a referenced skill changes the fingerprint even if the catalog
+    # remains byte-for-byte unchanged.
     (tmp_path / "video-editing" / "j-cut-l-cut" / "SKILL.md").unlink()
     second = search_skills("J-cut incoming audio", root=tmp_path)
-    assert first == second
+    assert second == []
     # A catalog metadata change invalidates both catalog and retrieval indexes.
     catalog = json.loads((tmp_path / "skill-catalog.json").read_text(encoding="utf-8"))
     catalog["skills"] = catalog["skills"][1:]

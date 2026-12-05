@@ -85,12 +85,18 @@ def _catalog(root: Path) -> tuple[list[Any], str]:
             continue
         relative = entry.get("path")
         digest.update(f"path:{relative!r}\n".encode("utf-8", errors="backslashreplace"))
-        skill_path = _safe_skill_path(root, relative)
-        if skill_path is None:
+        if (not isinstance(relative, str) or not relative.strip()
+                or "\\x00" in relative or "\\\\" in relative):
+            digest.update(b"missing-or-unsafe\n")
+            continue
+        relative_path = Path(relative)
+        if relative_path.is_absolute() or ".." in relative_path.parts:
             digest.update(b"missing-or-unsafe\n")
             continue
         try:
-            skill_stat = skill_path.stat()
+            # stat() follows symlinks; full root-containment validation is done
+            # when a disk cache is loaded and whenever a new index is built.
+            skill_stat = (root / relative_path / "SKILL.md").stat()
             digest.update(f"stat:{skill_stat.st_size}:{skill_stat.st_mtime_ns}\n".encode())
         except OSError:
             digest.update(b"unstatable\n")
@@ -179,10 +185,9 @@ def _load_index(root: Path, entries: list[Any], fingerprint: str,
                 max_document_bytes: int, *, rebuild: bool = False) -> dict[str, Any]:
     key = (str(root), fingerprint)
     if not rebuild and key in _INDEX_CACHE:
-        cached_memory = _INDEX_CACHE[key]
-        if _valid_cached_index(root, entries, cached_memory):
-            return cached_memory
-        _INDEX_CACHE.pop(key, None)
+        # This object was built or disk-validated in this process. Per-file
+        # stat fingerprints below invalidate it when any referenced skill changes.
+        return _INDEX_CACHE[key]
     cache_path = root / ".omniedit-cache" / CACHE_NAME
     index = None
     if not rebuild:
