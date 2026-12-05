@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from omniedit_brain.retrieval import search_skills
+from omniedit_brain.retrieval import search_skills, clear_index_cache
 
 
 def make_repo(root: Path):
@@ -116,3 +116,81 @@ def test_5000_skill_synthetic_retrieval_index_benchmark(tmp_path):
     # The warm path must reuse the process index; avoid fragile absolute timing
     # assertions across hosted CI hardware.
     assert warm_seconds < cold_seconds
+
+
+
+def test_skill_file_edit_invalidates_cache_without_catalog_change(tmp_path):
+    make_repo(tmp_path)
+    clear_index_cache()
+    first = search_skills("distinctive phrase", root=tmp_path)
+    assert first == []
+    skill = tmp_path / "video-editing" / "story-structure" / "SKILL.md"
+    skill.write_text(
+        "---\\nname: story-structure\\ndescription: distinctive phrase refresh marker\\n---\\n# Updated content\\n",
+        encoding="utf-8",
+    )
+    # Deliberately do not touch skill-catalog.json.
+    clear_index_cache()
+    refreshed = search_skills("distinctive phrase", root=tmp_path)
+    assert refreshed and refreshed[0]["name"] == "story-structure"
+
+
+def test_poisoned_persistent_cache_path_is_rejected_and_rebuilt(tmp_path):
+    make_repo(tmp_path)
+    clear_index_cache()
+    expected = search_skills("J-cut incoming audio", root=tmp_path)
+    cache = tmp_path / ".omniedit-cache" / "retrieval-index-v1.json"
+    payload = json.loads(cache.read_text(encoding="utf-8"))
+    payload["documents"][0]["path"] = "../outside-skill"
+    cache.write_text(json.dumps(payload), encoding="utf-8")
+    clear_index_cache()
+    rebuilt = search_skills("J-cut incoming audio", root=tmp_path)
+    assert rebuilt == expected
+    repaired = json.loads(cache.read_text(encoding="utf-8"))
+    assert repaired["documents"][0]["path"] == "video-editing/j-cut-l-cut"
+
+
+def test_corrupt_persistent_cache_is_rejected_and_rebuilt(tmp_path):
+    make_repo(tmp_path)
+    clear_index_cache()
+    expected = search_skills("J-cut incoming audio", root=tmp_path)
+    cache = tmp_path / ".omniedit-cache" / "retrieval-index-v1.json"
+    cache.write_text("{not valid json", encoding="utf-8")
+    clear_index_cache()
+    assert search_skills("J-cut incoming audio", root=tmp_path) == expected
+    json.loads(cache.read_text(encoding="utf-8"))
+
+
+def test_cached_symlink_escape_is_rejected_and_rebuilt(tmp_path):
+    make_repo(tmp_path)
+    clear_index_cache()
+    expected = search_skills("J-cut incoming audio", root=tmp_path)
+    outside = tmp_path.parent / "outside-cache-skill"
+    outside.mkdir()
+    (outside / "SKILL.md").write_text("# outside", encoding="utf-8")
+    link = tmp_path / "video-editing" / "linked-skill"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks unavailable on this platform")
+    cache = tmp_path / ".omniedit-cache" / "retrieval-index-v1.json"
+    payload = json.loads(cache.read_text(encoding="utf-8"))
+    payload["documents"][0]["path"] = "video-editing/linked-skill"
+    cache.write_text(json.dumps(payload), encoding="utf-8")
+    clear_index_cache()
+    assert search_skills("J-cut incoming audio", root=tmp_path) == expected
+
+
+def test_read_only_cache_write_failure_does_not_break_retrieval(tmp_path, monkeypatch):
+    import omniedit_brain.retrieval as retrieval
+    make_repo(tmp_path)
+    clear_index_cache()
+    original_replace = retrieval.os.replace
+
+    def deny_replace(*args, **kwargs):
+        raise PermissionError("read-only cache")
+
+    monkeypatch.setattr(retrieval.os, "replace", deny_replace)
+    results = search_skills("J-cut incoming audio", root=tmp_path)
+    assert results and results[0]["name"] == "j-cut-l-cut"
+    monkeypatch.setattr(retrieval.os, "replace", original_replace)

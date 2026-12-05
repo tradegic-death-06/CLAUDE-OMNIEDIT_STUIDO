@@ -11,6 +11,7 @@ import json
 import math
 import os
 import re
+import hashlib
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -18,7 +19,7 @@ from typing import Any
 TOKEN_RE = re.compile(r"[a-z0-9]+(?:[-'][a-z0-9]+)*", re.IGNORECASE)
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", re.DOTALL)
 CACHE_NAME = "retrieval-index-v1.json"
-_INDEX_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+_INDEX_CACHE: dict[tuple[str, str], dict[str, Any]] = {}
 _CATALOG_CACHE: dict[str, tuple[tuple[int, int], list[Any]]] = {}
 
 
@@ -40,34 +41,64 @@ def _frontmatter(text: str) -> tuple[dict[str, str], str]:
 
 
 def _safe_skill_path(root: Path, relative: str) -> Path | None:
+    """Resolve a catalog/cache path while rejecting traversal and symlink escapes."""
     if not isinstance(relative, str) or not relative.strip():
         return None
+    if "\x00" in relative or "\\" in relative:
+        return None
+    relative_path = Path(relative)
+    if relative_path.is_absolute() or ".." in relative_path.parts:
+        return None
     base = root.resolve()
-    candidate = (base / relative / "SKILL.md").resolve()
-    if not candidate.is_relative_to(base) or not candidate.is_file():
+    try:
+        candidate = (base / relative_path / "SKILL.md").resolve(strict=True)
+        candidate.relative_to(base)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    if not candidate.is_file():
         return None
     return candidate
 
 
-def _catalog(root: Path) -> tuple[list[Any], tuple[int, int]]:
+def _catalog(root: Path) -> tuple[list[Any], str]:
+    """Load catalog metadata and fingerprint every referenced SKILL.md stat."""
     path = root / "skill-catalog.json"
     try:
         stat = path.stat()
-        fingerprint = (stat.st_mtime_ns, stat.st_size)
+        catalog_stat = (stat.st_mtime_ns, stat.st_size)
         cached = _CATALOG_CACHE.get(str(root))
-        if cached is not None and cached[0] == fingerprint:
-            return cached[1], fingerprint
-        value = json.loads(path.read_text(encoding="utf-8"))
+        if cached is not None and cached[0] == catalog_stat:
+            entries = cached[1]
+        else:
+            value = json.loads(path.read_text(encoding="utf-8"))
+            entries = value.get("skills") if isinstance(value, dict) else None
+            if not isinstance(entries, list):
+                raise ValueError("skill-catalog.json must contain a skills array")
+            _CATALOG_CACHE[str(root)] = (catalog_stat, entries)
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"cannot read skill catalog at {path}: {exc}") from exc
-    entries = value.get("skills") if isinstance(value, dict) else None
-    if not isinstance(entries, list):
-        raise ValueError("skill-catalog.json must contain a skills array")
-    _CATALOG_CACHE[str(root)] = (fingerprint, entries)
-    return entries, fingerprint
+
+    digest = hashlib.sha256()
+    digest.update(f"catalog:{catalog_stat[0]}:{catalog_stat[1]}\n".encode())
+    for entry in entries:
+        if not isinstance(entry, dict):
+            digest.update(b"invalid-entry\n")
+            continue
+        relative = entry.get("path")
+        digest.update(f"path:{relative!r}\n".encode("utf-8", errors="backslashreplace"))
+        skill_path = _safe_skill_path(root, relative)
+        if skill_path is None:
+            digest.update(b"missing-or-unsafe\n")
+            continue
+        try:
+            skill_stat = skill_path.stat()
+            digest.update(f"stat:{skill_stat.st_size}:{skill_stat.st_mtime_ns}\n".encode())
+        except OSError:
+            digest.update(b"unstatable\n")
+    return entries, digest.hexdigest()
 
 
-def _build_index(root: Path, entries: list[Any], fingerprint: tuple[int, int],
+def _build_index(root: Path, entries: list[Any], fingerprint: str,
                  max_document_bytes: int) -> dict[str, Any]:
     docs: list[dict[str, Any]] = []
     postings: dict[str, list[list[int]]] = {}
@@ -102,25 +133,67 @@ def _build_index(root: Path, entries: list[Any], fingerprint: tuple[int, int],
             postings.setdefault(term, []).append([doc_id, frequency])
             document_frequency[term] += 1
     return {
-        "version": 1, "catalog_fingerprint": list(fingerprint), "documents": docs,
+        "version": 1, "catalog_fingerprint": fingerprint, "documents": docs,
         "postings": postings, "document_frequency": dict(document_frequency),
         "average_length": (sum(d["length"] for d in docs) / len(docs)) if docs else 1.0,
     }
 
 
-def _load_index(root: Path, entries: list[Any], fingerprint: tuple[int, int],
+def _valid_cached_index(root: Path, entries: list[Any], cached: Any) -> bool:
+    """Validate cache shape and re-check every cached document path before use."""
+    if not isinstance(cached, dict) or cached.get("version") != 1:
+        return False
+    docs = cached.get("documents")
+    postings = cached.get("postings")
+    dfs = cached.get("document_frequency")
+    if not isinstance(docs, list) or not isinstance(postings, dict) or not isinstance(dfs, dict):
+        return False
+    allowed = {
+        entry.get("path") for entry in entries
+        if isinstance(entry, dict) and _safe_skill_path(root, entry.get("path")) is not None
+    }
+    for doc in docs:
+        if not isinstance(doc, dict):
+            return False
+        relative = doc.get("path")
+        if (not isinstance(relative, str) or relative not in allowed
+                or _safe_skill_path(root, relative) is None):
+            return False
+    for term, rows in postings.items():
+        if not isinstance(term, str) or not isinstance(rows, list):
+            return False
+        for row in rows:
+            if (not isinstance(row, list) or len(row) != 2
+                    or isinstance(row[0], bool) or not isinstance(row[0], int)
+                    or row[0] < 0 or row[0] >= len(docs)
+                    or isinstance(row[1], bool) or not isinstance(row[1], int) or row[1] < 1):
+                return False
+    if any(not isinstance(term, str) or isinstance(count, bool)
+           or not isinstance(count, int) or count < 0 or count > len(docs)
+           for term, count in dfs.items()):
+        return False
+    average = cached.get("average_length")
+    return isinstance(average, (int, float)) and not isinstance(average, bool) and math.isfinite(average) and average > 0
+
+
+def _load_index(root: Path, entries: list[Any], fingerprint: str,
                 max_document_bytes: int, *, rebuild: bool = False) -> dict[str, Any]:
-    key = (str(root), fingerprint[0], fingerprint[1])
+    key = (str(root), fingerprint)
     if not rebuild and key in _INDEX_CACHE:
-        return _INDEX_CACHE[key]
+        cached_memory = _INDEX_CACHE[key]
+        if _valid_cached_index(root, entries, cached_memory):
+            return cached_memory
+        _INDEX_CACHE.pop(key, None)
     cache_path = root / ".omniedit-cache" / CACHE_NAME
     index = None
     if not rebuild:
         try:
             cached = json.loads(cache_path.read_text(encoding="utf-8"))
-            if cached.get("version") == 1 and cached.get("catalog_fingerprint") == list(fingerprint):
+            if (isinstance(cached, dict)
+                    and cached.get("catalog_fingerprint") == fingerprint
+                    and _valid_cached_index(root, entries, cached)):
                 index = cached
-        except (OSError, UnicodeError, json.JSONDecodeError, AttributeError):
+        except (OSError, UnicodeError, json.JSONDecodeError, AttributeError, TypeError):
             pass
     if index is None:
         index = _build_index(root, entries, fingerprint, max_document_bytes)
@@ -130,7 +203,8 @@ def _load_index(root: Path, entries: list[Any], fingerprint: tuple[int, int],
             temporary.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             os.replace(temporary, cache_path)
         except OSError:
-            # Retrieval remains functional when the cache directory is read-only.
+            # Cache persistence is optional: read-only or unavailable storage must
+            # never prevent a fresh in-memory index from being used.
             pass
     _INDEX_CACHE[key] = index
     return index
@@ -147,9 +221,9 @@ def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
                   rebuild_index: bool = False) -> list[dict[str, Any]]:
     """Return BM25-ranked matches using a persistent inverted-index cache.
 
-    Warm-query work is proportional to postings for query terms rather than to the
-    full catalog size. The cache is invalidated by catalog mtime/size; maintainers
-    must update the catalog when a skill's searchable content changes.
+    The fingerprint includes size and mtime_ns for every catalogued SKILL.md, so
+    editing a skill invalidates the persistent and process-local index even when the
+    catalog itself is unchanged. Cache writes are optional and read-only-safe.
     """
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query must be non-empty text")
