@@ -1,0 +1,31 @@
+name: Validate community data contributions
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-community:
+    if: github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+      - name: Fetch pull-request ref without checking out or executing it
+        run: |
+          git fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          FETCHED_HEAD="$(git rev-parse FETCH_HEAD)"
+          test "$FETCHED_HEAD" = "$HEAD_SHA"
+      - name: Validate changed community data using trusted base tooling
+        run: python tools/validate_community.py --base "$BASE_SHA" --head FETCH_HEAD
