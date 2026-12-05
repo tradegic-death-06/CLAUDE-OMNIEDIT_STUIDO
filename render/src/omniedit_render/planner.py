@@ -223,6 +223,12 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
         if source["id"] in source_map:
             raise PlanError(f"Duplicate source id: {source['id']}")
         source_map[source["id"]] = {**source, "resolved_uri": _safe_file(source.get("uri"), "source.uri")}
+    if version == "1.0":
+        for clip in clips:
+            if isinstance(clip, dict) and set(clip) & {"speed", "transform", "audio", "regions", "text"}:
+                raise PlanError("EDL 1.0 cannot contain EDL 1.1 clip operations")
+        if edl.get("transitions") or edl.get("title_clips"):
+            raise PlanError("EDL 1.0 cannot contain transitions or title clips")
     transitions = edl.get("transitions", []) if version == "1.1" else []
     if not isinstance(transitions, list):
         raise PlanError("transitions must be an array")
@@ -241,6 +247,8 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
             raise PlanError(f"Unsupported transition type: {kind}")
         if duration < 0:
             raise PlanError("transition duration cannot be negative")
+        if kind == "match_cut" and duration != 0:
+            raise PlanError("match_cut is a zero-duration hard cut")
         key = (left, right)
         if key in transition_map:
             raise PlanError("Duplicate transition for the same clip pair")
@@ -282,6 +290,8 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
                       "speed": 1.0, "duration_seconds": src_out - src_in}]
         duration = sum(item["duration_seconds"] for item in segments)
         transform = _validate_transform(clip.get("transform")) if version == "1.1" else None
+        if transform and any(frame["time_seconds"] > duration for frame in transform.get("keyframes", [])):
+            raise PlanError(f"Clip {clip_id} has transform keyframes beyond its rendered duration")
         audio = clip.get("audio") if version == "1.1" else None
         if audio is not None:
             if not isinstance(audio, dict) or set(audio) - _AUDIO_KEYS:
@@ -385,7 +395,7 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
                      and planned[0]["speed_segments"][0]["speed"] == 1
                      and not planned[0]["transform"] and not planned[0]["regions"]
                      and not planned[0]["text"] and not planned[0]["audio"]
-                     and not titles else "transcode",
+                     and not titles and planned[0]["source_out_seconds"] == source_map[planned[0]["source_id"]].get("duration_seconds") else "transcode",
         "limitations": ["Separate audio tracks, stills and graphic compositing remain rejected."],
     }
 

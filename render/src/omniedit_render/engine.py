@@ -140,6 +140,8 @@ def _clip_filters(plan: dict[str, Any], clip: dict[str, Any], index: int,
     audio_path = replacement or source
     audio_idx = input_index[audio_path]
     audio_streams = probe_data[audio_path].get("streams", [])
+    if replacement and not any(item.get("codec_type") == "audio" for item in audio_streams):
+        raise PlanError(f"Replacement audio source has no audio stream: {audio_path}")
     has_audio = bool(replacement) or has_audio
     video_labels, audio_labels = [], []
     for segment_index, segment in enumerate(clip["speed_segments"]):
@@ -161,7 +163,8 @@ def _clip_filters(plan: dict[str, Any], clip: dict[str, Any], index: int,
                     segment["source_start"] - clip["source_in_seconds"])
                 audio_end = audio_start + (segment["source_end"] - segment["source_start"])
             afilters = [f"atrim=start={_ff_expr(audio_start)}:end={_ff_expr(audio_end)}",
-                        "asetpts=PTS-STARTPTS", _atempo(segment["speed"])]
+                        "asetpts=PTS-STARTPTS", _atempo(segment["speed"]),
+                        "apad", f"atrim=duration={_ff_expr(segment['duration_seconds'])}"]
             graph.append(f"[{audio_idx}:a:0]" + ",".join(afilters) + f"[{alabel}]")
         else:
             graph.append(f"anullsrc=r=48000:cl=stereo:d={_ff_expr(segment['duration_seconds'])}[{alabel}]")
