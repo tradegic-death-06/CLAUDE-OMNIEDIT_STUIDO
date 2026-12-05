@@ -154,7 +154,7 @@ def _clip_filters(plan: dict[str, Any], clip: dict[str, Any], index: int,
             f"setpts=(PTS-STARTPTS)/{_ff_expr(segment['speed'])}",
             f"scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos",
             f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2",
-            f"fps={_ff_expr(plan['frame_rate'])}", "setsar=1",
+            "setsar=1",
         ]
         graph.append(f"[{source_idx}:v:0]" + ",".join(vfilters) + f"[{vlabel}]")
         if has_audio:
@@ -180,6 +180,9 @@ def _clip_filters(plan: dict[str, Any], clip: dict[str, Any], index: int,
         vout, aout = f"vclip{index}", f"aclip{index}"
         graph.append("".join(v + a for v, a in zip(video_labels, audio_labels))
                      + f"concat=n={len(video_labels)}:v=1:a=1[{vout}][{aout}]")
+    fps_label = f"vclipfps{index}"
+    graph.append(f"[{vout}]fps={_ff_expr(plan['frame_rate'])}[{fps_label}]")
+    vout = fps_label
     vfilters = _transform_filters(clip.get("transform"), width=width, height=height)
     vfilters += _region_filters(clip.get("regions", []), width=width, height=height)
     text_spec = clip.get("text")
