@@ -308,6 +308,8 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
         else:
             audio = {}
         replacement_id = audio.get("replace_source_id")
+        if replacement_id is None and "replace_source_in_seconds" in audio:
+            raise PlanError("replace_source_in_seconds requires replace_source_id")
         replacement = None
         if replacement_id is not None:
             replacement_source = source_map.get(replacement_id)
@@ -373,25 +375,34 @@ def compile_render_plan(edl: dict[str, Any], *, output: str) -> dict[str, Any]:
             titles.append({"id": title["id"], "start_seconds": start,
                            "duration_seconds": duration, **text})
     final_duration = max(c["timeline_start_seconds"] + c["duration_seconds"] for c in planned)
+    if any(title["start_seconds"] + title["duration_seconds"] > final_duration + 1e-6 for title in titles):
+        raise PlanError("Title clips cannot extend beyond the rendered picture timeline")
     declared_timeline = edl.get("timeline_duration_seconds")
     if declared_timeline is not None and abs(_number(declared_timeline, "timeline_duration_seconds") - final_duration) > 1.0 / fps:
         raise PlanError("timeline_duration_seconds does not match the rendered timeline")
     options = edl.get("render_options", {})
     if not isinstance(options, dict) or set(options) - {"video_crf", "video_preset", "audio_bitrate", "max_output_size_bytes"}:
         raise PlanError("render_options contains unsupported fields")
-    crf = int(_number(options.get("video_crf", 16), "render_options.video_crf"))
-    if crf < 0 or crf > 23:
-        raise PlanError("video_crf must be in range 0..23 (lower is higher quality)")
-    max_size = int(_number(options.get("max_output_size_bytes", 29_000_000), "max_output_size_bytes"))
-    if max_size < 1024:
-        raise PlanError("max_output_size_bytes must be at least 1024")
+    crf_value = _number(options.get("video_crf", 16), "render_options.video_crf")
+    max_size_value = _number(options.get("max_output_size_bytes", 29_000_000), "max_output_size_bytes")
+    if not crf_value.is_integer() or not 0 <= crf_value <= 23:
+        raise PlanError("video_crf must be an integer in range 0..23 (lower is higher quality)")
+    if not max_size_value.is_integer() or max_size_value < 1024:
+        raise PlanError("max_output_size_bytes must be an integer of at least 1024")
+    crf, max_size = int(crf_value), int(max_size_value)
+    preset = options.get("video_preset", "slow")
+    if preset not in {"ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow", "placebo"}:
+        raise PlanError("video_preset is not a supported libx264 preset")
+    bitrate = options.get("audio_bitrate", "320k")
+    if not isinstance(bitrate, str) or not bitrate.endswith("k") or not bitrate[:-1].isdigit():
+        raise PlanError("audio_bitrate must be an integer kilobit rate such as 192k or 320k")
     return {
         "plan_version": "2.0", "output": str(Path(output).expanduser().resolve()),
         "frame_rate": fps, "duration_seconds": final_duration, "clips": planned,
         "transitions": transition_map, "title_clips": titles,
         "source_paths": list(dict.fromkeys(source_paths)),
-        "video_crf": crf, "video_preset": options.get("video_preset", "slow"),
-        "audio_bitrate": options.get("audio_bitrate", "320k"),
+        "video_crf": crf, "video_preset": preset,
+        "audio_bitrate": bitrate,
         "max_output_size_bytes": max_size,
         "operation": "stream_copy" if len(planned) == 1 and planned[0]["source_in_seconds"] == 0
                      and planned[0]["speed_segments"][0]["speed"] == 1

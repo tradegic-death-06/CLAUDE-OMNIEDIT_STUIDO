@@ -221,6 +221,18 @@ class LocalBackend:
         target = ensure_new_output(output, plan["source_paths"])
         if plan["operation"] == "stream_copy":
             clip = plan["clips"][0]
+            metadata = _probe(clip["source"])
+            video_stream = next((item for item in metadata.get("streams", []) if item.get("codec_type") == "video"), {})
+            rate_text = video_stream.get("avg_frame_rate") or video_stream.get("r_frame_rate") or "0/0"
+            try:
+                from fractions import Fraction
+                source_rate = float(Fraction(rate_text))
+            except (ValueError, ZeroDivisionError, OverflowError):
+                source_rate = 0.0
+            if source_rate <= 0 or abs(source_rate - plan["frame_rate"]) > 0.01:
+                plan["operation"] = "transcode"
+        if plan["operation"] == "stream_copy":
+            clip = plan["clips"][0]
             run([binary("ffmpeg"), "-nostdin", "-hide_banner", "-y", "-ss",
                  str(clip["source_in_seconds"]), "-i", clip["source"], "-t",
                  str(clip["duration_seconds"]), "-map", "0", "-c", "copy",
@@ -289,6 +301,8 @@ class LocalBackend:
         max_size = self.max_output_size_bytes or plan["max_output_size_bytes"]
         if report["size_bytes"] <= max_size:
             report["size_limit"] = {"max_size_bytes": max_size, "satisfied": True, "split": None}
+            report["checks"]["size_within_limit_or_split"] = True
+            report["passed"] = all(report["checks"].values())
         else:
             split_report = split_lossless(target, max_size_bytes=max_size)
             satisfied = all(part["size_bytes"] <= max_size for part in split_report.get("parts", []))

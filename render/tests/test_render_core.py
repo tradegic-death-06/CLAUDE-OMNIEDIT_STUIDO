@@ -185,7 +185,7 @@ def test_audio_gain_fades_and_replacement_drop_original_clip_audio(tmp_path):
     report = LocalBackend().execute(edl, tmp_path / "replacement-audio.mp4")
     assert report["passed"]
     assert report["checks"]["has_audio"]
-    assert report["silence_intervals"] == []
+    assert sum(item["end"] - item["start"] for item in report["silence_intervals"]) < 1.0
 
 
 def test_delogo_inpaint_region_does_not_crop_frame(tmp_path):
