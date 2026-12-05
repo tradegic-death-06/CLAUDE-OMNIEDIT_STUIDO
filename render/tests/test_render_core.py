@@ -150,7 +150,7 @@ def test_constant_speed_and_speed_ramp_keep_audio_synchronized(tmp_path):
         {"time_seconds": 0, "speed": 1}, {"time_seconds": 4, "speed": 2}]}
     ramp["timeline_duration_seconds"] = 4 * math.log(2)
     ramp_report = LocalBackend().execute(ramp, tmp_path / "speed-ramp.mp4")
-    assert ramp_report["passed"]
+    assert ramp_report["passed"], ramp_report
     assert ramp_report["duration_seconds"] == pytest.approx(4 * math.log(2), abs=0.08)
     assert ramp_report["av_sync"]["end_delta_seconds"] <= 0.15
 

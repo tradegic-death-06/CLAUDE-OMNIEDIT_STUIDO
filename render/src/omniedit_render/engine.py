@@ -104,14 +104,12 @@ def _transform_filters(transform: dict[str, Any] | None, *, width: int, height: 
     cy = _interpolated_expression(frames, "crop", crop["y"], "y")
     cw = _interpolated_expression(frames, "crop", crop["width"], "width")
     ch = _interpolated_expression(frames, "crop", crop["height"], "height")
-    base_w = f"({_ff_expr(width)}*({cw}))"
-    base_h = f"({_ff_expr(height)}*({ch}))"
-    crop_w = f"max(2,trunc(({base_w})/({zoom})/2)*2)"
-    crop_h = f"max(2,trunc(({base_h})/({zoom})/2)*2)"
-    x_expr = f"max(0,min(iw-ow,{_ff_expr(width)}*({cx})+(({base_w})-ow)/2+({px})*{_ff_expr(width)}))"
-    y_expr = f"max(0,min(ih-oh,{_ff_expr(height)}*({cy})+(({base_h})-oh)/2+({py})*{_ff_expr(height)}))"
-    filters = [f"crop=w='{crop_w}':h='{crop_h}':x='{x_expr}':y='{y_expr}':eval=frame",
-               f"scale={width}:{height}:flags=lanczos"]
+    scaled_w = f"max(2,trunc({_ff_expr(width)}*({zoom})/({cw})/2)*2)"
+    scaled_h = f"max(2,trunc({_ff_expr(height)}*({zoom})/({ch})/2)*2)"
+    x_expr = f"max(0,min(iw-ow,{_ff_expr(width)}*(({cx})+({cw})/2)*({zoom})/({cw})-{_ff_expr(width/2)}+({px})*{_ff_expr(width)}))"
+    y_expr = f"max(0,min(ih-oh,{_ff_expr(height)}*(({cy})+({ch})/2)*({zoom})/({ch})-{_ff_expr(height/2)}+({py})*{_ff_expr(height)}))"
+    filters = [f"scale=w='{scaled_w}':h='{scaled_h}':eval=frame:flags=lanczos",
+               f"crop=w={width}:h={height}:x='{x_expr}':y='{y_expr}'"]
     rotation = _interpolated_expression(frames, "rotation_degrees",
                                          transform.get("rotation_degrees", 0.0))
     if frames or transform.get("rotation_degrees", 0):
