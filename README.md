@@ -10,9 +10,9 @@ OMNIEDIT STUDIO is a structured library of Claude skills and Python packages for
 | Media evidence | `media/` — `omniedit-media` | Read-only FFprobe/FFmpeg measurements and optional OpenCV descriptors |
 | Creative Brain | `brain/` — `omniedit-brain` | Bounded BM25 skill retrieval, EDL schema, editorial provenance and deterministic validation |
 | Editorial knowledge | `video-editing/` | Nine independently installable editing skills |
-| Execution / rendering | Not implemented | Reserved for a later phase; no timeline mutation or media rendering is currently provided |
+| Execution / rendering | `render/` — `omniedit-render` | Deterministic FFmpeg execution for supported EDL 1.1 operations, fail-closed planning, output verification, lossless size splitting, and render evidence reports |
 
-The intended flow is **media evidence → skill retrieval → creative reasoning → validated EDL → future execution**. Technical measurements are not semantic understanding. Creative decisions must remain grounded in the brief, actual footage, transcripts, annotations and human review.
+The implemented flow is **media evidence → skill retrieval → creative reasoning → validated EDL → deterministic render → verification evidence → human review**. Technical measurements are not semantic understanding. Creative decisions must remain grounded in the brief, actual footage, transcripts, annotations and human review. The renderer executes only documented operations and rejects unsupported instructions rather than silently ignoring them.
 
 ## Current skills
 
@@ -51,7 +51,25 @@ omniedit-plan brain/examples/documentary-plan.json --output assembly.edl.json
 omniedit-edl assembly.edl.json
 ```
 
-EDL 1.0 records source IDs, source in/out points, timeline start positions, tracks, editorial intent, rationale and evidence references. It supports separate audio-picture timing and optional sound-to-picture provenance for split edits. The validator checks source references, time ranges, track overlaps and declared duration. It does not select cuts or judge artistic quality. See [brain/README.md](brain/README.md) and the packaged [EDL JSON Schema](brain/src/omniedit_brain/schemas/edl.schema.json).
+EDL 1.0 and backward-compatible EDL 1.1 record source IDs, source in/out points, timeline positions, tracks, editorial intent, rationale and evidence references. EDL 1.1 adds explicit contracts for transitions, constant speed and speed ramps, crop/zoom/position/rotation keyframes, audio gain/fades/replacement, rectangular delogo/inpaint, and text/title clips. The validator checks source references, time ranges, track overlaps and declared duration. The renderer executes supported EDL 1.1 operations and rejects unsupported tracks or media types. It does not select cuts or judge artistic quality. See [brain/README.md](brain/README.md) and the packaged [EDL JSON Schema](brain/src/omniedit_brain/schemas/edl.schema.json).
+
+## Rendering and verification
+
+Install the renderer with:
+
+```bash
+python -m pip install -e './render[test]'
+```
+
+Render and verify a validated EDL:
+
+```bash
+omniedit-render render assembly.edl.json --output final.mp4
+omniedit-render verify final.mp4
+omniedit-render evidence final.mp4 --output-dir reports/final
+```
+
+The evidence command writes JSON and Markdown verification reports plus a frame contact sheet. It measures technical properties such as duration, frame rate/count, resolution, codecs, loudness, black/silence intervals and A/V synchronization. These measurements do not establish visual quality; inspect the contact sheet and play the complete output. See [render/README.md](render/README.md) for the generated capability matrix and unsupported-feature policy.
 
 ## Phase 2 — Media evidence
 
