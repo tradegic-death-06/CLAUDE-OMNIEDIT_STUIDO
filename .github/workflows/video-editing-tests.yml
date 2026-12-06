@@ -61,6 +61,8 @@ jobs:
       - run: python -m compileall -q media
       - run: python -m pytest -q tools/test_discover_skills.py
       - run: python tools/validate_skills.py
+      - run: python tools/lint_skill_quality.py
+      - run: python -m pytest -q tools/test_skill_quality.py
       - run: python tools/test_scaffold.py
       - run: OMNIEDIT_RUN_SKILL_VALIDATOR_BENCHMARK=1 python -m pytest -q -s tools/test_validate_skills_scale.py -k 5000_skill_validator_timing_and_memory
 
