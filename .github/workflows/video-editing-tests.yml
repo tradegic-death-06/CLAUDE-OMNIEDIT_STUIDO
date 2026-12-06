@@ -66,6 +66,8 @@ jobs:
       - run: python -m pytest -q tools/test_acceptance_check.py
       - run: python tools/test_scaffold.py
       - run: OMNIEDIT_RUN_SKILL_VALIDATOR_BENCHMARK=1 python -m pytest -q -s tools/test_validate_skills_scale.py -k 5000_skill_validator_timing_and_memory
+      - name: Run clean-checkout acceptance script end to end
+        run: python tools/acceptance_check.py
 
   test:
     needs: [discover, validate]
