@@ -107,6 +107,8 @@ Replace `core-editing` with the required skill folder name. Copy an updated fold
 
 GitHub Actions tests changed skills on ordinary pushes when possible, tests all skills when shared foundation, tooling, or catalog files change, and performs a scheduled full run. Test jobs are automatically batched so the matrix remains below GitHub's 256-job limit. The local test runner supports parallel workers with `python tools/test_all_skills.py --workers 4`.
 
+The skill-quality gate (`python tools/lint_skill_quality.py`) is a **minimum floor**, not a quality judge. Passing checks for structure, specificity, repetition, placeholders, and similarity does not certify correctness, originality, editorial depth, or professional quality. Human review and skill-specific tests remain necessary.
+
 ## Development and validation
 
 Use Python 3.11 or newer. Install the pinned development dependencies:
