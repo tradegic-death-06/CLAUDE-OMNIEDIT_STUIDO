@@ -5,7 +5,7 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: "23 4 * * 1"
+    - cron: "23 4 * * *"
 
 permissions:
   contents: read
@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
+      skill_count: ${{ steps.set-matrix.outputs.skill_count }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -51,6 +52,7 @@ jobs:
       - run: python -m pytest -q common/tests
       - run: python -m pytest -q media/tests
       - run: python -m pytest -q brain/tests
+      - run: OMNIEDIT_RUN_RETRIEVAL_BENCHMARK=1 python -m pytest -q -s brain/tests/test_retrieval.py -k 20000_skill_warm_query_latency_and_memory_benchmark
       - run: python -m compileall -q render/src
       - run: python -m pytest -q render/tests
       - run: python -m pytest -q tools/test_render_worker.py
@@ -60,9 +62,11 @@ jobs:
       - run: python -m pytest -q tools/test_discover_skills.py
       - run: python tools/validate_skills.py
       - run: python tools/test_scaffold.py
+      - run: OMNIEDIT_RUN_SKILL_VALIDATOR_BENCHMARK=1 python -m pytest -q -s tools/test_validate_skills_scale.py -k 5000_skill_validator_timing_and_memory
 
   test:
     needs: [discover, validate]
+    if: needs.discover.outputs.skill_count != '0'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

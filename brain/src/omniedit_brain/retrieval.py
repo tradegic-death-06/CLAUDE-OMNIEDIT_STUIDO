@@ -11,6 +11,7 @@ import math
 import os
 import re
 import hashlib
+import heapq
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -20,6 +21,7 @@ FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", re.DOTALL)
 CACHE_NAME = "retrieval-index-v1.json"
 _INDEX_CACHE: dict[tuple[str, str], dict[str, Any]] = {}
 _CATALOG_CACHE: dict[str, tuple[tuple[int, int], list[Any]]] = {}
+_FINGERPRINT_PATH_CACHE: dict[str, tuple[tuple[int, int], list[tuple[bytes, str] | None]]] = {}
 
 
 def _tokens(text: str) -> list[str]:
@@ -78,28 +80,38 @@ def _catalog(root: Path) -> tuple[list[Any], str]:
         raise ValueError(f"cannot read skill catalog at {path}: {exc}") from exc
 
     digest = hashlib.sha256()
+    root_text = os.fspath(root)
+    prepared = _FINGERPRINT_PATH_CACHE.get(str(root))
+    if prepared is None or prepared[0] != catalog_stat:
+        specs: list[tuple[bytes, str] | None] = []
+        for entry in entries:
+            relative = entry.get("path") if isinstance(entry, dict) else None
+            if (not isinstance(relative, str) or not relative.strip()
+                    or "\x00" in relative or "\\" in relative
+                    or os.path.isabs(relative) or ".." in relative.split("/")):
+                specs.append(None)
+            else:
+                specs.append((
+                    relative.encode("utf-8", errors="backslashreplace"),
+                    root_text + os.sep + relative + os.sep + "SKILL.md",
+                ))
+        prepared = (catalog_stat, specs)
+        _FINGERPRINT_PATH_CACHE[str(root)] = prepared
+
     digest.update(f"catalog:{catalog_stat[0]}:{catalog_stat[1]}\n".encode())
-    for entry in entries:
-        if not isinstance(entry, dict):
-            digest.update(b"invalid-entry\n")
+    for spec in prepared[1]:
+        if spec is None:
+            digest.update(b"missing-or-unsafe\0")
             continue
-        relative = entry.get("path")
-        digest.update(f"path:{relative!r}\n".encode("utf-8", errors="backslashreplace"))
-        if (not isinstance(relative, str) or not relative.strip()
-                or "\x00" in relative or "\\\\" in relative):
-            digest.update(b"missing-or-unsafe\n")
-            continue
-        relative_path = Path(relative)
-        if relative_path.is_absolute() or ".." in relative_path.parts:
-            digest.update(b"missing-or-unsafe\n")
-            continue
+        relative_bytes, stat_path = spec
+        digest.update(relative_bytes)
+        digest.update(b"\0")
         try:
-            # stat() follows symlinks; full root-containment validation is done
-            # when a disk cache is loaded and whenever a new index is built.
-            skill_stat = (root / relative_path / "SKILL.md").stat()
-            digest.update(f"stat:{skill_stat.st_size}:{skill_stat.st_mtime_ns}\n".encode())
+            skill_stat = os.stat(stat_path)
+            digest.update(skill_stat.st_size.to_bytes(8, "big", signed=False))
+            digest.update(skill_stat.st_mtime_ns.to_bytes(8, "big", signed=False))
         except OSError:
-            digest.update(b"unstatable\n")
+            digest.update(b"unstatable\0")
     return entries, digest.hexdigest()
 
 
@@ -137,10 +149,13 @@ def _build_index(root: Path, entries: list[Any], fingerprint: str,
         for term, frequency in weighted.items():
             postings.setdefault(term, []).append([doc_id, frequency])
             document_frequency[term] += 1
+    average_length = (sum(d["length"] for d in docs) / len(docs)) if docs else 1.0
+    k1, b = 1.5, 0.75
+    doc_norms = [k1 * (1.0 - b + b * doc["length"] / average_length) for doc in docs]
     return {
         "version": 1, "catalog_fingerprint": fingerprint, "documents": docs,
         "postings": postings, "document_frequency": dict(document_frequency),
-        "average_length": (sum(d["length"] for d in docs) / len(docs)) if docs else 1.0,
+        "average_length": average_length, "doc_norms": doc_norms,
     }
 
 
@@ -178,7 +193,13 @@ def _valid_cached_index(root: Path, entries: list[Any], cached: Any) -> bool:
            for term, count in dfs.items()):
         return False
     average = cached.get("average_length")
-    return isinstance(average, (int, float)) and not isinstance(average, bool) and math.isfinite(average) and average > 0
+    norms = cached.get("doc_norms")
+    if not (isinstance(average, (int, float)) and not isinstance(average, bool)
+            and math.isfinite(average) and average > 0):
+        return False
+    return (isinstance(norms, list) and len(norms) == len(docs)
+            and all(isinstance(value, (int, float)) and not isinstance(value, bool)
+                    and math.isfinite(value) and value > 0 for value in norms))
 
 
 def _load_index(root: Path, entries: list[Any], fingerprint: str,
@@ -210,6 +231,11 @@ def _load_index(root: Path, entries: list[Any], fingerprint: str,
             # Cache persistence is optional: read-only or unavailable storage must
             # never prevent a fresh in-memory index from being used.
             pass
+    # Keep at most one in-process index per repository root. Repeated edits must
+    # not accumulate stale 20k-document indexes in long-running processes.
+    for old_key in tuple(_INDEX_CACHE):
+        if old_key[0] == str(root) and old_key != key:
+            _INDEX_CACHE.pop(old_key, None)
     _INDEX_CACHE[key] = index
     return index
 
@@ -218,6 +244,7 @@ def clear_index_cache() -> None:
     """Clear the process-local index cache (primarily useful for tests)."""
     _INDEX_CACHE.clear()
     _CATALOG_CACHE.clear()
+    _FINGERPRINT_PATH_CACHE.clear()
 
 
 def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
@@ -247,26 +274,30 @@ def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
     postings = index["postings"]
     dfs = index["document_frequency"]
     n_docs = len(docs)
-    avg_len = index["average_length"] or 1.0
-    k1, b = 1.5, 0.75
-    scores: dict[int, tuple[float, list[str]]] = {}
+    doc_norms = index["doc_norms"]
+    k1 = 1.5
+    # Accumulate only documents present in at least one query-term posting.
+    # Avoid O(catalog-size) score and matched-term arrays on every warm query.
+    scores: dict[int, float] = {}
+    matched_terms: dict[int, list[str]] = {}
     for term in terms:
         rows = postings.get(term, [])
         if not rows:
             continue
-        inverse = math.log(1.0 + (n_docs - dfs[term] + 0.5) / (dfs[term] + 0.5))
+        document_frequency = dfs.get(term, 0)
+        inverse = math.log(1.0 + (n_docs - document_frequency + 0.5) / (document_frequency + 0.5))
         for doc_id, frequency in rows:
-            length = docs[doc_id]["length"]
-            denominator = frequency + k1 * (1.0 - b + b * length / avg_len)
-            contribution = inverse * (frequency * (k1 + 1.0) / denominator)
-            score, matched = scores.get(doc_id, (0.0, []))
-            matched.append(term)
-            scores[doc_id] = (score + contribution, matched)
-    ranked = []
-    for doc_id, (score, matched) in scores.items():
-        doc = docs[doc_id]
-        ranked.append({"name": doc["name"], "path": doc["path"],
-                       "description": doc["description"], "score": round(score, 6),
-                       "matched_terms": matched, "sections": doc["headings"][:12]})
-    ranked.sort(key=lambda item: (-item["score"], item["name"], item["path"]))
-    return ranked[:top_k]
+            scores[doc_id] = scores.get(doc_id, 0.0) + (
+                inverse * (frequency * (k1 + 1.0) / (frequency + doc_norms[doc_id]))
+            )
+            matched_terms.setdefault(doc_id, []).append(term)
+    top_ids = heapq.nsmallest(
+        top_k, scores,
+        key=lambda doc_id: (-scores[doc_id], docs[doc_id]["name"], docs[doc_id]["path"]),
+    )
+    return [
+        {"name": docs[doc_id]["name"], "path": docs[doc_id]["path"],
+         "description": docs[doc_id]["description"], "score": round(scores[doc_id], 6),
+         "matched_terms": matched_terms[doc_id], "sections": docs[doc_id]["headings"][:12]}
+        for doc_id in top_ids
+    ]
