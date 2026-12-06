@@ -32,11 +32,12 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
       - run: python -m pip install -e ./common
       - run: python -m pip install -e './media[test,vision]'
       - run: python -m pip install -e './brain[test]'
-      - run: python -c "import media.annotate, media.audio, media.probe, media.scenes; import omniedit_brain; print('MEDIA AND BRAIN PACKAGE IMPORT OK')"
+      - run: python -m pip install -e './render[test]'
+      - run: python -c "import media.annotate, media.audio, media.probe, media.scenes; import omniedit_brain; import omniedit_render; print('MEDIA, BRAIN AND RENDER PACKAGES IMPORT OK')"
       - run: omniedit-skills "J-cut L-cut incoming audio prelap" --root . --top-k 3
       - run: omniedit-plan brain/examples/documentary-plan.json --output /tmp/assembly.edl.json
       - run: omniedit-edl /tmp/assembly.edl.json
@@ -50,6 +51,9 @@ jobs:
       - run: python -m pytest -q common/tests
       - run: python -m pytest -q media/tests
       - run: python -m pytest -q brain/tests
+      - run: python -m compileall -q render/src
+      - run: python -m pytest -q render/tests
+      - run: python tools/generate_render_feature_matrix.py --check
       - run: python -m compileall -q media
       - run: python -m pytest -q tools/test_discover_skills.py
       - run: python tools/validate_skills.py

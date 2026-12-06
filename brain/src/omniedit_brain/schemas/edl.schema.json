@@ -260,6 +260,81 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              "rotation_degrees": {
+                "type": "number"
+              },
+              "keyframes": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "time_seconds"
+                  ],
+                  "properties": {
+                    "time_seconds": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "zoom": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "position": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "rotation_degrees": {
+                      "type": "number"
+                    },
+                    "crop": {
+                      "type": "object",
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
               }
             },
             "additionalProperties": false
@@ -344,15 +419,134 @@
           "text": {
             "type": "object",
             "required": [
-              "content"
+              "content",
+              "font_file"
             ],
             "properties": {
               "content": {
                 "type": "string",
                 "minLength": 1
               },
-              "font_family": {
+              "font_size": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "color": {
                 "type": "string"
+              },
+              "position": {
+                "type": "object",
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "background": {
+                "type": "string"
+              },
+              "font_file": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "from_clip_id",
+          "to_clip_id",
+          "duration_seconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "dissolve",
+              "crossfade",
+              "fade",
+              "wipe",
+              "dip_to_black",
+              "dip_to_white",
+              "match_cut"
+            ]
+          },
+          "from_clip_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to_clip_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "duration_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "direction": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "title_clips": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "timeline_start_seconds",
+          "duration_seconds",
+          "text",
+          "style"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timeline_start_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration_seconds": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "style": {
+            "type": "object",
+            "required": [
+              "font_file"
+            ],
+            "properties": {
+              "font_file": {
+                "type": "string",
+                "minLength": 1
               },
               "font_size": {
                 "type": "number",
@@ -382,84 +576,6 @@
               }
             },
             "additionalProperties": false
-          }
-        },
-        "additionalProperties": true
-      }
-    },
-    "transitions": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "type",
-          "from_clip_id",
-          "to_clip_id",
-          "duration_seconds"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "type": {
-            "enum": [
-              "dissolve",
-              "wipe",
-              "dip_to_black",
-              "dip_to_white",
-              "match_cut"
-            ]
-          },
-          "from_clip_id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "to_clip_id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "duration_seconds": {
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          "direction": {
-            "type": "string"
-          }
-        },
-        "additionalProperties": false
-      }
-    },
-    "title_clips": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "timeline_start_seconds",
-          "duration_seconds",
-          "text"
-        ],
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1
-          },
-          "timeline_start_seconds": {
-            "type": "number",
-            "minimum": 0
-          },
-          "duration_seconds": {
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          "text": {
-            "type": "string",
-            "minLength": 1
-          },
-          "style": {
-            "type": "object"
           },
           "track": {
             "type": "string"
@@ -488,6 +604,29 @@
     },
     "provenance": {
       "type": "object"
+    },
+    "render_options": {
+      "type": "object",
+      "properties": {
+        "video_crf": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "video_preset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audio_bitrate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_output_size_bytes": {
+          "type": "integer",
+          "minimum": 1024
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": true
