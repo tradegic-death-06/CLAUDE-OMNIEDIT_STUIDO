@@ -50,7 +50,7 @@ TECHNIQUE_RE = re.compile(
     r"\b(?:J[- ]cut|L[- ]cut|match cut|smash cut|cutting on action|crossfade|"
     r"dip to black|dip to white|optical flow|scene detection|shot boundary|"
     r"eyeline match|graphic match|audio bridge|timecode|keyframe|inpainting|"
-    r"delogo|BM25|FFprobe|FFmpeg|OpenCV|EDL|RMS|LUFS)\b",
+    r"delogo|BM25|FFprobe|FFmpeg|OpenCV|EDL|RMS|LUFS|jump cut|cutaway|B[- ]roll)\b",
     re.I,
 )
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", re.DOTALL)
