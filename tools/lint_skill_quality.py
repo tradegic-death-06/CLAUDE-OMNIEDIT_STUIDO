@@ -376,9 +376,10 @@ def _document_errors(doc: SkillDocument, package_identifiers: set[str] | None = 
                     f"({diversity:.3f}; minimum {MIN_SECTION_LEXICAL_DIVERSITY:.2f})"
                 )
         errors.extend(_section_repetition_errors(label, heading, content))
-        section_type = next((group for group, alternatives in REQUIRED_GROUPS.items()
-                             if _heading_matches(heading, alternatives)), None)
-        if section_type in SECTION_SPECIFIC_MINIMUMS:
+        matching_types = [group for group, alternatives in REQUIRED_GROUPS.items()
+                          if group in SECTION_SPECIFIC_MINIMUMS
+                          and _heading_matches(heading, alternatives)]
+        for section_type in matching_types:
             numeric_count, identifier_count, failure_count = _section_specifics(
                 content, package_identifiers or set()
             )
@@ -386,8 +387,9 @@ def _document_errors(doc: SkillDocument, package_identifiers: set[str] | None = 
             minimum = SECTION_SPECIFIC_MINIMUMS[section_type]
             if measured < minimum:
                 errors.append(
-                    f"{label}: section {heading!r} concrete specifics measured {measured} "
-                    f"(numbers={numeric_count}, package_identifiers={identifier_count}, "
+                    f"{label}: section {heading!r} ({section_type}) concrete specifics "
+                    f"measured {measured} (numbers={numeric_count}, "
+                    f"package_identifiers={identifier_count}, "
                     f"failure_conditions={failure_count}; minimum {minimum})"
                 )
         phrase_count, sentence_count, ratio = _generic_phrase_count(
