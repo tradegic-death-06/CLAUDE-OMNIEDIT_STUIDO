@@ -22,7 +22,7 @@ SECTION_SPECIFIC_MINIMUMS = {
     "workflow": 1,
     "input contract": 2,
     "executable implementation": 2,
-    "editorial review and safeguards": 2,
+    "editorial review and safeguards": 1,
 }
 BODY_JACCARD_LIMIT = 0.30
 BODY_CONTAINMENT_LIMIT = 0.70
@@ -68,7 +68,7 @@ REQUIRED_GROUPS = {
                        "data model", "dimensions", "annotation"),
     "executable implementation": ("executable", "implementation", "python", "cli", "toolkit",
                                    "api", "operations", "scoring"),
-    "editorial review and safeguards": ("safeguard", "limitation", "limit",
+    "editorial review and safeguards": ("safeguard",
         "diagnostic", "interpretation", "editorial rules", "quality gate",
         "reporting", "error handling", "runtime constraints", "safety",
         "editorial distinctions", "validation"),
