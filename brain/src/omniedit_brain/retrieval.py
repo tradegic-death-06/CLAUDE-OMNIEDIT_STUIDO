@@ -1,19 +1,25 @@
-"""Bounded BM25 retrieval over catalogued SKILL.md files.
+"""Cached inverted-index BM25 retrieval over catalogued SKILL.md files.
 
-Only the ranked metadata and section headings need to be passed to a reasoning
-model; this module never concatenates the entire skill library into a prompt.
+A hashed fingerprint covers catalog metadata and every referenced SKILL.md file's
+size and mtime_ns. Persistent and process caches avoid retokenizing unchanged
+documents; query scoring visits postings for query terms.
 """
 from __future__ import annotations
 
 import json
 import math
+import os
 import re
+import hashlib
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 TOKEN_RE = re.compile(r"[a-z0-9]+(?:[-'][a-z0-9]+)*", re.IGNORECASE)
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", re.DOTALL)
+CACHE_NAME = "retrieval-index-v1.json"
+_INDEX_CACHE: dict[tuple[str, str], dict[str, Any]] = {}
+_CATALOG_CACHE: dict[str, tuple[tuple[int, int], list[Any]]] = {}
 
 
 def _tokens(text: str) -> list[str]:
@@ -29,26 +35,199 @@ def _frontmatter(text: str) -> tuple[dict[str, str], str]:
         if ":" not in line or line.lstrip().startswith("#"):
             continue
         key, value = line.split(":", 1)
-        fields[key.strip()] = value.strip().strip("\"'")
+        fields[key.strip()] = value.strip().strip(chr(34) + chr(39))
     return fields, match.group(2)
 
 
 def _safe_skill_path(root: Path, relative: str) -> Path | None:
+    """Resolve a catalog/cache path while rejecting traversal and symlink escapes."""
     if not isinstance(relative, str) or not relative.strip():
         return None
+    if "\x00" in relative or "\\" in relative:
+        return None
+    relative_path = Path(relative)
+    if relative_path.is_absolute() or ".." in relative_path.parts:
+        return None
     base = root.resolve()
-    candidate = (base / relative / "SKILL.md").resolve()
-    if not candidate.is_relative_to(base) or not candidate.is_file():
+    try:
+        candidate = (base / relative_path / "SKILL.md").resolve(strict=True)
+        candidate.relative_to(base)
+    except (OSError, RuntimeError, ValueError):
+        return None
+    if not candidate.is_file():
         return None
     return candidate
 
 
-def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
-                  max_document_bytes: int = 1_000_000) -> list[dict[str, Any]]:
-    """Return the top matching catalogued skills using BM25 lexical ranking.
+def _catalog(root: Path) -> tuple[list[Any], str]:
+    """Load catalog metadata and fingerprint every referenced SKILL.md stat."""
+    path = root / "skill-catalog.json"
+    try:
+        stat = path.stat()
+        catalog_stat = (stat.st_mtime_ns, stat.st_size)
+        cached = _CATALOG_CACHE.get(str(root))
+        if cached is not None and cached[0] == catalog_stat:
+            entries = cached[1]
+        else:
+            value = json.loads(path.read_text(encoding="utf-8"))
+            entries = value.get("skills") if isinstance(value, dict) else None
+            if not isinstance(entries, list):
+                raise ValueError("skill-catalog.json must contain a skills array")
+            _CATALOG_CACHE[str(root)] = (catalog_stat, entries)
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read skill catalog at {path}: {exc}") from exc
 
-    Retrieval is a shortlist mechanism, not a creative decision or semantic
-    embedding model. Results include only compact metadata and relevant headings.
+    digest = hashlib.sha256()
+    digest.update(f"catalog:{catalog_stat[0]}:{catalog_stat[1]}\n".encode())
+    for entry in entries:
+        if not isinstance(entry, dict):
+            digest.update(b"invalid-entry\n")
+            continue
+        relative = entry.get("path")
+        digest.update(f"path:{relative!r}\n".encode("utf-8", errors="backslashreplace"))
+        if (not isinstance(relative, str) or not relative.strip()
+                or "\x00" in relative or "\\\\" in relative):
+            digest.update(b"missing-or-unsafe\n")
+            continue
+        relative_path = Path(relative)
+        if relative_path.is_absolute() or ".." in relative_path.parts:
+            digest.update(b"missing-or-unsafe\n")
+            continue
+        try:
+            # stat() follows symlinks; full root-containment validation is done
+            # when a disk cache is loaded and whenever a new index is built.
+            skill_stat = (root / relative_path / "SKILL.md").stat()
+            digest.update(f"stat:{skill_stat.st_size}:{skill_stat.st_mtime_ns}\n".encode())
+        except OSError:
+            digest.update(b"unstatable\n")
+    return entries, digest.hexdigest()
+
+
+def _build_index(root: Path, entries: list[Any], fingerprint: str,
+                 max_document_bytes: int) -> dict[str, Any]:
+    docs: list[dict[str, Any]] = []
+    postings: dict[str, list[list[int]]] = {}
+    document_frequency: Counter[str] = Counter()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        relative = entry.get("path")
+        path = _safe_skill_path(root, relative)
+        if path is None:
+            continue
+        try:
+            if path.stat().st_size > max_document_bytes:
+                continue
+            raw = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        fields, body = _frontmatter(raw)
+        name = fields.get("name") or str(entry.get("name") or path.parent.name)
+        description = fields.get("description", "")
+        headings = [line.lstrip("#").strip() for line in body.splitlines()
+                    if line.startswith("#") and line.lstrip("#").strip()]
+        title_text = " ".join((name, path.parent.name))
+        weighted: Counter[str] = Counter()
+        for text, weight in ((title_text, 3), (description, 2),
+                             (" ".join(headings), 2), (body, 1)):
+            weighted.update({term: count * weight for term, count in Counter(_tokens(text)).items()})
+        doc_id = len(docs)
+        docs.append({"name": name, "path": str(relative), "description": description,
+                     "headings": headings, "length": sum(weighted.values())})
+        for term, frequency in weighted.items():
+            postings.setdefault(term, []).append([doc_id, frequency])
+            document_frequency[term] += 1
+    return {
+        "version": 1, "catalog_fingerprint": fingerprint, "documents": docs,
+        "postings": postings, "document_frequency": dict(document_frequency),
+        "average_length": (sum(d["length"] for d in docs) / len(docs)) if docs else 1.0,
+    }
+
+
+def _valid_cached_index(root: Path, entries: list[Any], cached: Any) -> bool:
+    """Validate cache shape and re-check every cached document path before use."""
+    if not isinstance(cached, dict) or cached.get("version") != 1:
+        return False
+    docs = cached.get("documents")
+    postings = cached.get("postings")
+    dfs = cached.get("document_frequency")
+    if not isinstance(docs, list) or not isinstance(postings, dict) or not isinstance(dfs, dict):
+        return False
+    allowed = {
+        entry.get("path") for entry in entries
+        if isinstance(entry, dict) and _safe_skill_path(root, entry.get("path")) is not None
+    }
+    for doc in docs:
+        if not isinstance(doc, dict):
+            return False
+        relative = doc.get("path")
+        if (not isinstance(relative, str) or relative not in allowed
+                or _safe_skill_path(root, relative) is None):
+            return False
+    for term, rows in postings.items():
+        if not isinstance(term, str) or not isinstance(rows, list):
+            return False
+        for row in rows:
+            if (not isinstance(row, list) or len(row) != 2
+                    or isinstance(row[0], bool) or not isinstance(row[0], int)
+                    or row[0] < 0 or row[0] >= len(docs)
+                    or isinstance(row[1], bool) or not isinstance(row[1], int) or row[1] < 1):
+                return False
+    if any(not isinstance(term, str) or isinstance(count, bool)
+           or not isinstance(count, int) or count < 0 or count > len(docs)
+           for term, count in dfs.items()):
+        return False
+    average = cached.get("average_length")
+    return isinstance(average, (int, float)) and not isinstance(average, bool) and math.isfinite(average) and average > 0
+
+
+def _load_index(root: Path, entries: list[Any], fingerprint: str,
+                max_document_bytes: int, *, rebuild: bool = False) -> dict[str, Any]:
+    key = (str(root), fingerprint)
+    if not rebuild and key in _INDEX_CACHE:
+        # This object was built or disk-validated in this process. Per-file
+        # stat fingerprints below invalidate it when any referenced skill changes.
+        return _INDEX_CACHE[key]
+    cache_path = root / ".omniedit-cache" / CACHE_NAME
+    index = None
+    if not rebuild:
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            if (isinstance(cached, dict)
+                    and cached.get("catalog_fingerprint") == fingerprint
+                    and _valid_cached_index(root, entries, cached)):
+                index = cached
+        except (OSError, UnicodeError, json.JSONDecodeError, AttributeError, TypeError):
+            pass
+    if index is None:
+        index = _build_index(root, entries, fingerprint, max_document_bytes)
+        try:
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = cache_path.with_suffix(cache_path.suffix + ".tmp")
+            temporary.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            os.replace(temporary, cache_path)
+        except OSError:
+            # Cache persistence is optional: read-only or unavailable storage must
+            # never prevent a fresh in-memory index from being used.
+            pass
+    _INDEX_CACHE[key] = index
+    return index
+
+
+def clear_index_cache() -> None:
+    """Clear the process-local index cache (primarily useful for tests)."""
+    _INDEX_CACHE.clear()
+    _CATALOG_CACHE.clear()
+
+
+def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
+                  max_document_bytes: int = 1_000_000,
+                  rebuild_index: bool = False) -> list[dict[str, Any]]:
+    """Return BM25-ranked matches using a persistent inverted-index cache.
+
+    The fingerprint includes size and mtime_ns for every catalogued SKILL.md, so
+    editing a skill invalidates the persistent and process-local index even when the
+    catalog itself is unchanged. Cache writes are optional and read-only-safe.
     """
     if not isinstance(query, str) or not query.strip():
         raise ValueError("query must be non-empty text")
@@ -56,85 +235,38 @@ def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
         raise ValueError("top_k must be a positive integer")
     if isinstance(max_document_bytes, bool) or not isinstance(max_document_bytes, int) or max_document_bytes < 1:
         raise ValueError("max_document_bytes must be a positive integer")
-
     root_path = Path(root).resolve()
-    catalog_path = root_path / "skill-catalog.json"
-    try:
-        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        raise ValueError(f"cannot read skill catalog at {catalog_path}: {exc}") from exc
-    entries = catalog.get("skills") if isinstance(catalog, dict) else None
-    if not isinstance(entries, list):
-        raise ValueError("skill-catalog.json must contain a skills array")
-
-    query_terms = _tokens(query)
-    if not query_terms:
+    entries, fingerprint = _catalog(root_path)
+    terms = list(dict.fromkeys(_tokens(query)))
+    if not terms:
         return []
-
-    documents: list[dict[str, Any]] = []
-    for entry in entries:
-        if not isinstance(entry, dict):
-            continue
-        path = entry.get("path")
-        file_path = _safe_skill_path(root_path, path)
-        if file_path is None:
-            continue
-        try:
-            if file_path.stat().st_size > max_document_bytes:
-                continue
-            raw = file_path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
-            continue
-        fields, body = _frontmatter(raw)
-        name = fields.get("name") or str(entry.get("name") or file_path.parent.name)
-        description = fields.get("description", "")
-        headings = [line.lstrip("#").strip() for line in body.splitlines()
-                    if line.startswith("#") and line.lstrip("#").strip()]
-        title_text = " ".join([name, file_path.parent.name])
-        heading_text = " ".join(headings)
-        weighted_terms: Counter[str] = Counter()
-        for field_text, weight in ((title_text, 3), (description, 2), (heading_text, 2), (body, 1)):
-            for token in _tokens(field_text):
-                weighted_terms[token] += weight
-        documents.append({
-            "name": name,
-            "path": str(entry.get("path")),
-            "description": description,
-            "headings": headings,
-            "terms": weighted_terms,
-            "length": sum(weighted_terms.values()),
-        })
-
-    if not documents:
+    index = _load_index(root_path, entries, fingerprint, max_document_bytes, rebuild=rebuild_index)
+    docs = index["documents"]
+    if not docs:
         return []
-    average_length = sum(item["length"] for item in documents) / len(documents) or 1.0
-    document_frequency = Counter()
-    for document in documents:
-        document_frequency.update(set(document["terms"]))
-
-    scored = []
+    postings = index["postings"]
+    dfs = index["document_frequency"]
+    n_docs = len(docs)
+    avg_len = index["average_length"] or 1.0
     k1, b = 1.5, 0.75
-    unique_query_terms = list(dict.fromkeys(query_terms))
-    for document in documents:
-        score = 0.0
-        matched = []
-        for term in unique_query_terms:
-            frequency = document["terms"].get(term, 0)
-            if not frequency:
-                continue
+    scores: dict[int, tuple[float, list[str]]] = {}
+    for term in terms:
+        rows = postings.get(term, [])
+        if not rows:
+            continue
+        inverse = math.log(1.0 + (n_docs - dfs[term] + 0.5) / (dfs[term] + 0.5))
+        for doc_id, frequency in rows:
+            length = docs[doc_id]["length"]
+            denominator = frequency + k1 * (1.0 - b + b * length / avg_len)
+            contribution = inverse * (frequency * (k1 + 1.0) / denominator)
+            score, matched = scores.get(doc_id, (0.0, []))
             matched.append(term)
-            df = document_frequency[term]
-            inverse = math.log(1.0 + (len(documents) - df + 0.5) / (df + 0.5))
-            denominator = frequency + k1 * (1.0 - b + b * document["length"] / average_length)
-            score += inverse * (frequency * (k1 + 1.0) / denominator)
-        if score > 0:
-            scored.append({
-                "name": document["name"],
-                "path": document["path"],
-                "description": document["description"],
-                "score": round(score, 6),
-                "matched_terms": matched,
-                "sections": document["headings"][:12],
-            })
-    scored.sort(key=lambda item: (-item["score"], item["name"], item["path"]))
-    return scored[:top_k]
+            scores[doc_id] = (score + contribution, matched)
+    ranked = []
+    for doc_id, (score, matched) in scores.items():
+        doc = docs[doc_id]
+        ranked.append({"name": doc["name"], "path": doc["path"],
+                       "description": doc["description"], "score": round(score, 6),
+                       "matched_terms": matched, "sections": doc["headings"][:12]})
+    ranked.sort(key=lambda item: (-item["score"], item["name"], item["path"]))
+    return ranked[:top_k]
