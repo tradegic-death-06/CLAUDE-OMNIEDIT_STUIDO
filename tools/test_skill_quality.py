@@ -20,7 +20,7 @@ def write_repo(root: Path, docs: dict[str, str]) -> None:
         package_dir = folder / package
         package_dir.mkdir()
         (package_dir / "__init__.py").write_text(
-            f"MAX_GAP_FRAMES = 2\\n\\ndef analyze_{package}(payload):\\n    return payload\\n",
+            f"MAX_GAP_FRAMES = 2\n\ndef analyze_{package}(payload):\n    return payload\n",
             encoding="utf-8",
         )
         schemas = folder / "schemas"
@@ -261,11 +261,11 @@ def test_package_specificity_recognizes_functions_fields_files_and_cli_options(t
     scripts.mkdir(parents=True)
     schemas.mkdir()
     skill_doc = package / "SKILL.md"
-    skill_doc.write_text("# Test skill\\n", encoding="utf-8")
+    skill_doc.write_text("# Test skill\n", encoding="utf-8")
     (scripts / "jump_cut.py").write_text(
-        "def analyze_jump_cut(payload):\\n"
-        "    return payload\\n"
-        "parser.add_argument('--max-gap-frames')\\n",
+        "def analyze_jump_cut(payload):\n"
+        "    return payload\n"
+        "parser.add_argument('--max-gap-frames')\n",
         encoding="utf-8",
     )
     (schemas / "input.schema.json").write_text(json.dumps({
