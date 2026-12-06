@@ -13,7 +13,7 @@ from omniedit_render.engine import LocalBackend, WorkerBackend, create_proxy
 from omniedit_render.errors import PlanError, RenderError
 from omniedit_render.planner import compile_render_plan, feature_matrix_markdown
 from omniedit_render.split import split_lossless
-from omniedit_render.verify import verify_output
+from omniedit_render.verify import verify_output, _parse_silence_intervals
 
 
 FFMPEG = shutil.which("ffmpeg")
@@ -35,6 +35,23 @@ def make_video_with_silent_audio(path: Path, duration: float = 4.0) -> Path:
                     "-f", "lavfi", "-i", f"testsrc2=size=320x180:rate=25:duration={duration}",
                     "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo:d={duration}",
                     "-c:v", "libx264", "-g", "25", "-c:a", "aac", "-shortest", str(path)], check=True)
+    return path
+
+
+def make_audio_with_brief_silence(path: Path, duration: float = 4.0, frequency: int = 880) -> Path:
+    subprocess.run([FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+                    "-f", "lavfi", "-i", f"sine=frequency={frequency}:sample_rate=48000:duration={duration}",
+                    "-af", "volume=enable='between(t,2,2.25)':volume=0",
+                    "-c:a", "pcm_s16le", str(path)], check=True)
+    return path
+
+
+def make_media_with_known_silence(path: Path) -> Path:
+    subprocess.run([FFMPEG, "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+                    "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=25:duration=6",
+                    "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=6",
+                    "-af", "volume=enable='lt(t,1)+between(t,2,3)+gte(t,4)':volume=0",
+                    "-c:v", "libx264", "-c:a", "aac", "-shortest", str(path)], check=True)
     return path
 
 
@@ -192,7 +209,7 @@ def test_crop_zoom_position_and_rotation_keyframes_preserve_frame_size(tmp_path)
 
 def test_audio_gain_fades_and_replacement_drop_original_clip_audio(tmp_path):
     source = make_video_with_silent_audio(tmp_path / "silent-video.mp4")
-    music = make_audio(tmp_path / "replacement.wav", frequency=880)
+    music = make_audio_with_brief_silence(tmp_path / "replacement.wav", frequency=880)
     edl = edl_for(source)
     edl["schema_version"] = "1.1"
     edl["sources"].append({"id": "replacement", "uri": str(music),
@@ -202,6 +219,8 @@ def test_audio_gain_fades_and_replacement_drop_original_clip_audio(tmp_path):
     report = LocalBackend().execute(edl, tmp_path / "replacement-audio.mp4")
     assert report["passed"]
     assert report["checks"]["has_audio"]
+    assert report["silence_intervals"], "the deliberate 0.25-second replacement-audio gap must be detected"
+    assert any(item["end"] - item["start"] >= 0.15 for item in report["silence_intervals"])
     assert sum(item["end"] - item["start"] for item in report["silence_intervals"]) < 1.0
     assert _estimate_audio_frequency(tmp_path / "replacement-audio.mp4") == pytest.approx(880, abs=25)
 
@@ -306,6 +325,34 @@ def test_worker_backend_uses_same_compiler(tmp_path):
     result = backend.execute(edl_for(source), tmp_path / "worker.mp4")
     assert result["accepted"]
     assert captured["plan"]["plan_version"] == "2.0"
+
+
+
+
+def test_silence_parser_handles_signed_timestamps_spacing_and_open_tail():
+    log = (
+        "[silencedetect] silence_start: -0.0023\n"
+        "[silencedetect] silence_end: 1.0000 | silence_duration: 1.0023\n"
+        "[silencedetect] silence_start:  2.0000\n"
+        "[silencedetect] silence_end: 3.0000 | silence_duration: 1.0000\n"
+        "[silencedetect] silence_start: 4.0000\n"
+    )
+    assert _parse_silence_intervals(log, 6.0) == [
+        {"start": 0.0, "end": 1.0},
+        {"start": 2.0, "end": 3.0},
+        {"start": 4.0, "end": 6.0},
+    ]
+
+
+def test_verify_measures_known_start_middle_and_trailing_silence(tmp_path):
+    source = make_media_with_known_silence(tmp_path / "known-silence.mp4")
+    report = verify_output(source)
+    intervals = report["silence_intervals"]
+    assert len(intervals) == 3, intervals
+    expected = [(0.0, 1.0), (2.0, 3.0), (4.0, 6.0)]
+    for measured, (start, end) in zip(intervals, expected):
+        assert measured["start"] == pytest.approx(start, abs=0.1)
+        assert measured["end"] == pytest.approx(end, abs=0.1)
 
 
 def test_verify_reports_black_and_silence_measurements(tmp_path):

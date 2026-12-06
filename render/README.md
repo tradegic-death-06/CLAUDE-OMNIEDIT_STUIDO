@@ -24,8 +24,22 @@ The table between the markers is generated from `omniedit_render.planner.feature
 ```bash
 omniedit-render render assembly.edl.json --output final.mp4
 omniedit-render verify final.mp4
+omniedit-render evidence final.mp4 --output-dir reports/final
 omniedit-render split final.mp4 --max-size-mb 29
 omniedit-render proxy source.mp4 --output proxy.mp4
 ```
 
 The renderer requires FFmpeg and FFprobe on `PATH`. It does not search for fonts: every text/title instruction must provide a valid `font_file` path.
+
+
+## Render evidence pack
+
+Use the evidence command for a durable post-render report:
+
+```bash
+omniedit-render evidence final.mp4 --output-dir reports/final
+```
+
+It writes `verification.json`, `verification.md`, and `frame-contact-sheet.png`. The report records measured duration, frame rate/count, resolution, video/audio codecs, FFmpeg loudness measurements (integrated LUFS, true peak and loudness range), black-frame intervals, silence intervals, and A/V synchronization checks. Video-only outputs are supported; loudness is marked not present when there is no audio stream.
+
+The contact sheet samples the render for human visual inspection. **The report never claims visual quality from metrics:** a human must inspect the contact sheet and play the complete output at normal speed.
