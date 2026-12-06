@@ -132,7 +132,7 @@ def main(argv=None) -> int:
         render_steps = [
             ("FFmpeg test video", [
                 ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-                "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24",
+                "-f", "lavfi", "-i", "testsrc=size=320x180:rate=24",
                 "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=48000",
                 "-t", "2", "-shortest", "-pix_fmt", "yuv420p",
                 "-c:v", "mpeg4", "-q:v", "5", "-c:a", "aac", str(video),
