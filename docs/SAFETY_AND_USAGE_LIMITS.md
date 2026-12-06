@@ -30,7 +30,7 @@ should be treated as a request, not a guarantee.
   `community/`, any executable or workflow file, symlinks, path traversal,
   non-ASCII paths, bidirectional-control characters, files over 256 KiB, more than 1 MiB
   in total, schema-invalid data, duplicate JSON keys and prompt-injection or tool-call text.
-  (Rejection of hidden files and directories is planned and is not enforced yet.)
+  Hidden files and directories (dot-prefixed path components at any depth) are also rejected.
 - `tools/render_worker.py` accepts only HTTPS URLs on an allow-listed host, a safe output
   name, an allow-listed quality profile and bounded size and duration values.
 
