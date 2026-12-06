@@ -37,6 +37,8 @@ python tools/test_all_skills.py
 
 The runner starts a separate pytest process from every skill directory so package-local imports remain isolated. GitHub Actions independently discovers all directories containing `SKILL.md`, validates the repository resources, compiles each skill's Python files, and runs each skill's tests in a separate matrix job.
 
+For a clean-checkout acceptance pass, first install the repository's development and package dependencies and ensure FFmpeg plus the `omniedit-render` command are available on `PATH`, then run `python tools/acceptance_check.py`; the script installs nothing, runs repository validation and quality lint, executes the unit tests for every shared and catalogued package, generates a short synthetic audio/video clip, and runs render verification plus an evidence report, stopping at the first failure.
+
 Do not commit Python bytecode, test caches, generated reports, or local media. Add deliberate small test fixtures under `tests/fixtures/` when they are required and suitable for version control.
 
 ## Documentation quality
