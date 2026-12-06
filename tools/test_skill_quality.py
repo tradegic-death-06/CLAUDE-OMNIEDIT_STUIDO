@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lint_skill_quality import lint_repository
+from lint_skill_quality import lint_repository, _package_identifiers, _section_specifics
 from new_skill import create_skill, run_skill_tests, scaffold_gate
 
 
@@ -251,3 +251,33 @@ def test_every_real_catalog_skill_passes_quality_lint_under_two_seconds():
     assert result["passed"], result["errors"]
     assert result["skill_count"] == 9
     assert elapsed < 2.0, f"catalog lint took {elapsed:.3f}s (maximum 2.000s)"
+
+
+
+def test_package_specificity_recognizes_functions_fields_files_and_cli_options(tmp_path):
+    package = tmp_path / "video-editing" / "jump-cut"
+    scripts = package / "scripts"
+    schemas = package / "schemas"
+    scripts.mkdir(parents=True)
+    schemas.mkdir()
+    skill_doc = package / "SKILL.md"
+    skill_doc.write_text("# Test skill\\n", encoding="utf-8")
+    (scripts / "jump_cut.py").write_text(
+        "def analyze_jump_cut(payload):\\n"
+        "    return payload\\n"
+        "parser.add_argument('--max-gap-frames')\\n",
+        encoding="utf-8",
+    )
+    (schemas / "input.schema.json").write_text(json.dumps({
+        "type": "object",
+        "properties": {"source_id": {"type": "string"}},
+    }), encoding="utf-8")
+    identifiers = _package_identifiers(skill_doc)
+    references = (
+        "Call analyze_jump_cut with source_id. See scripts/jump_cut.py "
+        "and pass --max-gap-frames."
+    )
+    numbers, found_identifiers, failures = _section_specifics(references, identifiers)
+    assert numbers == 0
+    assert found_identifiers >= 4
+    assert failures == 0
