@@ -244,15 +244,20 @@ def _load_generic_phrases(root: Path | None) -> list[str]:
 
 
 def _package_identifiers(skill_doc: Path) -> set[str]:
-    """Collect identifiers declared by this skill package, excluding its tests."""
+    """Collect real package symbols, fields, files and CLI options; ignore tests."""
     package_root = skill_doc.parent
     identifiers: set[str] = set()
     excluded = {"tests", "__pycache__", ".pytest_cache", "build", "dist"}
-    for path in package_root.rglob("*.py"):
-        if any(part in excluded for part in path.parts):
+    for path in package_root.rglob("*"):
+        if not path.is_file() or any(part in excluded for part in path.parts):
             continue
+        relative = path.relative_to(package_root).as_posix().lower()
+        identifiers.add(relative)
+        identifiers.add(path.name.lower())
         if len(path.stem) >= 4:
             identifiers.add(path.stem.lower())
+        if path.suffix.lower() != ".py":
+            continue
         try:
             source = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):
@@ -265,6 +270,10 @@ def _package_identifiers(skill_doc: Path) -> set[str]:
         ))
         identifiers.update(name.lower() for name in re.findall(
             r"^([A-Z][A-Z0-9_]{2,})\s*=", source, re.M
+        ))
+        identifiers.update(option.lower() for option in re.findall(
+            r"\.add_argument\(\s*['\"](--[A-Za-z0-9][A-Za-z0-9_-]*)",
+            source,
         ))
     for path in package_root.rglob("*.json"):
         if any(part in excluded for part in path.parts):
@@ -332,14 +341,15 @@ def _generic_phrase_count(content: str, phrases: list[str]) -> tuple[int, int, f
     fenced_code = r"(?ms)^\s*" + re.escape(fence) + r".*?^\s*" + re.escape(fence) + r"\s*"
     prose = re.sub(fenced_code, "", content)
     sentences = [part for part in re.split(r"(?<=[.!?])\s+|\n+", prose) if tokens(part)]
-    count = 0
-    lowered = prose.lower()
-    for phrase in phrases:
-        count += len(re.findall(
+    generic_sentences = 0
+    for sentence in sentences:
+        lowered = sentence.lower()
+        if any(re.search(
             rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])", lowered
-        ))
+        ) for phrase in phrases):
+            generic_sentences += 1
     total = max(1, len(sentences))
-    return count, total, count / total
+    return generic_sentences, total, generic_sentences / total
 
 
 def _document_errors(doc: SkillDocument, package_identifiers: set[str] | None = None,
@@ -397,9 +407,8 @@ def _document_errors(doc: SkillDocument, package_identifiers: set[str] | None = 
         errors.extend(_section_repetition_errors(label, heading, content))
 
     for heading, content in specificity_blocks(doc.body):
-        matching_types = [group for group, alternatives in REQUIRED_GROUPS.items()
-                          if group in SECTION_SPECIFIC_MINIMUMS
-                          and _heading_matches(heading, alternatives)]
+        matching_types = [group for group, alternatives in SECTION_SPECIFICITY_HEADINGS.items()
+                          if _heading_matches(heading, alternatives)]
         for section_type in matching_types:
             numeric_count, identifier_count, failure_count = _section_specifics(
                 content, package_identifiers or set()
