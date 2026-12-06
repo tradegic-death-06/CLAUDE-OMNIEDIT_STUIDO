@@ -286,6 +286,9 @@ def _package_identifiers(skill_doc: Path) -> set[str]:
         identifiers.update(name.lower() for name in re.findall(
             r"^([A-Z][A-Z0-9_]{2,})\s*=", source, re.M
         ))
+        identifiers.update(name.lower() for name in re.findall(
+            r"\b[A-Z][A-Z0-9_]{3,}\b", source
+        ))
         identifiers.update(option.lower() for option in re.findall(
             r"\.add_argument\(\s*['\"](--[A-Za-z0-9][A-Za-z0-9_-]*)",
             source,
@@ -335,7 +338,9 @@ def _section_specifics(content: str, package_identifiers: set[str]) -> tuple[int
         r"\bfails?\s+when\b", r"\breject\s+if\b", r"\bdo\s+not\s+use\b",
         r"\bdo\s+not\b", r"\bmust\s+not\b", r"\bnever\b",
         r"\bwithout\s+explicit\s+permission\b", r"\bexplicit\s+approval\b",
-        r"\bbefore\b", r"\bonly\s+when\b",
+        r"\bbefore\b", r"\bonly\s+when\b", r"\bno\s+code\s+path\b",
+        r"\bnot\s+proof\b", r"\binsufficient\b", r"\bnot\s+supported\b",
+        r"\bdoes\s+not\b", r"\bcannot\b",
     )
     failures = {pattern for pattern in failure_patterns if re.search(pattern, content, re.I)}
     return len(numbers), len(identifiers), len(failures)
