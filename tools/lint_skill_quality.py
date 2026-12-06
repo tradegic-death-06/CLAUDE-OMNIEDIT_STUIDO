@@ -18,23 +18,26 @@ MIN_CONCRETE_SPECIFICS = 3
 MIN_CONCRETE_SPECIFIC_DENSITY = 0.008
 MAX_GENERIC_PHRASE_RATIO = 0.20
 SECTION_SPECIFIC_MINIMUMS = {
-    # Purpose and safeguard prose may be conceptual or policy-led.
-    # Technical sections carry the measurable evidence requirements.
-    "purpose": 0,
+    "purpose": 1,
     "workflow": 1,
     "input contract": 2,
     "executable implementation": 2,
-    "editorial review and safeguards": 0,
+    "editorial review and safeguards": 1,
 }
 SECTION_SPECIFICITY_HEADINGS = {
-    "purpose": ("purpose", "mission", "objective"),
-    "workflow": ("workflow", "procedure", "sequence"),
+    "purpose": ("purpose", "mission", "objective", "role", "operating model",
+                "editorial taxonomy", "editorial workflow"),
+    "workflow": ("workflow", "procedure", "sequence", "operating model",
+                 "operational sequence"),
     "input contract": ("input contract", "input schema", "json input",
                        "data contract", "configuration"),
     "executable implementation": ("executable implementation", "python toolkit",
                                    "python api", "module map", "cli", "implementation"),
     "editorial review and safeguards": ("editorial review", "editorial safeguards",
-                                        "safeguards", "safety"),
+                                        "safeguards", "safety", "diagnostic",
+                                        "quality gate", "editorial rules",
+                                        "interpretation safeguards",
+                                        "editorial distinctions"),
 }
 BODY_JACCARD_LIMIT = 0.30
 BODY_CONTAINMENT_LIMIT = 0.70
@@ -323,6 +326,11 @@ def _section_specifics(content: str, package_identifiers: set[str]) -> tuple[int
     lowered = content.lower()
     identifiers = {symbol for symbol in package_identifiers
                    if re.search(rf"(?<![a-z0-9_]){re.escape(symbol)}(?![a-z0-9_])", lowered)}
+    # Named editing operations are concrete, skill-specific identifiers in the editorial contract.
+    identifiers.update(
+        f"editorial:{match.group(0).lower()}"
+        for match in TECHNIQUE_RE.finditer(content)
+    )
     failure_patterns = (
         r"\bfails?\s+when\b", r"\breject\s+if\b", r"\bdo\s+not\s+use\b",
         r"\bdo\s+not\b", r"\bmust\s+not\b", r"\bnever\b",
