@@ -65,8 +65,8 @@ REQUIRED_GROUPS = {
                 "editorial taxonomy"),
     "workflow": ("workflow", "procedure", "sequence", "operating model"),
     "input contract": ("input", "contract", "json", "configuration",
-                       "data model", "model", "dimensions", "annotation"),
-    "executable implementation": ("executable", "python", "cli", "toolkit",
+                       "data model", "dimensions", "annotation"),
+    "executable implementation": ("executable", "implementation", "python", "cli", "toolkit",
                                    "api", "operations", "scoring"),
     "editorial review and safeguards": ("safeguard", "limitation", "limit",
         "diagnostic", "interpretation", "editorial rules", "quality gate",
@@ -302,10 +302,29 @@ def _section_specifics(content: str, package_identifiers: set[str]) -> tuple[int
     lowered = content.lower()
     identifiers = {symbol for symbol in package_identifiers
                    if re.search(rf"(?<![a-z0-9_]){re.escape(symbol)}(?![a-z0-9_])", lowered)}
-    failures = {match.group(0).lower() for match in re.finditer(
-        r"\b(?:fails?\s+when|do\s+not\s+use\s+when|reject\s+if)\b", content, re.I
-    )}
+    failure_patterns = (
+        r"\bfails?\s+when\b", r"\breject\s+if\b", r"\bdo\s+not\s+use\b",
+        r"\bdo\s+not\b", r"\bmust\s+not\b", r"\bnever\b",
+        r"\bwithout\s+explicit\s+permission\b", r"\bexplicit\s+approval\b",
+        r"\bbefore\b", r"\bonly\s+when\b",
+    )
+    failures = {pattern for pattern in failure_patterns if re.search(pattern, content, re.I)}
     return len(numbers), len(identifiers), len(failures)
+
+
+def specificity_blocks(body: str) -> list[tuple[str, str]]:
+    """Return level-two and level-three heading blocks for targeted section checks."""
+    matches = list(re.finditer(r"^(#{2,3})\s+(.+?)\s*$", body, re.MULTILINE))
+    blocks = []
+    for index, match in enumerate(matches):
+        level = len(match.group(1))
+        end = len(body)
+        for following in matches[index + 1:]:
+            if len(following.group(1)) <= level:
+                end = following.start()
+                break
+        blocks.append((match.group(2).strip(), body[match.end():end]))
+    return blocks
 
 
 def _generic_phrase_count(content: str, phrases: list[str]) -> tuple[int, int, float]:
@@ -376,6 +395,8 @@ def _document_errors(doc: SkillDocument, package_identifiers: set[str] | None = 
                     f"({diversity:.3f}; minimum {MIN_SECTION_LEXICAL_DIVERSITY:.2f})"
                 )
         errors.extend(_section_repetition_errors(label, heading, content))
+
+    for heading, content in specificity_blocks(doc.body):
         matching_types = [group for group, alternatives in REQUIRED_GROUPS.items()
                           if group in SECTION_SPECIFIC_MINIMUMS
                           and _heading_matches(heading, alternatives)]
