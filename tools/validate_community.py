@@ -84,6 +84,8 @@ def _validate_path(path: str) -> list[str]:
     raw_parts = path.split("/")
     if any(part in {"", ".", ".."} for part in raw_parts):
         errors.append(f"{path!r}: empty, dot and traversal path components are not permitted")
+    if any(part.startswith(".") for part in raw_parts):
+        errors.append(f"{path!r}: hidden files and directories are not permitted")
     if re.search(r"%(?:2e|2f|5c)", path, re.I):
         errors.append(f"{path!r}: encoded traversal/separator sequences are not permitted")
     if not path.startswith("community/"):

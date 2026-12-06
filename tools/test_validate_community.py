@@ -91,6 +91,8 @@ def test_rejects_files_over_size_cap():
     "community/recipes/%2e%2e%2fescape.json",
     "community/recipes/ｕｎｉｃｏｄｅ.json",
     "community/recipes/SKILL.md",
+    "community/recipes/.x.json",
+    "community/.hidden/a.json",
 ])
 def test_rejects_path_traversal_unicode_and_skill_files(path):
     assert _validate(path)
