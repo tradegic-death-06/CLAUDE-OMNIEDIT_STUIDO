@@ -1,0 +1,11 @@
+# Every change needs the owner's review. Enabling "Require review from Code Owners"
+# in branch protection makes this binding; until then it is advisory.
+*                      @tradegic-death-06
+
+# Trust boundaries: these paths decide what outside contributors may touch.
+/.github/              @tradegic-death-06
+/tools/                @tradegic-death-06
+/common/               @tradegic-death-06
+/render/               @tradegic-death-06
+/SECURITY.md           @tradegic-death-06
+/skill-catalog.json    @tradegic-death-06
