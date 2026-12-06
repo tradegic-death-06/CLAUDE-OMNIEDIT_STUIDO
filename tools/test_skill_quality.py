@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lint_skill_quality import lint_repository, _package_identifiers, _section_specifics
+from lint_skill_quality import (\n    SECTION_SPECIFIC_MINIMUMS, SECTION_SPECIFICITY_HEADINGS,\n    lint_repository, _package_identifiers, _section_specifics,\n)
 from new_skill import create_skill, run_skill_tests, scaffold_gate
 
 
@@ -281,3 +281,8 @@ def test_package_specificity_recognizes_functions_fields_files_and_cli_options(t
     assert numbers == 0
     assert found_identifiers >= 4
     assert failures == 0
+
+
+def test_each_required_section_type_has_a_positive_specificity_minimum():
+    assert set(SECTION_SPECIFIC_MINIMUMS) == set(SECTION_SPECIFICITY_HEADINGS)
+    assert all(minimum >= 1 for minimum in SECTION_SPECIFIC_MINIMUMS.values())
