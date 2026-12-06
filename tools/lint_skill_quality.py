@@ -258,13 +258,13 @@ def _package_identifiers(skill_doc: Path) -> set[str]:
         except (OSError, UnicodeError):
             continue
         identifiers.update(name.lower() for name in re.findall(
-            r"^\\s*(?:async\\s+)?def\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*\\(", source, re.M
+            r"^\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", source, re.M
         ))
         identifiers.update(name.lower() for name in re.findall(
-            r"^\\s*class\\s+([A-Za-z_][A-Za-z0-9_]*)\\b", source, re.M
+            r"^\s*class\s+([A-Za-z_][A-Za-z0-9_]*)\b", source, re.M
         ))
         identifiers.update(name.lower() for name in re.findall(
-            r"^([A-Z][A-Z0-9_]{2,})\\s*=", source, re.M
+            r"^([A-Z][A-Z0-9_]{2,})\s*=", source, re.M
         ))
     for path in package_root.rglob("*.json"):
         if any(part in excluded for part in path.parts):
@@ -289,7 +289,7 @@ def _package_identifiers(skill_doc: Path) -> set[str]:
     except (OSError, UnicodeError):
         project_text = ""
     identifiers.update(item.lower() for item in re.findall(
-        r"^([A-Za-z_][A-Za-z0-9_-]+)\\s*=", project_text, re.M
+        r"^([A-Za-z_][A-Za-z0-9_-]+)\s*=", project_text, re.M
     ))
     return identifiers
 
@@ -297,20 +297,22 @@ def _package_identifiers(skill_doc: Path) -> set[str]:
 def _section_specifics(content: str, package_identifiers: set[str]) -> tuple[int, int, int]:
     """Return distinct numeric thresholds, package identifiers and failure clauses."""
     numbers = {match.group(0).strip().lower() for match in NUMBER_SPECIFIC_RE.finditer(content)
-               if re.search(r"(?:fps|frames?|seconds?|secs?|\\bs\\b|ms|db|lufs|px|pixels?|%)", match.group(0), re.I)
-               or re.search(r"\\b(?:at least|at most|no more than|less than|greater than|minimum|maximum|threshold)\\s+\\d", content[max(0, match.start()-18):match.end()+4], re.I)}
+               if re.search(r"(?:fps|frames?|seconds?|secs?|s|ms|db|lufs|px|pixels?|%)", match.group(0), re.I)
+               or re.search(r"\b(?:at least|at most|no more than|less than|greater than|minimum|maximum|threshold)\s+\d", content[max(0, match.start()-24):match.end()+4], re.I)}
     lowered = content.lower()
     identifiers = {symbol for symbol in package_identifiers
                    if re.search(rf"(?<![a-z0-9_]){re.escape(symbol)}(?![a-z0-9_])", lowered)}
     failures = {match.group(0).lower() for match in re.finditer(
-        r"\\b(?:fails?\\s+when|do\\s+not\\s+use\\s+when|reject\\s+if)\\b", content, re.I
+        r"\b(?:fails?\s+when|do\s+not\s+use\s+when|reject\s+if)\b", content, re.I
     )}
     return len(numbers), len(identifiers), len(failures)
 
 
 def _generic_phrase_count(content: str, phrases: list[str]) -> tuple[int, int, float]:
-    prose = re.sub(r"(?ms)^\\s*```.*?^s*```s*", "", content)
-    sentences = [part for part in re.split(r"(?<=[.!?])\\s+|\\n+", prose) if tokens(part)]
+    fence = chr(96) * 3
+    fenced_code = r"(?ms)^\s*" + re.escape(fence) + r".*?^\s*" + re.escape(fence) + r"\s*"
+    prose = re.sub(fenced_code, "", content)
+    sentences = [part for part in re.split(r"(?<=[.!?])\s+|\n+", prose) if tokens(part)]
     count = 0
     lowered = prose.lower()
     for phrase in phrases:
