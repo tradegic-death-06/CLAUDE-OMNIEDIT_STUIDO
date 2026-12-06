@@ -5,6 +5,8 @@ description: TODO: write a specific description of this skill, its inputs, and w
 
 # Jump Cut
 
+<!-- import_package: jump_cut -->
+
 ## Purpose
 
 TODO: Define the distinct editorial problem, intended outcome, and boundaries.
