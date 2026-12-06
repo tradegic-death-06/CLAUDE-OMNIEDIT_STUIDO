@@ -6,7 +6,10 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lint_skill_quality import (\n    SECTION_SPECIFIC_MINIMUMS, SECTION_SPECIFICITY_HEADINGS,\n    lint_repository, _package_identifiers, _section_specifics,\n)
+from lint_skill_quality import (
+    SECTION_SPECIFIC_MINIMUMS, SECTION_SPECIFICITY_HEADINGS,
+    lint_repository, _package_identifiers, _section_specifics,
+)
 from new_skill import create_skill, run_skill_tests, scaffold_gate
 
 
