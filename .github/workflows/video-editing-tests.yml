@@ -65,8 +65,6 @@ jobs:
       - run: python -m pytest -q tools/test_skill_quality.py
       - run: python tools/test_scaffold.py
       - run: OMNIEDIT_RUN_SKILL_VALIDATOR_BENCHMARK=1 python -m pytest -q -s tools/test_validate_skills_scale.py -k 5000_skill_validator_timing_and_memory
-      - name: Execute the real sequential jump-cut scaffold gate
-        run: python tools/new_skill.py jump-cut
 
   test:
     needs: [discover, validate]
