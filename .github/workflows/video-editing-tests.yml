@@ -54,6 +54,7 @@ jobs:
       - run: python -m compileall -q render/src
       - run: python -m pytest -q render/tests
       - run: python -m pytest -q tools/test_render_worker.py
+      - run: python -m pytest -q tools/test_validate_community.py
       - run: python tools/generate_render_feature_matrix.py --check
       - run: python -m compileall -q media
       - run: python -m pytest -q tools/test_discover_skills.py

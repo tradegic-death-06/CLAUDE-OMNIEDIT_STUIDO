@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "id": "motivated-match-cut",
+  "name": "Motivated match cut",
+  "description": "A concise community recipe for matching a visual element across two shots while preserving screen direction and editorial continuity.",
+  "category": "editing",
+  "steps": [
+    "Identify a stable visual feature in the outgoing shot and note its position in frame.",
+    "Choose an incoming shot with a comparable feature and align the cut around the shared visual idea."
+  ],
+  "tags": [
+    "match-cut",
+    "continuity"
+  ]
+}
