@@ -10,6 +10,7 @@ from .engine import LocalBackend, create_proxy
 from .errors import RenderError
 from .split import split_lossless
 from .verify import verify_output
+from .evidence import create_evidence_report
 
 
 def main(argv=None) -> int:
@@ -27,6 +28,12 @@ def main(argv=None) -> int:
     proxy.add_argument("--width", type=int, default=960)
     verify = sub.add_parser("verify")
     verify.add_argument("source", type=Path)
+    evidence = sub.add_parser("evidence", help="write JSON/Markdown verification and a frame contact sheet")
+    evidence.add_argument("source", type=Path)
+    evidence.add_argument("--output-dir", type=Path)
+    evidence.add_argument("--samples", type=int, default=16)
+    evidence.add_argument("--columns", type=int, default=4)
+    evidence.add_argument("--contact-sheet-width", type=int, default=320)
     args = parser.parse_args(argv)
     try:
         if args.command == "render":
@@ -36,6 +43,11 @@ def main(argv=None) -> int:
             report = split_lossless(args.source, max_size_bytes=int(args.max_size_mb * 1_000_000))
         elif args.command == "proxy":
             report = create_proxy(args.source, args.output, width=args.width)
+        elif args.command == "evidence":
+            report = create_evidence_report(
+                args.source, output_dir=args.output_dir, samples=args.samples,
+                columns=args.columns, contact_sheet_width=args.contact_sheet_width,
+            )
         else:
             report = verify_output(args.source)
         print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))

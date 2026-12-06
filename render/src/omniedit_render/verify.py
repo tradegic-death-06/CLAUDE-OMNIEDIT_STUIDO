@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from fractions import Fraction
 from pathlib import Path
@@ -21,10 +22,45 @@ def _rate(value: Any) -> float | None:
         return None
 
 
+SILENCE_EVENT_RE = re.compile(
+    r"\bsilence_(start|end):\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))"
+)
+
+
+def _parse_silence_intervals(stderr: str, media_duration: float) -> list[dict[str, float]]:
+    """Parse FFmpeg silencedetect events and close an unfinished tail at EOF."""
+    duration = float(media_duration)
+    if not math.isfinite(duration) or duration < 0:
+        raise ValueError("media_duration must be a finite non-negative number")
+    intervals: list[dict[str, float]] = []
+    open_start: float | None = None
+    for line in stderr.splitlines():
+        match = SILENCE_EVENT_RE.search(line)
+        if not match:
+            continue
+        event, raw_time = match.groups()
+        timestamp = float(raw_time)
+        if not math.isfinite(timestamp):
+            continue
+        timestamp = min(duration, max(0.0, timestamp))
+        if event == "start":
+            if open_start is None:
+                open_start = timestamp
+        elif open_start is not None:
+            end = max(open_start, timestamp)
+            if end > open_start:
+                intervals.append({"start": open_start, "end": end})
+            open_start = None
+    if open_start is not None and duration > open_start:
+        intervals.append({"start": open_start, "end": duration})
+    return intervals
+
+
 def verify_output(path: str | Path, *, expected_duration: float | None = None,
                   expected_frame_rate: float | None = None,
                   expected_frame_count: int | None = None,
-                  av_sync_tolerance: float = 0.15) -> dict[str, Any]:
+                  av_sync_tolerance: float = 0.15,
+                  require_audio: bool = True) -> dict[str, Any]:
     """Measure stream integrity, timing, frame count, black/silence and codecs."""
     target = Path(path).resolve()
     if not target.is_file():
@@ -49,16 +85,17 @@ def verify_output(path: str | Path, *, expected_duration: float | None = None,
 
     black = run([binary("ffmpeg"), "-hide_banner", "-i", str(target), "-vf",
                  "blackdetect=d=0.05:pix_th=0.10", "-an", "-f", "null", "-"])
-    silence = run([binary("ffmpeg"), "-hide_banner", "-i", str(target), "-af",
-                   "silencedetect=n=-50dB:d=0.1", "-vn", "-f", "null", "-"])
+    silence = (run([binary("ffmpeg"), "-hide_banner", "-i", str(target), "-af",
+                    "silencedetect=n=-50dB:d=0.1", "-vn", "-f", "null", "-"])
+               if audios else None)
     black_events = [{"start": float(a), "end": float(b)} for a, b in
                     re.findall(r"black_start:([0-9.]+) black_end:([0-9.]+)", black.stderr)]
-    silence_events = [{"start": float(a), "end": float(b)} for a, b in
-                      re.findall(r"silence_start:([0-9.]+).*?silence_end:([0-9.]+)", silence.stderr, re.S)]
+    silence_events = (_parse_silence_intervals(silence.stderr, fmt_duration)
+                      if silence is not None else [])
     if expected_frame_count is None and expected_duration is not None and expected_frame_rate is not None:
         expected_frame_count = round(expected_duration * expected_frame_rate)
     checks = {
-        "has_video": bool(videos), "has_audio": bool(audios),
+        "has_video": bool(videos), "has_audio": bool(audios) or not require_audio,
         "duration_matches_expected": expected_duration is None or abs(fmt_duration - expected_duration) <= max(0.05, av_sync_tolerance),
         "frame_count_matches_expected": expected_frame_count is None or abs(frame_count - expected_frame_count) <= 1,
         "frame_rate_matches_expected": expected_frame_rate is None or (
@@ -70,6 +107,7 @@ def verify_output(path: str | Path, *, expected_duration: float | None = None,
     }
     return {
         "path": str(target), "size_bytes": target.stat().st_size,
+        "audio_present": bool(audios),
         "duration_seconds": fmt_duration, "frame_count": frame_count,
         "frame_rate": measured_rate,
         "streams": [{"index": s.get("index"), "codec_type": s.get("codec_type"),

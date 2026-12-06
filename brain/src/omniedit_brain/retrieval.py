@@ -276,23 +276,20 @@ def search_skills(query: str, *, root: str | Path = ".", top_k: int = 5,
     n_docs = len(docs)
     doc_norms = index["doc_norms"]
     k1 = 1.5
-    # Accumulate only documents present in at least one query-term posting.
-    # Avoid O(catalog-size) score and matched-term arrays on every warm query.
-    scores: dict[int, float] = {}
-    matched_terms: dict[int, list[str]] = {}
+    scores = [0.0] * n_docs
+    matched_terms: list[list[str]] = [[] for _ in range(n_docs)]
     for term in terms:
         rows = postings.get(term, [])
         if not rows:
             continue
-        document_frequency = dfs.get(term, 0)
-        inverse = math.log(1.0 + (n_docs - document_frequency + 0.5) / (document_frequency + 0.5))
+        inverse = math.log(1.0 + (n_docs - dfs[term] + 0.5) / (dfs[term] + 0.5))
         for doc_id, frequency in rows:
-            scores[doc_id] = scores.get(doc_id, 0.0) + (
-                inverse * (frequency * (k1 + 1.0) / (frequency + doc_norms[doc_id]))
-            )
-            matched_terms.setdefault(doc_id, []).append(term)
+            contribution = inverse * (frequency * (k1 + 1.0) / (frequency + doc_norms[doc_id]))
+            scores[doc_id] += contribution
+            matched_terms[doc_id].append(term)
+    candidates = (doc_id for doc_id, score in enumerate(scores) if score > 0.0)
     top_ids = heapq.nsmallest(
-        top_k, scores,
+        top_k, candidates,
         key=lambda doc_id: (-scores[doc_id], docs[doc_id]["name"], docs[doc_id]["path"]),
     )
     return [
