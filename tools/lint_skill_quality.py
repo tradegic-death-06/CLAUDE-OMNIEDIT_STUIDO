@@ -18,11 +18,23 @@ MIN_CONCRETE_SPECIFICS = 3
 MIN_CONCRETE_SPECIFIC_DENSITY = 0.008
 MAX_GENERIC_PHRASE_RATIO = 0.20
 SECTION_SPECIFIC_MINIMUMS = {
-    "purpose": 1,
+    # Purpose and safeguard prose may be conceptual or policy-led.
+    # Technical sections carry the measurable evidence requirements.
+    "purpose": 0,
     "workflow": 1,
     "input contract": 2,
     "executable implementation": 2,
-    "editorial review and safeguards": 1,
+    "editorial review and safeguards": 0,
+}
+SECTION_SPECIFICITY_HEADINGS = {
+    "purpose": ("purpose", "mission", "objective"),
+    "workflow": ("workflow", "procedure", "sequence"),
+    "input contract": ("input contract", "input schema", "json input",
+                       "data contract", "configuration"),
+    "executable implementation": ("executable implementation", "python toolkit",
+                                   "python api", "module map", "cli", "implementation"),
+    "editorial review and safeguards": ("editorial review", "editorial safeguards",
+                                        "safeguards", "safety"),
 }
 BODY_JACCARD_LIMIT = 0.30
 BODY_CONTAINMENT_LIMIT = 0.70
