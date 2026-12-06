@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -16,9 +17,10 @@ def test_package_test_plan_includes_every_shared_and_catalogued_package():
         "tools unit tests", "common unit tests", "media unit tests",
         "brain unit tests", "render unit tests",
     ]
-    assert len(labels) == 14
-    assert "core-editing unit tests" in labels
-    assert "cutaways-and-b-roll unit tests" in labels
+    catalog = json.loads((ROOT / "skill-catalog.json").read_text(encoding="utf-8"))
+    expected_skills = [f"{item['name']} unit tests" for item in catalog["skills"]]
+    assert labels[5:] == expected_skills
+    assert len(labels) == 5 + len(expected_skills)
 
 
 def test_acceptance_runner_stops_at_first_failed_step():
