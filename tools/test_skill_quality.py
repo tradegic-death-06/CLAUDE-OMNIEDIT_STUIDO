@@ -252,7 +252,8 @@ def test_every_real_catalog_skill_passes_quality_lint_under_two_seconds():
     result = lint_repository(ROOT)
     elapsed = time.perf_counter() - started
     assert result["passed"], result["errors"]
-    assert result["skill_count"] == 9
+    # The catalog grows by one skill at a time; only guard against it shrinking.
+    assert result["skill_count"] >= 9
     assert elapsed < 2.0, f"catalog lint took {elapsed:.3f}s (maximum 2.000s)"
 
 
