@@ -142,6 +142,8 @@ python tools/validate_skills.py
 python tools/test_all_skills.py
 ```
 
+For a full clean-checkout acceptance pass, install the package and development dependencies first, ensure FFmpeg and `omniedit-render` are on `PATH`, and run `python tools/acceptance_check.py`. It checks repository validation, quality lint, every package's unit tests, and a generated test video through render verification and evidence reporting; it does not install dependencies.
+
 GitHub Actions validates common, media and brain packages, checks wheel schema inclusion, and tests catalogued skill packages in bounded matrix batches.
 
 ## Repository structure

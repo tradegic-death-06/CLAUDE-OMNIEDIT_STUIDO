@@ -16,6 +16,29 @@ MIN_SECTION_WORDS = 20
 MIN_SECTION_LEXICAL_DIVERSITY = 0.35
 MIN_CONCRETE_SPECIFICS = 3
 MIN_CONCRETE_SPECIFIC_DENSITY = 0.008
+MAX_GENERIC_PHRASE_RATIO = 0.20
+SECTION_SPECIFIC_MINIMUMS = {
+    "purpose": 1,
+    "workflow": 1,
+    "input contract": 2,
+    "executable implementation": 2,
+    "editorial review and safeguards": 1,
+}
+SECTION_SPECIFICITY_HEADINGS = {
+    "purpose": ("purpose", "mission", "objective", "role", "operating model",
+                "editorial taxonomy", "editorial workflow"),
+    "workflow": ("workflow", "procedure", "sequence", "operating model",
+                 "operational sequence"),
+    "input contract": ("input contract", "input schema", "json input",
+                       "data contract", "configuration"),
+    "executable implementation": ("executable implementation", "python toolkit",
+                                   "python api", "module map", "cli", "implementation"),
+    "editorial review and safeguards": ("editorial review", "editorial safeguards",
+                                        "safeguards", "safety", "diagnostic",
+                                        "quality gate", "editorial rules",
+                                        "interpretation safeguards",
+                                        "editorial distinctions"),
+}
 BODY_JACCARD_LIMIT = 0.30
 BODY_CONTAINMENT_LIMIT = 0.70
 DESCRIPTION_JACCARD_LIMIT = 0.45
@@ -27,15 +50,8 @@ TECHNIQUE_RE = re.compile(
     r"\b(?:J[- ]cut|L[- ]cut|match cut|smash cut|cutting on action|crossfade|"
     r"dip to black|dip to white|optical flow|scene detection|shot boundary|"
     r"eyeline match|graphic match|audio bridge|timecode|keyframe|inpainting|"
-    r"delogo|BM25|FFprobe|FFmpeg|OpenCV|EDL|RMS|LUFS)\b",
+    r"delogo|BM25|FFprobe|FFmpeg|OpenCV|EDL|RMS|LUFS|jump cut|cutaway|B[- ]roll)\b",
     re.I,
-)
-GENERIC_PHRASES = (
-    "this section provides useful guidance",
-    "follow these steps to complete the task",
-    "use the appropriate method for the project",
-    "make sure to follow the workflow",
-    "this is important for a successful result",
 )
 FRONTMATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n(.*)\Z", re.DOTALL)
 PLACEHOLDER_RE = re.compile(
@@ -64,10 +80,10 @@ REQUIRED_GROUPS = {
                 "editorial taxonomy"),
     "workflow": ("workflow", "procedure", "sequence", "operating model"),
     "input contract": ("input", "contract", "json", "configuration",
-                       "data model", "model", "dimensions", "annotation"),
-    "executable implementation": ("executable", "python", "cli", "toolkit",
+                       "data model", "dimensions", "annotation"),
+    "executable implementation": ("executable", "implementation", "python", "cli", "toolkit",
                                    "api", "operations", "scoring"),
-    "editorial review and safeguards": ("safeguard", "limitation", "limit",
+    "editorial review and safeguards": ("safeguard",
         "diagnostic", "interpretation", "editorial rules", "quality gate",
         "reporting", "error handling", "runtime constraints", "safety",
         "editorial distinctions", "validation"),
@@ -227,17 +243,142 @@ def _section_repetition_errors(label: str, heading: str, content: str) -> list[s
     return errors
 
 
-def _concrete_specifics(body: str, package_symbols: set[str]) -> set[str]:
-    specifics = {f"number:{match.group(0).strip().lower()}" for match in NUMBER_SPECIFIC_RE.finditer(body)}
-    specifics.update(f"technique:{match.group(0).lower()}" for match in TECHNIQUE_RE.finditer(body))
-    lowered = body.lower()
-    for symbol in package_symbols:
-        if re.search(rf"(?<![a-z0-9_]){re.escape(symbol)}(?![a-z0-9_])", lowered):
-            specifics.add(f"package:{symbol}")
-    return specifics
+def _load_generic_phrases(root: Path | None) -> list[str]:
+    candidates = ([root / "tools" / "generic_skill_phrases.json"] if root else [])
+    candidates.append(Path(__file__).resolve().parent / "generic_skill_phrases.json")
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            continue
+        phrases = data.get("phrases") if isinstance(data, dict) else None
+        if isinstance(phrases, list):
+            return [item.strip().lower() for item in phrases
+                    if isinstance(item, str) and item.strip()]
+    return []
 
 
-def _document_errors(doc: SkillDocument, package_symbols: set[str] | None = None) -> list[str]:
+def _package_identifiers(skill_doc: Path) -> set[str]:
+    """Collect real package symbols, fields, files and CLI options; ignore tests."""
+    package_root = skill_doc.parent
+    identifiers: set[str] = set()
+    excluded = {"tests", "__pycache__", ".pytest_cache", "build", "dist"}
+    for path in package_root.rglob("*"):
+        if not path.is_file() or any(part in excluded for part in path.parts):
+            continue
+        relative = path.relative_to(package_root).as_posix().lower()
+        identifiers.add(relative)
+        identifiers.add(path.name.lower())
+        if len(path.stem) >= 4:
+            identifiers.add(path.stem.lower())
+        if path.suffix.lower() != ".py":
+            continue
+        try:
+            source = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        identifiers.update(name.lower() for name in re.findall(
+            r"^\s*(?:async\s+)?def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", source, re.M
+        ))
+        identifiers.update(name.lower() for name in re.findall(
+            r"^\s*class\s+([A-Za-z_][A-Za-z0-9_]*)\b", source, re.M
+        ))
+        identifiers.update(name.lower() for name in re.findall(
+            r"^([A-Z][A-Z0-9_]{2,})\s*=", source, re.M
+        ))
+        identifiers.update(name.lower() for name in re.findall(
+            r"\b[A-Z][A-Z0-9_]{3,}\b", source
+        ))
+        identifiers.update(option.lower() for option in re.findall(
+            r"\.add_argument\(\s*['\"](--[A-Za-z0-9][A-Za-z0-9_-]*)",
+            source,
+        ))
+    for path in package_root.rglob("*.json"):
+        if any(part in excluded for part in path.parts):
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError):
+            continue
+        def visit(value):
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    if isinstance(key, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{2,}", key):
+                        identifiers.add(key.lower())
+                    visit(child)
+            elif isinstance(value, list):
+                for child in value:
+                    visit(child)
+        visit(data)
+    pyproject = package_root / "pyproject.toml"
+    try:
+        project_text = pyproject.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        project_text = ""
+    identifiers.update(item.lower() for item in re.findall(
+        r"^([A-Za-z_][A-Za-z0-9_-]+)\s*=", project_text, re.M
+    ))
+    return identifiers
+
+
+def _section_specifics(content: str, package_identifiers: set[str]) -> tuple[int, int, int]:
+    """Return distinct numeric thresholds, package identifiers and failure clauses."""
+    numbers = {match.group(0).strip().lower() for match in NUMBER_SPECIFIC_RE.finditer(content)
+               if re.search(r"(?:fps|frames?|seconds?|secs?|s|ms|db|lufs|px|pixels?|%)", match.group(0), re.I)
+               or re.search(r"\b(?:at least|at most|no more than|less than|greater than|minimum|maximum|threshold)\s+\d", content[max(0, match.start()-24):match.end()+4], re.I)}
+    lowered = content.lower()
+    identifiers = {symbol for symbol in package_identifiers
+                   if re.search(rf"(?<![a-z0-9_]){re.escape(symbol)}(?![a-z0-9_])", lowered)}
+    # Named editing operations are concrete, skill-specific identifiers in the editorial contract.
+    identifiers.update(
+        f"editorial:{match.group(0).lower()}"
+        for match in TECHNIQUE_RE.finditer(content)
+    )
+    failure_patterns = (
+        r"\bfails?\s+when\b", r"\breject\s+if\b", r"\bdo\s+not\s+use\b",
+        r"\bdo\s+not\b", r"\bmust\s+not\b", r"\bnever\b",
+        r"\bwithout\s+explicit\s+permission\b", r"\bexplicit\s+approval\b",
+        r"\bbefore\b", r"\bonly\s+when\b", r"\bno\s+code\s+path\b",
+        r"\bnot\s+proof\b", r"\binsufficient\b", r"\bnot\s+supported\b",
+        r"\bdoes\s+not\b", r"\bcannot\b",
+    )
+    failures = {pattern for pattern in failure_patterns if re.search(pattern, content, re.I)}
+    return len(numbers), len(identifiers), len(failures)
+
+
+def specificity_blocks(body: str) -> list[tuple[str, str]]:
+    """Return level-two and level-three heading blocks for targeted section checks."""
+    matches = list(re.finditer(r"^(#{2,3})\s+(.+?)\s*$", body, re.MULTILINE))
+    blocks = []
+    for index, match in enumerate(matches):
+        level = len(match.group(1))
+        end = len(body)
+        for following in matches[index + 1:]:
+            if len(following.group(1)) <= level:
+                end = following.start()
+                break
+        blocks.append((match.group(2).strip(), body[match.end():end]))
+    return blocks
+
+
+def _generic_phrase_count(content: str, phrases: list[str]) -> tuple[int, int, float]:
+    fence = chr(96) * 3
+    fenced_code = r"(?ms)^\s*" + re.escape(fence) + r".*?^\s*" + re.escape(fence) + r"\s*"
+    prose = re.sub(fenced_code, "", content)
+    sentences = [part for part in re.split(r"(?<=[.!?])\s+|\n+", prose) if tokens(part)]
+    generic_sentences = 0
+    for sentence in sentences:
+        lowered = sentence.lower()
+        if any(re.search(
+            rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])", lowered
+        ) for phrase in phrases):
+            generic_sentences += 1
+    total = max(1, len(sentences))
+    return generic_sentences, total, generic_sentences / total
+
+
+def _document_errors(doc: SkillDocument, package_identifiers: set[str] | None = None,
+                     generic_phrases: list[str] | None = None) -> list[str]:
     errors: list[str] = []
     label = doc.name
     description = doc.description.strip()
@@ -270,10 +411,6 @@ def _document_errors(doc: SkillDocument, package_symbols: set[str] | None = None
             continue
         if not any(_heading_matches(heading, alternatives) for heading in all_headings):
             errors.append(f"{label}: required section missing ({group})")
-    for phrase in GENERIC_PHRASES:
-        if phrase in lowered:
-            errors.append(f"{label}: generic filler phrase found: {phrase!r}")
-
     for heading, content in blocks:
         normalized = re.sub(r"[^a-z0-9 ]+", " ", heading.lower()).strip()
         if normalized in EXCLUDED_DEPTH_HEADINGS:
@@ -294,12 +431,39 @@ def _document_errors(doc: SkillDocument, package_symbols: set[str] | None = None
                 )
         errors.extend(_section_repetition_errors(label, heading, content))
 
-    specifics = _concrete_specifics(doc.body, package_symbols or set())
-    density = len(specifics) / max(1, len(body_words))
-    if len(specifics) < MIN_CONCRETE_SPECIFICS or density < MIN_CONCRETE_SPECIFIC_DENSITY:
+    for heading, content in specificity_blocks(doc.body):
+        matching_types = [group for group, alternatives in SECTION_SPECIFICITY_HEADINGS.items()
+                          if _heading_matches(heading, alternatives)]
+        for section_type in matching_types:
+            numeric_count, identifier_count, failure_count = _section_specifics(
+                content, package_identifiers or set()
+            )
+            measured = numeric_count + identifier_count + failure_count
+            minimum = SECTION_SPECIFIC_MINIMUMS[section_type]
+            if measured < minimum:
+                errors.append(
+                    f"{label}: section {heading!r} ({section_type}) concrete specifics "
+                    f"measured {measured} (numbers={numeric_count}, "
+                    f"package_identifiers={identifier_count}, "
+                    f"failure_conditions={failure_count}; minimum {minimum})"
+                )
+        phrase_count, sentence_count, ratio = _generic_phrase_count(
+            content, generic_phrases or []
+        )
+        if ratio > MAX_GENERIC_PHRASE_RATIO:
+            errors.append(
+                f"{label}: section {heading!r} generic-phrase ratio {ratio:.3f} "
+                f"({phrase_count}/{sentence_count} sentences; maximum "
+                f"{MAX_GENERIC_PHRASE_RATIO:.2f})"
+            )
+
+    specifics = _section_specifics(doc.body, package_identifiers or set())
+    total_specifics = sum(specifics)
+    density = total_specifics / max(1, len(body_words))
+    if total_specifics < MIN_CONCRETE_SPECIFICS or density < MIN_CONCRETE_SPECIFIC_DENSITY:
         errors.append(
-            f"{label}: concrete specifics are too sparse "
-            f"({len(specifics)} distinct; density {density:.3f}; "
+            f"{label}: document concrete specifics are too sparse "
+            f"({total_specifics} measured; density {density:.3f}; "
             f"need at least {MIN_CONCRETE_SPECIFICS} and density "
             f"{MIN_CONCRETE_SPECIFIC_DENSITY:.3f})"
         )
@@ -309,9 +473,9 @@ def _document_errors(doc: SkillDocument, package_symbols: set[str] | None = None
 def lint_documents(docs: list[SkillDocument], root: Path | None = None) -> dict:
     errors: list[str] = []
     nearest: dict[str, dict] = {}
-    package_symbols = _package_symbols(root)
+    generic_phrases = _load_generic_phrases(root)
     for doc in docs:
-        errors.extend(_document_errors(doc, package_symbols))
+        errors.extend(_document_errors(doc, _package_identifiers(doc.path), generic_phrases))
 
     body_sets = {doc.name: shingles(
         re.sub(r"(?ms)^##\s+Python package installation\b.*\Z", "", doc.body), 3

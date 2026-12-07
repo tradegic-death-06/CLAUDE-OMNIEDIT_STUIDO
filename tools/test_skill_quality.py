@@ -6,7 +6,10 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lint_skill_quality import lint_repository
+from lint_skill_quality import (
+    SECTION_SPECIFIC_MINIMUMS, SECTION_SPECIFICITY_HEADINGS,
+    lint_repository, _package_identifiers, _section_specifics,
+)
 from new_skill import create_skill, run_skill_tests, scaffold_gate
 
 
@@ -16,8 +19,23 @@ def write_repo(root: Path, docs: dict[str, str]) -> None:
         folder = root / "video-editing" / name
         folder.mkdir(parents=True)
         (folder / "SKILL.md").write_text(content, encoding="utf-8")
+        package = name.replace("-", "_")
+        package_dir = folder / package
+        package_dir.mkdir()
+        (package_dir / "__init__.py").write_text(
+            f"MAX_GAP_FRAMES = 2\n\ndef analyze_{package}(payload):\n    return payload\n",
+            encoding="utf-8",
+        )
+        schemas = folder / "schemas"
+        schemas.mkdir()
+        (schemas / "input.schema.json").write_text(json.dumps({
+            "type": "object", "properties": {
+                "source_id": {"type": "string"}, "source_in": {"type": "number"},
+                "source_out": {"type": "number"}, "frame_rate": {"type": "number"},
+            }
+        }), encoding="utf-8")
         skills.append({"name": name, "path": f"video-editing/{name}",
-                       "distribution": name, "package": name.replace("-", "_")})
+                       "distribution": name, "package": package})
     (root / "skill-catalog.json").write_text(
         json.dumps({"schema_version": 1, "skills": skills}), encoding="utf-8"
     )
@@ -42,11 +60,13 @@ def complete_skill(name: str, description: str, unique_topic: str) -> str:
         f"## Executable implementation\n\nUse Python to parse the JSON mapping, "
         "validate the declared fields, and return a structured report. The example "
         f"function analyze_{name.replace('-', '_')}(payload) checks required keys; "
-        "the implementation must not alter the source media or invent annotations.\n\n"
+        "the MAX_GAP_FRAMES constant defines the bounded comparison threshold. "
+        "The implementation must not alter source media or invent annotations.\n\n"
         f"## Editorial review and safeguards\n\nCompare the picture boundary with "
         "the audio bridge and assess whether an L-cut preserves the speaker's intent. "
         "Check the 0.15 s tolerance, note any contradictory evidence, and require a "
-        "human editor to approve changes that affect meaning or continuity.\n\n"
+        "human editor to approve changes that affect meaning or continuity. "
+        "Reject if the declared frame rate conflicts with the source metadata.\n\n"
         f"## Limitations\n\nThe method cannot infer intent from missing annotations "
         "or certify aesthetic quality. A technically valid EDL can still be editorially "
         "wrong; review the full sequence and retain the original media. "
@@ -190,3 +210,82 @@ def test_real_scaffold_test_runner_executes_skill_pytest_suite(tmp_path):
     passed, output = run_skill_tests(skill_dir, tmp_path)
     assert passed, output
     assert "1 passed" in output
+
+
+def test_many_unique_generic_sentences_fail_generic_phrase_ratio(tmp_path):
+    fixture = Path(__file__).parent / "tests" / "fixtures" / "padded-generic.md"
+    content = fixture.read_text(encoding="utf-8")
+    write_repo(tmp_path, {"padded-generic": content})
+    result = lint_repository(tmp_path)
+    assert not result["passed"]
+    assert any("generic-phrase ratio" in error and "Purpose" in error
+               for error in result["errors"])
+    assert any("concrete specifics measured" in error for error in result["errors"])
+
+
+def test_short_concrete_skill_passes_with_package_identifiers(tmp_path):
+    fixture = Path(__file__).parent / "tests" / "fixtures" / "short-concrete.md"
+    content = fixture.read_text(encoding="utf-8")
+    write_repo(tmp_path, {"short-concrete": content})
+    package = tmp_path / "video-editing" / "short-concrete" / "short_concrete"
+    package.joinpath("__init__.py").write_text(
+        "MAX_GAP_FRAMES = 2\n\ndef analyze_jump_cut(payload):\n    return payload\n",
+        encoding="utf-8",
+    )
+    schema = tmp_path / "video-editing" / "short-concrete" / "schemas" / "input.schema.json"
+    schema.write_text(json.dumps({
+        "type": "object", "properties": {
+            "source_id": {"type": "string"}, "source_in": {"type": "number"},
+            "source_out": {"type": "number"}, "frame_rate": {"type": "number"},
+            "max_gap_frames": {"type": "integer"},
+        }
+    }), encoding="utf-8")
+    result = lint_repository(tmp_path)
+    assert result["passed"], result["errors"]
+
+
+def test_every_real_catalog_skill_passes_quality_lint_under_two_seconds():
+    import time
+    from lint_skill_quality import ROOT
+
+    started = time.perf_counter()
+    result = lint_repository(ROOT)
+    elapsed = time.perf_counter() - started
+    assert result["passed"], result["errors"]
+    assert result["skill_count"] == 9
+    assert elapsed < 2.0, f"catalog lint took {elapsed:.3f}s (maximum 2.000s)"
+
+
+
+def test_package_specificity_recognizes_functions_fields_files_and_cli_options(tmp_path):
+    package = tmp_path / "video-editing" / "jump-cut"
+    scripts = package / "scripts"
+    schemas = package / "schemas"
+    scripts.mkdir(parents=True)
+    schemas.mkdir()
+    skill_doc = package / "SKILL.md"
+    skill_doc.write_text("# Test skill\n", encoding="utf-8")
+    (scripts / "jump_cut.py").write_text(
+        "def analyze_jump_cut(payload):\n"
+        "    return payload\n"
+        "parser.add_argument('--max-gap-frames')\n",
+        encoding="utf-8",
+    )
+    (schemas / "input.schema.json").write_text(json.dumps({
+        "type": "object",
+        "properties": {"source_id": {"type": "string"}},
+    }), encoding="utf-8")
+    identifiers = _package_identifiers(skill_doc)
+    references = (
+        "Call analyze_jump_cut with source_id. See scripts/jump_cut.py "
+        "and pass --max-gap-frames."
+    )
+    numbers, found_identifiers, failures = _section_specifics(references, identifiers)
+    assert numbers == 0
+    assert found_identifiers >= 4
+    assert failures == 0
+
+
+def test_each_required_section_type_has_a_positive_specificity_minimum():
+    assert set(SECTION_SPECIFIC_MINIMUMS) == set(SECTION_SPECIFICITY_HEADINGS)
+    assert all(minimum >= 1 for minimum in SECTION_SPECIFIC_MINIMUMS.values())
