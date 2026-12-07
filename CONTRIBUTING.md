@@ -41,6 +41,10 @@ For a clean-checkout acceptance pass, first install the repository's development
 
 Do not commit Python bytecode, test caches, generated reports, or local media. Add deliberate small test fixtures under `tests/fixtures/` when they are required and suitable for version control.
 
+## Skill review reports
+
+Before requesting review, run `python tools/skill_review_pack.py <skill-name>` from the repository root. The report summarizes required-section coverage, section depth and concrete specifics, placeholder locations, skill-only quality lint, nearest skills, the skill's test result (with a 180-second timeout), and its public Python/CLI surface. The command exits non-zero if placeholders remain, lint fails, or the skill tests fail.
+
 ## Documentation quality
 
 - Keep public README files accurate and focused on users.

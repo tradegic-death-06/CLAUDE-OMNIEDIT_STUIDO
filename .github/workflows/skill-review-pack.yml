@@ -1,0 +1,27 @@
+name: Skill review pack tests
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test-review-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Test skill review pack
+        run: python -m pytest -q tools/test_skill_review_pack.py
+      - name: Smoke-test review pack against a real skill
+        run: python tools/skill_review_pack.py core-editing
