@@ -178,12 +178,17 @@ def _face_subjects(path: Path, cuts: list[dict[str, Any]], fps: float,
                    width: int, warnings: list[str]) -> list[dict[str, Any]]:
     try:
         import cv2
-    except ImportError:
-        warnings.append("OpenCV unavailable; face subjects are null")
+        # Some partially installed or stub OpenCV modules import successfully but
+        # do not expose the video/cascade APIs required by this optional feature.
+        required = ("CascadeClassifier", "VideoCapture", "cvtColor",
+                    "CAP_PROP_POS_FRAMES", "COLOR_BGR2GRAY", "data")
+        if any(not hasattr(cv2, name) for name in required):
+            raise ImportError("OpenCV module lacks required face-detection APIs")
+        cascade_path = str(Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml")
+        detector = cv2.CascadeClassifier(cascade_path)
+    except (ImportError, AttributeError, OSError) as exc:
+        warnings.append(f"OpenCV unavailable; face subjects are null ({exc})")
         return [{"tail": None, "head": None} for _ in cuts]
-
-    cascade_path = str(Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml")
-    detector = cv2.CascadeClassifier(cascade_path)
     if detector.empty():
         warnings.append("OpenCV Haar face cascade unavailable; face subjects are null")
         return [{"tail": None, "head": None} for _ in cuts]
