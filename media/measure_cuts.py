@@ -256,9 +256,11 @@ def measure_cuts(video: str | Path, cuts_path: str | Path, *, window: float = 0.
     for index, cut in enumerate(cuts):
         if audio_available:
             decode_window = max(window, tone_window)
-            tail_samples = _decode_audio(source, max(0.0, cut["time"] - decode_window),
-                                         decode_window)
-            head_samples = _decode_audio(source, cut["time"], decode_window)
+            tail_duration = min(decode_window, cut["time"])
+            head_duration = min(decode_window, duration - cut["time"])
+            tail_samples = _decode_audio(source, cut["time"] - tail_duration,
+                                         tail_duration)
+            head_samples = _decode_audio(source, cut["time"], head_duration)
             tail = _measure_audio_side(tail_samples, window=window,
                                        tone_window=tone_window, side="tail")
             head = _measure_audio_side(head_samples, window=window,
