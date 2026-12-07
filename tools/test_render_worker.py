@@ -94,7 +94,7 @@ def test_workflow_is_dispatch_only_owner_only_and_has_minimum_permissions():
     assert "github.actor == github.repository_owner" in workflow
     assert "contents: read" in workflow
     assert "timeout-minutes: 45" in workflow
-    assert "actions/upload-artifact@v4.6.2" in workflow
+    assert "actions/upload-artifact@v7.0.2" in workflow
     assert "path: worker-output/" in workflow
     assert "secrets." not in workflow
     assert "persist-credentials: false" in workflow

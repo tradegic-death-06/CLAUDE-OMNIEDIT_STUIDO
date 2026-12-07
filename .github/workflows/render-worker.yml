@@ -49,13 +49,13 @@ jobs:
       MAX_DURATION_SECONDS: ${{ inputs.max_duration_seconds }}
       ALLOWED_HOSTS: ${{ vars.OMNIEDIT_RENDER_ALLOWED_HOSTS }}
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5.6.0
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
-      - uses: actions/cache@v4.2.0
+      - uses: actions/cache@v6.1.0
         with:
           path: |
             ~/.npm
@@ -75,7 +75,7 @@ jobs:
           python -m pip install --disable-pip-version-check -e ./common -e ./brain -e ./render
       - name: Validate inputs, download allowlisted media and render
         run: python tools/render_worker.py
-      - uses: actions/upload-artifact@v4.6.2
+      - uses: actions/upload-artifact@v7.0.2
         if: success()
         with:
           name: omniedit-render-${{ github.run_id }}
