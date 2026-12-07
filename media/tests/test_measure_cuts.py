@@ -76,7 +76,7 @@ def test_level_step_measures_both_sides(stepped_video: Path, tmp_path: Path) -> 
     assert (head - tail) == pytest.approx(24.0, abs=0.5)
 
 
-def test_video_without_audio_keeps_video_and_null_audio(silent_gap_video: Path, tmp_path: Path) -> None:
+def test_video_without_audio_keeps_video_and_null_audio(tmp_path: Path) -> None:
     video_only = _make_video(tmp_path / "video-only.mkv", None)
     result = measure_cuts(video_only, _cuts_file(tmp_path / "no-audio"), window=0.25)
     assert result["frame"]["width"] == 160
@@ -106,6 +106,7 @@ def test_missing_opencv_returns_null_subjects(monkeypatch: pytest.MonkeyPatch,
     ({"cuts": [{"id": "a", "time": 1.0}, {"id": "b", "time": 1.0}]}, "strictly increasing"),
     ({"cuts": [{"id": "a", "time": 1.0}, {"id": "a", "time": 2.0}]}, "Duplicate cut id"),
     ({"cuts": [{"id": "a", "time": 0.1}]}, "at least"),
+    ({"cuts": [{"id": "a", "time": 3.9}]}, "at least"),
     ({"cuts": [{"id": "a", "time": 2.0, "extra": True}]}, "only 'id' and 'time'"),
     ({"cuts": [{"id": "a", "time": 1.0}], "extra": 1}, "only the 'cuts' key"),
 ])
@@ -125,3 +126,16 @@ def test_cli_refuses_output_equal_to_video(silent_gap_video: Path, tmp_path: Pat
     )
     assert result.returncode == 2
     assert "must not overwrite the source video" in result.stderr
+
+ 
+def test_cli_bad_cuts_returns_exit_code_two(silent_gap_video: Path, tmp_path: Path) -> None:
+    bad = tmp_path / "bad-cli.json"
+    bad.write_text(json.dumps({"cuts": [{"id": "late", "time": 3.9}]}), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "-m", "media.cli", "measure-cuts", str(silent_gap_video),
+         "--cuts", str(bad), "--output", str(tmp_path / "never-written.json")],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 2
+    assert "at least" in result.stderr
+    assert not (tmp_path / "never-written.json").exists()

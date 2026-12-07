@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import array
-import builtins
 import json
 import math
 import shutil
@@ -128,11 +127,14 @@ def _decode_audio(path: Path, start: float, duration: float, *, timeout: float =
 def _measure_audio_side(samples: array.array, *, window: float, tone_window: float,
                         side: str) -> dict[str, Any]:
     window_count = round(window * _SAMPLE_RATE)
+    tone_count = round(tone_window * _SAMPLE_RATE)
     if side == "tail":
         level_samples = samples[max(0, len(samples) - window_count):]
+        tone_samples = samples[max(0, len(samples) - tone_count):]
     else:
         level_samples = samples[:window_count]
-    blocks = _blocks(samples)
+        tone_samples = samples[:tone_count]
+    blocks = _blocks(tone_samples)
     block_levels = [_dbfs(rms) for rms, _ in blocks]
     room_tone = _percentile(block_levels, 10.0)
     threshold = room_tone + 6.0
@@ -173,7 +175,7 @@ def _frame_rate(stream: dict[str, Any]) -> float | None:
 
 
 def _face_subjects(path: Path, cuts: list[dict[str, Any]], fps: float,
-                   width: int, height: int, warnings: list[str]) -> list[dict[str, Any]]:
+                   width: int, warnings: list[str]) -> list[dict[str, Any]]:
     try:
         import cv2
     except ImportError:
@@ -249,13 +251,14 @@ def measure_cuts(video: str | Path, cuts_path: str | Path, *, window: float = 0.
     if not audio_available:
         warnings.append("No audio stream; audio measurements are null")
 
-    subjects = _face_subjects(source, cuts, fps, int(width), int(height), warnings)
+    subjects = _face_subjects(source, cuts, fps, int(width), warnings)
     measured = []
     for index, cut in enumerate(cuts):
         if audio_available:
-            tail_samples = _decode_audio(source, max(0.0, cut["time"] - tone_window),
-                                         tone_window)
-            head_samples = _decode_audio(source, cut["time"], tone_window)
+            decode_window = max(window, tone_window)
+            tail_samples = _decode_audio(source, max(0.0, cut["time"] - decode_window),
+                                         decode_window)
+            head_samples = _decode_audio(source, cut["time"], decode_window)
             tail = _measure_audio_side(tail_samples, window=window,
                                        tone_window=tone_window, side="tail")
             head = _measure_audio_side(head_samples, window=window,
