@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omniedit.local/schemas/measure-cuts.schema.json",
+  "title": "OMNIEDIT Cut Measurements",
+  "type": "object",
+  "required": ["frame", "cuts", "warnings"],
+  "properties": {
+    "frame": {
+      "type": "object",
+      "required": ["fps", "width", "height"],
+      "properties": {
+        "fps": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "cuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "time", "tail", "head"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "time": {"type": "number", "minimum": 0},
+          "tail": {"$ref": "#/$defs/side"},
+          "head": {"$ref": "#/$defs/side"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "side": {
+      "type": "object",
+      "required": ["level_db", "room_tone_db", "silence_s", "subject", "subject_kind"],
+      "properties": {
+        "level_db": {"type": ["number", "null"]},
+        "room_tone_db": {"type": ["number", "null"]},
+        "silence_s": {"type": ["number", "null"], "minimum": 0},
+        "state": {"enum": ["pause", "noise"]},
+        "subject": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["cx", "cy", "height"],
+              "properties": {
+                "cx": {"type": "number", "minimum": 0, "maximum": 1},
+                "cy": {"type": "number", "minimum": 0, "maximum": 1},
+                "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "subject_kind": {"const": "face"}
+      },
+      "additionalProperties": false
+    }
+  }
+}
