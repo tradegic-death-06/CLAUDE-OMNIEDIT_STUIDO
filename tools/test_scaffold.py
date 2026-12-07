@@ -24,8 +24,13 @@ def main() -> int:
         document = (first / "SKILL.md").read_text(encoding="utf-8")
         assert "TODO:" in document
         assert (first / "tests" / "test_smoke.py").is_file()
+        readme = (first / "README.md").read_text(encoding="utf-8")
+        pyproject = (first / "pyproject.toml").read_text(encoding="utf-8")
+        assert "Distribution: first-skill;" in readme
+        assert 'name = "first-skill"' in pyproject
         catalog = json.loads((root / "skill-catalog.json").read_text(encoding="utf-8"))
         assert [entry["name"] for entry in catalog["skills"]] == ["first-skill"]
+        assert catalog["skills"][0]["distribution"] == "first-skill"
         try:
             create_skill(
                 "second-skill", root=root,

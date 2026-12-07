@@ -87,7 +87,7 @@ def create_skill(
                            + "\n- ".join(gate_errors))
 
     package = name.replace("-", "_")
-    distribution = f"omniedit-{name}"
+    distribution = name
     title = name.replace("-", " ").title()
     target.mkdir(parents=True)
     (target / "tests").mkdir()
