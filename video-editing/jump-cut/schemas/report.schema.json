@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omniedit.local/jump-cut/report.schema.json",
+  "title": "Jump-cut analysis report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project",
+    "intent",
+    "profile",
+    "frame",
+    "segment_count",
+    "transition_count",
+    "summary",
+    "cadence",
+    "transitions",
+    "warnings",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project": {
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "tighten",
+        "time_compress",
+        "stylistic"
+      ]
+    },
+    "profile": {
+      "type": "string"
+    },
+    "frame": {
+      "type": "object",
+      "required": [
+        "fps",
+        "width",
+        "height"
+      ]
+    },
+    "segment_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "transition_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "verdict_counts",
+        "mean_risk",
+        "highest_risk",
+        "timeline_duration_s",
+        "source_removed_s",
+        "compression_ratio"
+      ]
+    },
+    "cadence": {
+      "type": "object",
+      "required": [
+        "segment_count",
+        "span_s",
+        "cuts_per_minute",
+        "mean_segment_s",
+        "shortest_segment_s",
+        "longest_segment_s",
+        "duration_variation",
+        "findings"
+      ],
+      "properties": {
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "severity",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "severity": {
+                "enum": [
+                  "info",
+                  "warning",
+                  "error"
+                ]
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "from_segment",
+          "to_segment",
+          "cut_time",
+          "same_setup",
+          "scale_direction",
+          "covers",
+          "measures",
+          "components",
+          "adjusted_components",
+          "risk",
+          "confidence",
+          "verdict",
+          "reasons",
+          "diagnostics",
+          "treatments"
+        ],
+        "properties": {
+          "from_segment": {
+            "type": "string"
+          },
+          "to_segment": {
+            "type": "string"
+          },
+          "cut_time": {
+            "type": "number"
+          },
+          "same_setup": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "scale_direction": {
+            "enum": [
+              -1,
+              0,
+              1
+            ]
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "cutaway",
+                "overlay",
+                "transition",
+                "audio_bridge",
+                "punch_in"
+              ]
+            }
+          },
+          "measures": {
+            "type": "object",
+            "required": [
+              "displacement",
+              "scale_change",
+              "angle_delta",
+              "removed_s",
+              "pause_total_s",
+              "level_delta_db",
+              "tone_delta_db",
+              "timeline_gap_s"
+            ],
+            "properties": {
+              "displacement": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "scale_change": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "angle_delta": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "removed_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "pause_total_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "level_delta_db": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tone_delta_db": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "timeline_gap_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "same_setup": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          },
+          "components": {
+            "type": "object",
+            "required": [
+              "visual_pop",
+              "audio_edge",
+              "speech_integrity",
+              "pause_rhythm",
+              "motion_integrity",
+              "time_gap"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "visual_pop": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "audio_edge": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "speech_integrity": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "pause_rhythm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "motion_integrity": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "time_gap": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          },
+          "risk": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "verdict": {
+            "enum": [
+              "clean",
+              "continuous_edit",
+              "deliberate_style",
+              "acceptable",
+              "ambiguous_jump",
+              "insufficient_annotation",
+              "needs_treatment",
+              "reject"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "enum": [
+                    "info",
+                    "warning",
+                    "error"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "treatments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "priority",
+                "type",
+                "parameters",
+                "reason"
+              ],
+              "properties": {
+                "priority": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "type": {
+                  "type": "string"
+                },
+                "parameters": {
+                  "type": "object"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "adjusted_components": {
+            "type": "object",
+            "required": [
+              "visual_pop",
+              "audio_edge",
+              "speech_integrity",
+              "pause_rhythm",
+              "motion_integrity",
+              "time_gap"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "visual_pop": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "audio_edge": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "speech_integrity": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "pause_rhythm": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "motion_integrity": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              },
+              "time_gap": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

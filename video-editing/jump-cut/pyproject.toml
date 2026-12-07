@@ -3,10 +3,18 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "omniedit-jump-cut"
-version = "0.1.0"
+name = "jump-cut"
+version = "1.0.0"
+description = "Jump-cut risk analysis, reframe and audio-edge treatments, and cadence checks."
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest", "jsonschema"]
+
+[project.scripts]
+jump-cut = "jump_cut.engine:main"
 
 [tool.setuptools.packages.find]
 include = ["jump_cut*"]

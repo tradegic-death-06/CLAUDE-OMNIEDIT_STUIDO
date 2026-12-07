@@ -34,7 +34,7 @@
     {
       "name": "jump-cut",
       "path": "video-editing/jump-cut",
-      "distribution": "omniedit-jump-cut",
+      "distribution": "jump-cut",
       "package": "jump_cut"
     },
     {
