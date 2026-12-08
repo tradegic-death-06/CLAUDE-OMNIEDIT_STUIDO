@@ -55,12 +55,12 @@ Exit codes: 0 valid, 1 structurally invalid, 2 input/output error.
 
 **EDL 1.0** defines source-referenced clips, track placement, timing, and editorial provenance. **EDL 1.1** retains that base contract and adds explicit operations:
 
-- Transitions between clips, including the transition types declared by the schema.
-- Constant speed changes and speed ramps.
-- Framing and transform operations: crop, zoom, position, rotation, and transform keyframes.
-- Audio gain, fade-in/fade-out, and replacement audio source operations.
-- Rectangular region operations for inpaint and delogo.
-- Text and title clips, including explicit font-file requirements.
+- Transitions: `dissolve`, `crossfade`, `fade`, `wipe`, `dip_to_black`, `dip_to_white`, and `match_cut`.
+- Speed: a positive constant speed factor or a ramp with ordered `time_seconds`/`speed` keyframes.
+- Framing/transform: normalized `crop` rectangle, `zoom`, `position` (`x`/`y`), `rotation_degrees`, and transform keyframes carrying those values.
+- Audio operations: `gain_db`, `fade_in_seconds`, `fade_out_seconds`, `replace_source_id`, and `replace_source_in_seconds`.
+- Rectangular `regions` with operation `inpaint` or `delogo`, normalized `x`/`y`/`width`/`height`, and optional start/end times.
+- Text on title-kind clips (`text.content` and explicit `text.font_file`) and separate `title_clips` with text, timing, and style/font-file fields.
 
 Both versions use stable source IDs and URIs, source-relative in/out points, timeline-relative starts, tracks, and evidence/editorial provenance. Optional source duration, frame rate, and timeline duration are validated when supplied. Audio clips can carry picture-source provenance for J-cut/L-cut timing. The validator preserves unknown extension fields for forward-compatible metadata.
 
