@@ -65,6 +65,6 @@ Phase 1 implementation and CI acceptance completed; fast-forward merged to `main
 - Verified generated scene timelines against the shared Phase 1 Timeline model.
 - GitHub Actions acceptance passed: media tests, common tests, repository tooling, and all catalogued skill suites (PR validation run #102).
 
-- Final GitHub Actions run #178 passed, including the plan compilation smoke test, all common/media/brain tests, wheel/schema checks, repository tooling, and all nine skill suites.
+- Final GitHub Actions run #178 passed, including the plan compilation smoke test, all common/media/brain tests, wheel/schema checks, repository tooling, and all catalogued skill suites.
 - Merged Phase 3 PR #2 to `main` with squash commit `4b13e06ed4d66fbae7399ec526554149f97f2c64`.
 
