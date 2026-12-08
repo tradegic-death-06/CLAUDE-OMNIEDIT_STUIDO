@@ -32,20 +32,15 @@ NUMBER_WORDS = {
 
 
 def _code_contexts(text: str):
-    """Yield code-block lines and inline-code lines with their source-line context."""
-    covered: list[tuple[int, int]] = []
+    """Yield code-only text from fenced blocks and inline spans."""
     for match in FENCED_CODE_RE.finditer(text):
-        covered.append(match.span())
         for line in match.group(1).splitlines():
             yield line
+    fenced_spans = [match.span() for match in FENCED_CODE_RE.finditer(text)]
     for match in INLINE_CODE_RE.finditer(text):
-        if any(start <= match.start() < end for start, end in covered):
+        if any(start <= match.start() < end for start, end in fenced_spans):
             continue
-        line_start = text.rfind("\n", 0, match.start()) + 1
-        line_end = text.find("\n", match.end())
-        if line_end < 0:
-            line_end = len(text)
-        yield text[line_start:line_end]
+        yield match.group(1)
 
 
 def load_project_metadata(root: Path) -> tuple[set[str], set[str]]:
@@ -75,11 +70,12 @@ def check_unknown_commands(
     errors: list[str] = []
     seen: set[tuple[str, str]] = set()
     for context in _code_contexts(text):
-        install_context = bool(re.search(r"\bpip\s+install\b", context, re.IGNORECASE))
-        project_name_context = bool(re.search(r"^\s*name\s*=", context, re.IGNORECASE))
         for match in COMMAND_RE.finditer(context):
             token = match.group(0)
-            if token in package_names and (install_context or project_name_context):
+            prefix = context[:match.start()]
+            package_install = bool(re.search(r"\\bpip\\s+install\\b", prefix, re.IGNORECASE))
+            package_name_assignment = bool(re.search(r"^\\s*name\\s*=\\s*['\\"]?$", prefix, re.IGNORECASE))
+            if token in package_names and (package_install or package_name_assignment):
                 continue
             key = (token, context)
             if token not in scripts and key not in seen:
