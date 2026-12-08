@@ -73,8 +73,8 @@ def check_unknown_commands(
         for match in COMMAND_RE.finditer(context):
             token = match.group(0)
             prefix = context[:match.start()]
-            package_install = bool(re.search(r"\\bpip\\s+install\\b", prefix, re.IGNORECASE))
-            package_name_assignment = bool(re.search(r"^\\s*name\\s*=\\s*['\\"]?$", prefix, re.IGNORECASE))
+            package_install = bool(re.search(r"\bpip\s+install\b", prefix, re.IGNORECASE))
+            package_name_assignment = bool(re.search(r"^\s*name\s*=\s*['\"]?$", prefix, re.IGNORECASE))
             if token in package_names and (package_install or package_name_assignment):
                 continue
             key = (token, context)
