@@ -14,7 +14,7 @@ All notable repository changes are documented here.
 
 ## 2026-12-04 — Phase 3 Creative Brain and EDL (complete)
 
-- Added the installable `omniedit-brain` package and versioned EDL 1.0 schema.
+- Added the installable omniedit-brain package and versioned EDL 1.0 schema.
 - Added source-referenced video, audio, still and graphic clip records with independent source/timeline timebases, tracks, editorial intent, rationale, and evidence provenance.
 - Added optional audio-to-picture provenance links to represent J-cut/L-cut timing without conflating picture and sound edits.
 - Added deterministic validation for source references, source bounds, timing, duplicate IDs, same-track overlaps, and declared timeline duration.
@@ -38,7 +38,7 @@ GitHub Actions acceptance passed on run #140: shared foundation, media and brain
 - Extended the root test runner to include common foundation tests.
 - Centralized JSON report serialization across all catalogued skills while preserving skill-specific Markdown reports.
 - Added a hash-based regression test that rejects byte-identical report/timeline engine copies.
-- Added Python distribution metadata and documented import-package names for all nine skills.
+- Added Python distribution metadata and documented import-package names for all catalogued skills.
 - Added a machine-readable skill catalog and made the skill scaffold update it automatically.
 - Added changed-skill CI discovery, bounded matrix batching, scheduled full runs, and parallel local test execution.
 - Added an automated scaffold acceptance check that validates and removes its temporary `demo-skill`.
@@ -52,19 +52,19 @@ Phase 1 implementation and CI acceptance completed; fast-forward merged to `main
 - Added regression coverage for shared CLI helper defaults, file output, stdout output, and missing-input errors.
 
 - Completed Phase 1 CLI/timebase integration hardening and preserved legacy frame-rounding behaviour.
-- Final GitHub Actions acceptance: shared package/tooling validation and all nine skill test suites passed on commit `28650c9`.
+- Final GitHub Actions acceptance: shared package/tooling validation and all catalogued skill test suites passed on commit `28650c9`.
 
 
 ## 2026-12-04 — Phase 2 Media Understanding (complete)
 
-- Added the installable `omniedit-media` package with FFprobe metadata, FFmpeg scene candidates, audio signal measurements, and optional OpenCV visual/motion metrics.
+- Added the installable omniedit-media package with FFprobe metadata, FFmpeg scene candidates, audio signal measurements, and optional OpenCV visual/motion metrics.
 - Added evidence-preserving adapters for seven existing skill workflows and a versioned, wheel-packaged evidence schema.
 - Rebased Phase 2 implementation onto a clean branch from the latest Phase 1 `main` foundation rather than merging the diverged prototype branch.
 - Added FFmpeg-backed synthetic media tests, package/wheel checks, and media-suite integration into GitHub Actions and the aggregate test runner.
 - Hardened source-preservation checks, input validation, weighted audio RMS, and onset peak counting.
 - Verified generated scene timelines against the shared Phase 1 Timeline model.
-- GitHub Actions acceptance passed: media tests, common tests, repository tooling, and all nine skill suites (PR validation run #102).
+- GitHub Actions acceptance passed: media tests, common tests, repository tooling, and all catalogued skill suites (PR validation run #102).
 
 - Final GitHub Actions run #178 passed, including the plan compilation smoke test, all common/media/brain tests, wheel/schema checks, repository tooling, and all nine skill suites.
 - Merged Phase 3 PR #2 to `main` with squash commit `4b13e06ed4d66fbae7399ec526554149f97f2c64`.
-- Phase 4 execution/rendering remains out of scope and has not started.
+
