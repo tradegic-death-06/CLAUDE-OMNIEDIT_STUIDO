@@ -21,7 +21,8 @@ FENCED_CODE_RE = re.compile(r"\x60{3}[^\n]*\n(.*?)\x60{3}", re.DOTALL)
 PYTHON_VERSION_RE = re.compile(r"\bPython\s+(\d+)\.(\d+)\b", re.IGNORECASE)
 SKILL_COUNT_RE = re.compile(
     r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+)"
-    r"\s+(?:(?:independent|existing|catalogued)\s+)?(?:Claude\s+)?skills?\b",
+    r"\s+(?:(?:independent|existing|catalogued)\s+)?(?:Claude\s+)?"
+    r"(?:skills\b|skill(?=\s*(?:[.,;:!?)]|$)|\s+(?:is|exists|available|in|currently|total)\b))",
     re.IGNORECASE,
 )
 NUMBER_WORDS = {
