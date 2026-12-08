@@ -1,6 +1,6 @@
-# OMNIEDIT Creative Brain — Phase 3
+# OMNIEDIT Creative Brain
 
-The Creative Brain defines the boundary between editorial reasoning and executable operations. Phase 3 introduces bounded skill retrieval, a versioned Editorial Decision List (EDL), and deterministic validation.
+The Creative Brain defines the boundary between editorial reasoning and executable operations. It provides bounded skill retrieval, a versioned Editorial Decision List (EDL), and deterministic validation.
 
 ## Architecture
 
@@ -8,7 +8,7 @@ The Creative Brain defines the boundary between editorial reasoning and executab
 2. **Creative reasoning (model/skill layer):** interpret the brief and available evidence; identify narrative purpose, compare editorial alternatives, and state decisions, rationale, assumptions, and unresolved questions.
 3. **Skill retrieval (this package):** rank catalogued skills for a task using bounded BM25 lexical retrieval; return a shortlist and section headings rather than loading the whole library into model context.
 4. **EDL contract (this package):** represent source-referenced editorial decisions and validate timing, source references, track overlaps, and declared duration.
-5. **Execution (Phase 4):** a future renderer may consume a validated EDL. It is not implemented here.
+5. **Rendering:** a validated EDL can be compiled to video by the [omniedit-render package](../render/README.md).
 
 Neither retrieval nor EDL validation makes creative decisions. Retrieval supplies candidate knowledge; the reasoning layer must decide which techniques fit the brief and evidence. The plan compiler converts those explicit decisions into a validated EDL without automatic shot selection or timing inference. The EDL validator checks structure rather than judging artistic quality.
 
@@ -20,7 +20,7 @@ From the repository root:
 python -m pip install -e './brain[test]'
 ```
 
-Python 3.10+ is required.
+Python 3.11 or newer is recommended for the whole toolchain; omniedit-brain itself declares >=3.10.
 
 ## Retrieve relevant skills
 
@@ -36,16 +36,16 @@ The retrieval engine reads the machine-readable `skill-catalog.json`, extracts s
 The reasoning layer (or a human editor) authors an explicit plan using source IDs, source in/out points, timeline positions, tracks, editorial intent, rationale, and evidence references. The compiler does not choose shots, infer timings, or invent story facts; it copies only the declared EDL fields and runs the same deterministic validator.
 
 ```bash
-omniedit-plan examples/documentary-plan.json --output assembly.edl.json
+omniedit-plan brain/examples/documentary-plan.json --output assembly.edl.json
 omniedit-edl assembly.edl.json
 ```
 
-The plan may carry provenance for the media evidence pack and retrieved skill shortlist, plus assumptions and unresolved questions. Those fields remain attached to the EDL for review. A successful compile means the plan satisfies the EDL 1.0 structural contract, not that its creative decisions are correct.
+The plan may carry provenance for the media evidence pack and retrieved skill shortlist, plus assumptions and unresolved questions. Those fields remain attached to the EDL for review. A successful compile means the plan satisfies the EDL 1.0 or 1.1 structural contract, not that its creative decisions are correct.
 
 ## Validate an EDL
 
 ```bash
-omniedit-edl examples/documentary-assembly.edl.json
+omniedit-edl brain/examples/documentary-assembly.edl.json
 omniedit-edl examples/documentary-assembly.edl.json --output validation-report.json
 ```
 
@@ -53,14 +53,16 @@ Exit codes: 0 valid, 1 structurally invalid, 2 input/output error.
 
 ## EDL 1.0 and 1.1 contracts
 
-- Sources use stable IDs and URIs. Optional duration bounds enable source-range checks.
-- Clips refer to source IDs and use source-relative in/out seconds plus timeline-relative start seconds.
-- Video, audio, still and graphic clips can be placed on explicit tracks; audio defaults to A1 and picture to V1 when track is omitted.
-- Audio clips may reference the picture clip whose sound provenance they carry, allowing J-cut/L-cut timing to be represented without conflating picture and sound edits.
-- Clips may overlap across tracks, but same-track overlaps are rejected in 1.0.
-- Evidence references, editorial intent, rationale, role, assumptions, and unresolved questions preserve decision provenance.
-- Frame rate and total timeline duration are optional but validated when supplied.
-- Unknown extension fields are preserved for forward-compatible metadata.
+**EDL 1.0** defines source-referenced clips, track placement, timing, and editorial provenance. **EDL 1.1** retains that base contract and adds explicit operations:
+
+- Transitions between clips, including the transition types declared by the schema.
+- Constant speed changes and speed ramps.
+- Framing and transform operations: crop, zoom, position, rotation, and transform keyframes.
+- Audio gain, fade-in/fade-out, and replacement audio source operations.
+- Rectangular region operations for inpaint and delogo.
+- Text and title clips, including explicit font-file requirements.
+
+Both versions use stable source IDs and URIs, source-relative in/out points, timeline-relative starts, tracks, and evidence/editorial provenance. Optional source duration, frame rate, and timeline duration are validated when supplied. Audio clips can carry picture-source provenance for J-cut/L-cut timing. The validator preserves unknown extension fields for forward-compatible metadata.
 
 See `src/omniedit_brain/schemas/edl.schema.json` for the JSON Schema.
 
@@ -113,4 +115,4 @@ See `src/omniedit_brain/schemas/edl.schema.json` for the JSON Schema.
 
 ## Scope boundary
 
-EDL 1.0 describes source-referenced clips and track placement, including separate audio-picture timing. It does not encode transition curves, effects, retiming, compositing, mix automation, NLE project generation, rendering, export, or automatic media modification. Do not treat a valid EDL as a rendered or playback-verified edit.
+EDL 1.0 describes source-referenced clips, tracks, timing, and provenance only. EDL 1.1 adds transitions, speed changes and ramps, framing operations (crop, zoom, position, rotation and keyframes), audio gain/fades/replacement, rectangular delogo/inpaint regions, and text/title clips. The renderer supports only the operations listed as supported in the [render capability matrix](../render/README.md); a valid EDL is not itself a rendered or playback-verified edit.
