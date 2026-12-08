@@ -46,7 +46,7 @@ The plan may carry provenance for the media evidence pack and retrieved skill sh
 
 ```bash
 omniedit-edl brain/examples/documentary-assembly.edl.json
-omniedit-edl examples/documentary-assembly.edl.json --output validation-report.json
+omniedit-edl brain/examples/documentary-assembly.edl.json --output validation-report.json
 ```
 
 Exit codes: 0 valid, 1 structurally invalid, 2 input/output error.
