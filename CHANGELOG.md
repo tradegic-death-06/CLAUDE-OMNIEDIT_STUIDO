@@ -2,6 +2,16 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-07 — Merged follow-up work (PRs #15–#21)
+
+- PR #15 — Use bare skill names for scaffold distributions.
+- PR #16 — Upgrade GitHub Actions to current major releases.
+- PR #17 — Enforce one skill directory per pull request.
+- PR #18 — Add per-skill review pack reporting.
+- PR #19 — Test: do not hard-code the catalog skill count.
+- PR #20 — Add cut-side audio and face measurement command.
+- PR #21 — docs: make the main README user-focused.
+
 ## 2026-12-04 — Phase 3 Creative Brain and EDL (complete)
 
 - Added the installable `omniedit-brain` package and versioned EDL 1.0 schema.
@@ -16,7 +26,7 @@ All notable repository changes are documented here.
 - Added synthetic acceptance tests, example EDL, wheel-schema verification, and CI integration.
 - Integrated Creative Brain tests into the aggregate repository test runner.
 
-GitHub Actions acceptance passed on run #140: shared foundation, media and brain tests, wheel/schema checks, repository tooling, and all nine skill suites. Phase 3 remains in draft review and has not been merged.
+GitHub Actions acceptance passed on run #140: shared foundation, media and brain tests, wheel/schema checks, repository tooling, and all catalogued skill suites. Phase 3 was subsequently merged to main.
 
 ## 2026-12-04 — Phase 1 Shared Foundation
 
@@ -26,7 +36,7 @@ GitHub Actions acceptance passed on run #140: shared foundation, media and brain
 - Made the Timeline schema self-contained with an embedded Shot definition.
 - Added common-package tests, wheel-content checks, and CI coverage for the shared foundation.
 - Extended the root test runner to include common foundation tests.
-- Centralized JSON report serialization across all nine skills while preserving skill-specific Markdown reports.
+- Centralized JSON report serialization across all catalogued skills while preserving skill-specific Markdown reports.
 - Added a hash-based regression test that rejects byte-identical report/timeline engine copies.
 - Added Python distribution metadata and documented import-package names for all nine skills.
 - Added a machine-readable skill catalog and made the skill scaffold update it automatically.
