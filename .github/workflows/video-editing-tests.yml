@@ -61,6 +61,7 @@ jobs:
       - run: python -m compileall -q media
       - run: python -m pytest -q tools/test_discover_skills.py
       - run: python tools/validate_skills.py
+      - run: python -m pytest -q tools/test_docs_consistency.py
       - run: python tools/lint_skill_quality.py
       - run: python -m pytest -q tools/test_skill_quality.py
       - run: python -m pytest -q tools/test_acceptance_check.py
