@@ -13,8 +13,8 @@
 - [x] Shared CLI argument/output helpers adopted by five analysis CLIs; bespoke subcommand interfaces remain intentionally skill-specific.
 - [x] Shared frame/time conversion adopted by J-Cut/L-Cut bridge quantization with legacy ties-to-even rounding preserved.
 - [x] Regression coverage for shared CLI defaults, output destinations, missing input, and frame-rounding compatibility.
-- [x] all catalogued skills use shared JSON report serialization while retaining domain-specific Markdown output.
-- [x] all catalogued skills have Python distribution metadata and documented import-package names.
+- [x] All catalogued skills use shared JSON report serialization while retaining domain-specific Markdown output.
+- [x] All catalogued skills have Python distribution metadata and documented import-package names.
 - [x] Machine-readable skill catalog with catalog-aware scaffold generation and validation.
 - [x] Changed-skill CI discovery, bounded batching below GitHub's matrix limit, and scheduled full validation.
 - [x] Parallel local test runner and automated `demo-skill` scaffold acceptance check.
