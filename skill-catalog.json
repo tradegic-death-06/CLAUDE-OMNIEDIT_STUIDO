@@ -2,6 +2,12 @@
   "schema_version": 1,
   "skills": [
     {
+      "name": "continuity-editing",
+      "path": "video-editing/continuity-editing",
+      "distribution": "continuity-editing",
+      "package": "continuity_editing"
+    },
+    {
       "name": "core-editing",
       "path": "video-editing/core-editing",
       "distribution": "core-editing",

@@ -29,6 +29,7 @@ The repository includes independent skills. Install only the skills you need.
 | [Cutting on Action](video-editing/cutting-on-action/SKILL.md) | Evaluating candidate edit points across an action |
 | [Cutaways and B-Roll](video-editing/cutaways-and-b-roll/SKILL.md) | Selecting and assessing supporting footage using supplied asset information |
 | [Jump Cut](video-editing/jump-cut/SKILL.md) | Judging cuts inside one camera setup: glitch risk, which part causes it, fixes with numbers, and cadence problems, from supplied measurements |
+| [Continuity Editing](video-editing/continuity-editing/SKILL.md) | Judging cuts inside a scene for 180 degree, screen-direction, eyeline, action, prop, light and sound continuity: error risk, fixes with numbers and scene findings, from supplied annotations |
 
 Browse the [Video Editing collection](video-editing/README.md) for more detail.
 

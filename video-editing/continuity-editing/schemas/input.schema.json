@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omniedit.local/continuity-editing/input.schema.json",
+  "title": "Continuity analysis request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shots"
+  ],
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "dialogue",
+        "action",
+        "montage"
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fps": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 16384
+        }
+      }
+    },
+    "frame_rate": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 240
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 0
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0
+          },
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shot_size": {
+            "enum": [
+              "extreme_wide",
+              "wide",
+              "medium_wide",
+              "medium",
+              "medium_close",
+              "close",
+              "extreme_close"
+            ]
+          },
+          "subject_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "axis_side": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "camera_angle_deg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "screen_x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "screen_direction": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "head": {
+                "enum": [
+                  "left",
+                  "right",
+                  "toward",
+                  "away",
+                  "static"
+                ]
+              },
+              "tail": {
+                "enum": [
+                  "left",
+                  "right",
+                  "toward",
+                  "away",
+                  "static"
+                ]
+              }
+            }
+          },
+          "eyeline": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "direction": {
+                "enum": [
+                  "left",
+                  "right",
+                  "up",
+                  "down",
+                  "camera"
+                ]
+              },
+              "elevation_deg": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            }
+          },
+          "reverse_shot": {
+            "type": "boolean"
+          },
+          "action": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "phase_start",
+              "phase_end"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "phase_start": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "phase_end": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "duration_s": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          },
+          "props": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "wardrobe": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "critical_props": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "lighting": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "color_temp_k": {
+                "type": "number",
+                "minimum": 1000,
+                "maximum": 20000
+              },
+              "key_azimuth_deg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "exposure_ev": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              }
+            }
+          },
+          "time_of_day": {
+            "enum": [
+              "dawn",
+              "morning",
+              "noon",
+              "afternoon",
+              "golden_hour",
+              "dusk",
+              "night"
+            ]
+          },
+          "sound": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "room_tone_db": {
+                "type": "number",
+                "minimum": -120,
+                "maximum": 6
+              },
+              "ambience_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "music_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "neutral_shot",
+                "camera_move",
+                "cutaway",
+                "sound_bridge",
+                "time_transition"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "annotation_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

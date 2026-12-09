@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "continuity-editing"
+version = "1.0.0"
+description = "Continuity analysis: axis, screen direction, eyeline, action, prop, light and sound matching across cuts."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest", "jsonschema"]
+
+[project.scripts]
+continuity-editing = "continuity_editing.engine:main"
+
+[tool.setuptools.packages.find]
+include = ["continuity_editing*"]

@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0",
+  "profiles": {
+    "dialogue_scene": {
+      "description": "Scripted dialogue coverage: master, two-shots and over-the-shoulder pairs.",
+      "weights": {
+        "axis": 0.18,
+        "screen_direction": 0.12,
+        "eyeline": 0.16,
+        "action_match": 0.14,
+        "angle_size_rule": 0.08,
+        "position": 0.04,
+        "props": 0.06,
+        "wardrobe": 0.06,
+        "lighting": 0.06,
+        "sound": 0.06,
+        "time_of_day": 0.04
+      },
+      "thresholds": {
+        "clean_below": 25,
+        "treat_at": 45,
+        "reject_at": 75,
+        "component_treat_at": 0.6,
+        "hard_fail_at": 0.9
+      },
+      "rules": {
+        "angle_rule_deg": 30,
+        "position_tolerance": 0.08,
+        "position_saturation": 0.35,
+        "eyeline_elev_tolerance_deg": 5,
+        "eyeline_elev_saturation_deg": 25,
+        "phase_tolerance": 0.05,
+        "skip_saturation": 0.3,
+        "repeat_saturation": 0.2
+      },
+      "items": {
+        "minor_weight": 0.5,
+        "critical_weight": 1.0
+      },
+      "lighting": {
+        "temp_tolerance_k": 200,
+        "temp_saturation_k": 1500,
+        "ev_tolerance": 0.3,
+        "ev_saturation": 1.5,
+        "azimuth_tolerance_deg": 15,
+        "azimuth_saturation_deg": 75
+      },
+      "sound": {
+        "tone_tolerance_db": 2,
+        "tone_saturation_db": 10,
+        "ambience_mismatch": 1.0,
+        "music_mismatch": 0.6,
+        "crossfade_ms": 120,
+        "long_crossfade_ms": 400
+      },
+      "sequence": {
+        "unstable_cut_share": 0.3,
+        "max_unresolved_axis_flips": 1,
+        "min_shots_for_establishing": 3
+      },
+      "treatment": {
+        "neutral_shot_s": 1.5,
+        "cutaway_s": 1.2,
+        "transition_s": 0.75,
+        "eyeline_y_pct_per_deg": 0.4,
+        "eyeline_y_max_pct": 6
+      }
+    },
+    "action_sequence": {
+      "description": "Chases, fights and travel: direction and action matching dominate.",
+      "weights": {
+        "axis": 0.2,
+        "screen_direction": 0.2,
+        "eyeline": 0.06,
+        "action_match": 0.22,
+        "angle_size_rule": 0.08,
+        "position": 0.06,
+        "props": 0.04,
+        "wardrobe": 0.04,
+        "lighting": 0.04,
+        "sound": 0.04,
+        "time_of_day": 0.02
+      },
+      "thresholds": {
+        "clean_below": 25,
+        "treat_at": 45,
+        "reject_at": 75,
+        "component_treat_at": 0.6,
+        "hard_fail_at": 0.9
+      },
+      "rules": {
+        "angle_rule_deg": 30,
+        "position_tolerance": 0.08,
+        "position_saturation": 0.35,
+        "eyeline_elev_tolerance_deg": 5,
+        "eyeline_elev_saturation_deg": 25,
+        "phase_tolerance": 0.08,
+        "skip_saturation": 0.4,
+        "repeat_saturation": 0.25
+      },
+      "items": {
+        "minor_weight": 0.5,
+        "critical_weight": 1.0
+      },
+      "lighting": {
+        "temp_tolerance_k": 200,
+        "temp_saturation_k": 1500,
+        "ev_tolerance": 0.3,
+        "ev_saturation": 1.5,
+        "azimuth_tolerance_deg": 15,
+        "azimuth_saturation_deg": 75
+      },
+      "sound": {
+        "tone_tolerance_db": 2,
+        "tone_saturation_db": 10,
+        "ambience_mismatch": 1.0,
+        "music_mismatch": 0.6,
+        "crossfade_ms": 120,
+        "long_crossfade_ms": 400
+      },
+      "sequence": {
+        "unstable_cut_share": 0.3,
+        "max_unresolved_axis_flips": 1,
+        "min_shots_for_establishing": 3
+      },
+      "treatment": {
+        "neutral_shot_s": 1.5,
+        "cutaway_s": 1.2,
+        "transition_s": 0.75,
+        "eyeline_y_pct_per_deg": 0.4,
+        "eyeline_y_max_pct": 6
+      }
+    },
+    "loose_documentary": {
+      "description": "Observational or interview footage: props, wardrobe and eyelines are rarely controlled.",
+      "weights": {
+        "axis": 0.12,
+        "screen_direction": 0.12,
+        "eyeline": 0.1,
+        "action_match": 0.14,
+        "angle_size_rule": 0.14,
+        "position": 0.06,
+        "props": 0.04,
+        "wardrobe": 0.04,
+        "lighting": 0.1,
+        "sound": 0.12,
+        "time_of_day": 0.02
+      },
+      "thresholds": {
+        "clean_below": 30,
+        "treat_at": 50,
+        "reject_at": 75,
+        "component_treat_at": 0.6,
+        "hard_fail_at": 0.9
+      },
+      "rules": {
+        "angle_rule_deg": 30,
+        "position_tolerance": 0.08,
+        "position_saturation": 0.35,
+        "eyeline_elev_tolerance_deg": 5,
+        "eyeline_elev_saturation_deg": 25,
+        "phase_tolerance": 0.05,
+        "skip_saturation": 0.3,
+        "repeat_saturation": 0.2
+      },
+      "items": {
+        "minor_weight": 0.5,
+        "critical_weight": 1.0
+      },
+      "lighting": {
+        "temp_tolerance_k": 400,
+        "temp_saturation_k": 2500,
+        "ev_tolerance": 0.3,
+        "ev_saturation": 1.5,
+        "azimuth_tolerance_deg": 15,
+        "azimuth_saturation_deg": 75
+      },
+      "sound": {
+        "tone_tolerance_db": 2,
+        "tone_saturation_db": 10,
+        "ambience_mismatch": 1.0,
+        "music_mismatch": 0.6,
+        "crossfade_ms": 120,
+        "long_crossfade_ms": 400
+      },
+      "sequence": {
+        "unstable_cut_share": 0.3,
+        "max_unresolved_axis_flips": 1,
+        "min_shots_for_establishing": 3
+      },
+      "treatment": {
+        "neutral_shot_s": 1.5,
+        "cutaway_s": 1.2,
+        "transition_s": 0.75,
+        "eyeline_y_pct_per_deg": 0.4,
+        "eyeline_y_max_pct": 6
+      }
+    }
+  }
+}
