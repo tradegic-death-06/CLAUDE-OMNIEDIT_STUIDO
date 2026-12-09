@@ -15,6 +15,7 @@ This collection contains independent Claude skills for video-editing analysis an
 | **Smash Cut** | Analyze abrupt transitions through annotated tonal, emotional, visual, audio, pacing, and narrative contrast. | [SKILL.md](./smash-cut/SKILL.md) |
 | **Cutting on Action** | Rank candidate edit points using supplied action events, phase, subject identity, position, direction, and velocity. | [SKILL.md](./cutting-on-action/SKILL.md) |
 | **Cutaways and B-Roll** | Assess supporting footage using supplied A-roll and asset metadata, with relevance, continuity, coverage, integrity, and placement reports. | [SKILL.md](./cutaways-and-b-roll/SKILL.md) |
+| **Jump Cut** | Score cuts made inside one camera setup for glitch risk by picture, speech, room tone, pause, motion and time gap; rank fixes with numbers and flag cadence problems, from supplied measurements. | [SKILL.md](./jump-cut/SKILL.md) |
 
 ## Scope and limitations
 
