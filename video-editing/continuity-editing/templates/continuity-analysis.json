@@ -1,0 +1,264 @@
+{
+  "project": "Kitchen and street demo",
+  "intent": "dialogue",
+  "frame": {
+    "fps": 25,
+    "width": 1920,
+    "height": 1080
+  },
+  "shots": [
+    {
+      "id": "k1",
+      "scene_id": "kitchen",
+      "start": 0,
+      "end": 4,
+      "shot_size": "wide",
+      "subject_id": "mira",
+      "axis_side": "A",
+      "camera_angle_deg": 0,
+      "screen_x": 0.3,
+      "screen_direction": {
+        "head": "static",
+        "tail": "static"
+      },
+      "props": {
+        "cup": "full",
+        "note": "folded"
+      },
+      "critical_props": [
+        "note"
+      ],
+      "wardrobe": {
+        "jacket": "buttoned"
+      },
+      "lighting": {
+        "color_temp_k": 5600,
+        "key_azimuth_deg": 45,
+        "exposure_ev": 0.0
+      },
+      "time_of_day": "morning",
+      "sound": {
+        "room_tone_db": -50,
+        "ambience_id": "kitchen"
+      }
+    },
+    {
+      "id": "k2",
+      "scene_id": "kitchen",
+      "start": 4,
+      "end": 7.5,
+      "shot_size": "medium",
+      "subject_id": "mira",
+      "axis_side": "A",
+      "camera_angle_deg": 40,
+      "screen_x": 0.32,
+      "eyeline": {
+        "direction": "right",
+        "elevation_deg": 4
+      },
+      "props": {
+        "cup": "full",
+        "note": "folded"
+      },
+      "critical_props": [
+        "note"
+      ],
+      "wardrobe": {
+        "jacket": "buttoned"
+      },
+      "lighting": {
+        "color_temp_k": 5600,
+        "key_azimuth_deg": 45,
+        "exposure_ev": 0.0
+      },
+      "time_of_day": "morning",
+      "sound": {
+        "room_tone_db": -50,
+        "ambience_id": "kitchen"
+      }
+    },
+    {
+      "id": "k3",
+      "scene_id": "kitchen",
+      "start": 7.5,
+      "end": 10,
+      "shot_size": "medium",
+      "subject_id": "joon",
+      "axis_side": "A",
+      "camera_angle_deg": 320,
+      "reverse_shot": true,
+      "eyeline": {
+        "direction": "left",
+        "elevation_deg": 3
+      },
+      "lighting": {
+        "color_temp_k": 5600,
+        "key_azimuth_deg": 45,
+        "exposure_ev": 0.0
+      },
+      "time_of_day": "morning",
+      "sound": {
+        "room_tone_db": -50,
+        "ambience_id": "kitchen"
+      }
+    },
+    {
+      "id": "k4",
+      "scene_id": "kitchen",
+      "start": 10,
+      "end": 13,
+      "shot_size": "medium_close",
+      "subject_id": "mira",
+      "axis_side": "A",
+      "camera_angle_deg": 35,
+      "reverse_shot": true,
+      "eyeline": {
+        "direction": "left",
+        "elevation_deg": 4
+      },
+      "action": {
+        "id": "pour_tea",
+        "phase_start": 0.2,
+        "phase_end": 0.5,
+        "duration_s": 6
+      },
+      "props": {
+        "cup": "full"
+      },
+      "lighting": {
+        "color_temp_k": 4300,
+        "key_azimuth_deg": 45,
+        "exposure_ev": 0.0
+      },
+      "time_of_day": "morning",
+      "sound": {
+        "room_tone_db": -50,
+        "ambience_id": "kitchen"
+      }
+    },
+    {
+      "id": "k5",
+      "scene_id": "kitchen",
+      "start": 13,
+      "end": 16,
+      "shot_size": "close",
+      "subject_id": "mira",
+      "axis_side": "A",
+      "camera_angle_deg": 10,
+      "screen_direction": {
+        "head": "left",
+        "tail": "left"
+      },
+      "action": {
+        "id": "pour_tea",
+        "phase_start": 0.52,
+        "phase_end": 0.8,
+        "duration_s": 6
+      },
+      "props": {
+        "cup": "half"
+      },
+      "lighting": {
+        "color_temp_k": 4300,
+        "key_azimuth_deg": 45,
+        "exposure_ev": 0.0
+      },
+      "time_of_day": "morning",
+      "sound": {
+        "room_tone_db": -50,
+        "ambience_id": "kitchen"
+      }
+    },
+    {
+      "id": "k6",
+      "scene_id": "kitchen",
+      "start": 16,
+      "end": 19,
+      "shot_size": "medium",
+      "subject_id": "mira",
+      "axis_side": "B",
+      "camera_angle_deg": 190,
+      "screen_direction": {
+        "head": "right",
+        "tail": "right"
+      },
+      "lighting": {
+        "color_temp_k": 4300,
+        "key_azimuth_deg": 45,
+        "exposure_ev": 0.0
+      },
+      "time_of_day": "morning",
+      "sound": {
+        "room_tone_db": -50,
+        "ambience_id": "kitchen"
+      }
+    },
+    {
+      "id": "k7",
+      "scene_id": "kitchen",
+      "start": 19,
+      "end": 22,
+      "shot_size": "medium_wide",
+      "subject_id": "mira",
+      "axis_side": "A",
+      "camera_angle_deg": 60,
+      "screen_direction": {
+        "head": "right",
+        "tail": "right"
+      },
+      "covers": [
+        "neutral_shot"
+      ],
+      "lighting": {
+        "color_temp_k": 4300,
+        "key_azimuth_deg": 45,
+        "exposure_ev": 0.0
+      },
+      "time_of_day": "morning",
+      "sound": {
+        "room_tone_db": -50,
+        "ambience_id": "kitchen"
+      }
+    },
+    {
+      "id": "s1",
+      "scene_id": "street",
+      "start": 22,
+      "end": 26,
+      "shot_size": "wide",
+      "subject_id": "mira",
+      "axis_side": "A",
+      "action": {
+        "id": "cross_road",
+        "phase_start": 0.1,
+        "phase_end": 0.4,
+        "duration_s": 5
+      },
+      "time_of_day": "dusk",
+      "sound": {
+        "room_tone_db": -42,
+        "ambience_id": "traffic"
+      }
+    },
+    {
+      "id": "s2",
+      "scene_id": "street",
+      "start": 26,
+      "end": 28,
+      "shot_size": "medium_wide",
+      "subject_id": "mira",
+      "axis_side": "A",
+      "action": {
+        "id": "cross_road",
+        "phase_start": 0.7,
+        "phase_end": 0.95,
+        "duration_s": 5
+      },
+      "time_of_day": "night",
+      "sound": {
+        "room_tone_db": -42,
+        "ambience_id": "traffic"
+      }
+    }
+  ]
+}
