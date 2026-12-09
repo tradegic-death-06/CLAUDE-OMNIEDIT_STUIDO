@@ -211,6 +211,17 @@ def _clip_filters(plan: dict[str, Any], clip: dict[str, Any], index: int,
     return vout, aout
 
 
+
+def _json_safe(value: Any) -> Any:
+    """Return a copy that JSON can encode; tuple dict keys become "a->b" strings."""
+    if isinstance(value, dict):
+        return {("->".join(str(part) for part in key) if isinstance(key, tuple) else key): _json_safe(item)
+                for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
+
+
 class LocalBackend:
     """Render locally with FFmpeg and verify the produced artifact."""
 
@@ -320,7 +331,7 @@ class LocalBackend:
                                     "split": split_report}
             report["checks"]["size_within_limit_or_split"] = satisfied
             report["passed"] = all(report["checks"].values())
-        report["render_plan"] = plan
+        report["render_plan"] = _json_safe(plan)
         return report
 
 
@@ -333,7 +344,7 @@ class WorkerBackend:
 
     def execute(self, edl: dict[str, Any], output: str | Path) -> dict[str, Any]:
         plan = compile_render_plan(edl, output=str(output))
-        return self._dispatch({"plan": plan, "output": str(output)})
+        return self._dispatch({"plan": _json_safe(plan), "output": str(output)})
 
 
 def create_proxy(source: str | Path, output: str | Path, *, width: int = 960,
