@@ -8,16 +8,16 @@
       "package": "core_editing"
     },
     {
-      "name": "story-structure",
-      "path": "video-editing/story-structure",
-      "distribution": "story-structure",
-      "package": "story_structure"
+      "name": "cutaways-and-b-roll",
+      "path": "video-editing/cutaways-and-b-roll",
+      "distribution": "cutaways-and-b-roll",
+      "package": "cutaways_broll"
     },
     {
-      "name": "pacing-and-rhythm",
-      "path": "video-editing/pacing-and-rhythm",
-      "distribution": "pacing-and-rhythm",
-      "package": "pacing_and_rhythm"
+      "name": "cutting-on-action",
+      "path": "video-editing/cutting-on-action",
+      "distribution": "cutting-on-action",
+      "package": "cutting_on_action"
     },
     {
       "name": "emotional-beat-building",
@@ -32,10 +32,22 @@
       "package": "j_cut_l_cut"
     },
     {
+      "name": "jump-cut",
+      "path": "video-editing/jump-cut",
+      "distribution": "jump-cut",
+      "package": "jump_cut"
+    },
+    {
       "name": "match-cut",
       "path": "video-editing/match-cut",
       "distribution": "match-cut",
       "package": "match_cut"
+    },
+    {
+      "name": "pacing-and-rhythm",
+      "path": "video-editing/pacing-and-rhythm",
+      "distribution": "pacing-and-rhythm",
+      "package": "pacing_and_rhythm"
     },
     {
       "name": "smash-cut",
@@ -44,16 +56,10 @@
       "package": "smash_cut"
     },
     {
-      "name": "cutting-on-action",
-      "path": "video-editing/cutting-on-action",
-      "distribution": "cutting-on-action",
-      "package": "cutting_on_action"
-    },
-    {
-      "name": "cutaways-and-b-roll",
-      "path": "video-editing/cutaways-and-b-roll",
-      "distribution": "cutaways-and-b-roll",
-      "package": "cutaways_broll"
+      "name": "story-structure",
+      "path": "video-editing/story-structure",
+      "distribution": "story-structure",
+      "package": "story_structure"
     }
   ]
 }

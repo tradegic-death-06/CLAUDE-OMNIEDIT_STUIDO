@@ -1,0 +1,277 @@
+{
+  "project": "Interview tightening example",
+  "intent": "tighten",
+  "frame": {
+    "fps": 25,
+    "width": 1920,
+    "height": 1080
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "start": 0.0,
+      "end": 6.4,
+      "source_id": "interview_A.mp4",
+      "source_in": 12.0,
+      "source_out": 18.4,
+      "setup_id": "cam_A",
+      "source_resolution": {
+        "width": 3840,
+        "height": 2160
+      },
+      "subject": {
+        "cx": 0.5,
+        "cy": 0.42,
+        "height": 0.62
+      },
+      "camera_angle_deg": 0,
+      "audio": {
+        "head": {
+          "level_db": -23,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.3
+        },
+        "tail": {
+          "level_db": -22,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.12
+        }
+      },
+      "motion": {
+        "head": "still",
+        "tail": "still"
+      },
+      "note": "opening answer"
+    },
+    {
+      "id": "s2",
+      "start": 6.4,
+      "end": 11.2,
+      "source_id": "interview_A.mp4",
+      "source_in": 19.1,
+      "source_out": 23.9,
+      "setup_id": "cam_A",
+      "source_resolution": {
+        "width": 3840,
+        "height": 2160
+      },
+      "subject": {
+        "cx": 0.5225,
+        "cy": 0.42,
+        "height": 0.62
+      },
+      "camera_angle_deg": 0,
+      "audio": {
+        "head": {
+          "level_db": -22.5,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.08
+        },
+        "tail": {
+          "level_db": -21,
+          "room_tone_db": -58,
+          "state": "word_boundary",
+          "silence_s": 0.02
+        }
+      },
+      "motion": {
+        "head": "still",
+        "tail": "still"
+      },
+      "note": "same framing as s1 but the head sits 4 percent of frame height off: visible pop"
+    },
+    {
+      "id": "s3",
+      "start": 11.2,
+      "end": 17.0,
+      "source_id": "interview_A.mp4",
+      "source_in": 31.0,
+      "source_out": 36.8,
+      "setup_id": "cam_A",
+      "source_resolution": {
+        "width": 3840,
+        "height": 2160
+      },
+      "subject": {
+        "cx": 0.5,
+        "cy": 0.43,
+        "height": 0.74
+      },
+      "camera_angle_deg": 0,
+      "audio": {
+        "head": {
+          "level_db": -22,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.15
+        },
+        "tail": {
+          "level_db": -22,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.3
+        }
+      },
+      "motion": {
+        "head": "still",
+        "tail": "still"
+      },
+      "applied_scale": 1.2,
+      "cover_before": [
+        "punch_in"
+      ],
+      "note": "long skip, 120 percent punch-in"
+    },
+    {
+      "id": "s4",
+      "start": 17.0,
+      "end": 21.5,
+      "source_id": "interview_A.mp4",
+      "source_in": 37.5,
+      "source_out": 42.0,
+      "setup_id": "cam_A",
+      "source_resolution": {
+        "width": 3840,
+        "height": 2160
+      },
+      "subject": {
+        "cx": 0.55,
+        "cy": 0.4,
+        "height": 0.74
+      },
+      "camera_angle_deg": 0,
+      "audio": {
+        "head": {
+          "level_db": -21,
+          "room_tone_db": -58,
+          "state": "mid_word"
+        },
+        "tail": {
+          "level_db": -22,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.1
+        }
+      },
+      "motion": {
+        "head": "moving",
+        "tail": "still"
+      },
+      "applied_scale": 1.2,
+      "note": "cut lands inside a word"
+    },
+    {
+      "id": "s5",
+      "start": 21.5,
+      "end": 27.0,
+      "source_id": "interview_B.mp4",
+      "source_in": 52.0,
+      "source_out": 57.5,
+      "setup_id": "cam_B",
+      "source_resolution": {
+        "width": 3840,
+        "height": 2160
+      },
+      "subject": {
+        "cx": 0.55,
+        "cy": 0.4,
+        "height": 0.74
+      },
+      "camera_angle_deg": 12,
+      "audio": {
+        "head": {
+          "level_db": -22,
+          "room_tone_db": -57,
+          "state": "pause",
+          "silence_s": 0.2
+        },
+        "tail": {
+          "level_db": -21,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.2
+        }
+      },
+      "motion": {
+        "head": "still",
+        "tail": "still"
+      },
+      "note": "second camera only 12 degrees from the first, same subject size"
+    },
+    {
+      "id": "s6",
+      "start": 27.0,
+      "end": 30.2,
+      "source_id": "interview_B.mp4",
+      "source_in": 57.5,
+      "source_out": 60.7,
+      "setup_id": "cam_B",
+      "source_resolution": {
+        "width": 3840,
+        "height": 2160
+      },
+      "subject": {
+        "cx": 0.55,
+        "cy": 0.4,
+        "height": 0.74
+      },
+      "camera_angle_deg": 12,
+      "audio": {
+        "head": {
+          "level_db": -22,
+          "room_tone_db": -57
+        },
+        "tail": {
+          "level_db": -22,
+          "room_tone_db": -48
+        }
+      },
+      "motion": {
+        "head": "still",
+        "tail": "still"
+      },
+      "note": "continuous source; its tail room tone is 10 dB higher than s7's head"
+    },
+    {
+      "id": "s7",
+      "start": 30.2,
+      "end": 36.0,
+      "source_id": "interview_A.mp4",
+      "source_in": 80.0,
+      "source_out": 85.8,
+      "setup_id": "cam_A",
+      "source_resolution": {
+        "width": 3840,
+        "height": 2160
+      },
+      "subject": {
+        "cx": 0.5,
+        "cy": 0.42,
+        "height": 0.62
+      },
+      "camera_angle_deg": 0,
+      "audio": {
+        "head": {
+          "level_db": -23,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.2
+        },
+        "tail": {
+          "level_db": -22,
+          "room_tone_db": -58,
+          "state": "pause",
+          "silence_s": 0.2
+        }
+      },
+      "motion": {
+        "head": "still",
+        "tail": "still"
+      },
+      "note": "head room tone is 10 dB quieter than the end of s6"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jump-cut"
+version = "1.0.0"
+description = "Jump-cut risk analysis, reframe and audio-edge treatments, and cadence checks."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest", "jsonschema"]
+
+[project.scripts]
+jump-cut = "jump_cut.engine:main"
+
+[tool.setuptools.packages.find]
+include = ["jump_cut*"]

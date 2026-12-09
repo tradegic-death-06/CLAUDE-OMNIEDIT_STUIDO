@@ -1,0 +1,233 @@
+{
+  "schema_version": "1.0",
+  "profiles": {
+    "talking_head": {
+      "description": "Single-camera talking head, dialogue tightening.",
+      "weights": {
+        "visual_pop": 0.3,
+        "audio_edge": 0.18,
+        "speech_integrity": 0.22,
+        "pause_rhythm": 0.12,
+        "motion_integrity": 0.1,
+        "time_gap": 0.08
+      },
+      "thresholds": {
+        "clean_below": 25,
+        "treat_at": 45,
+        "reject_at": 75,
+        "style_min_pop": 0.5,
+        "component_treat_at": 0.6
+      },
+      "visual": {
+        "min_scale_change": 0.15,
+        "pop_saturation": 0.06,
+        "static_floor": 0.25,
+        "reframe_effectiveness": 0.85,
+        "angle_rule_deg": 30,
+        "max_subject_height": 1.0
+      },
+      "audio": {
+        "level_tolerance_db": 3,
+        "level_saturation_db": 15,
+        "tone_tolerance_db": 3,
+        "tone_saturation_db": 12,
+        "crossfade_ms": 10,
+        "mismatch_crossfade_ms": 80,
+        "bridge_lead_ms": 150
+      },
+      "pause": {
+        "min_s": 0.12,
+        "target_s": 0.25,
+        "max_s": 0.6
+      },
+      "gap": {
+        "saturation_s": 8,
+        "cutaway_s": 3
+      },
+      "cadence": {
+        "min_segment_s": 0.6,
+        "max_same_framing_run": 3,
+        "max_alternation_run": 4,
+        "metronome_cv": 0.15,
+        "max_cuts_per_minute": 30
+      },
+      "punch_in_steps": [
+        1.1,
+        1.15,
+        1.2,
+        1.25
+      ]
+    },
+    "interview": {
+      "description": "Two-camera or locked-off interview; longer thoughts, gentler pacing.",
+      "weights": {
+        "visual_pop": 0.3,
+        "audio_edge": 0.18,
+        "speech_integrity": 0.22,
+        "pause_rhythm": 0.12,
+        "motion_integrity": 0.1,
+        "time_gap": 0.08
+      },
+      "thresholds": {
+        "clean_below": 25,
+        "treat_at": 45,
+        "reject_at": 75,
+        "style_min_pop": 0.5,
+        "component_treat_at": 0.6
+      },
+      "visual": {
+        "min_scale_change": 0.15,
+        "pop_saturation": 0.08,
+        "static_floor": 0.2,
+        "reframe_effectiveness": 0.85,
+        "angle_rule_deg": 30,
+        "max_subject_height": 1.0
+      },
+      "audio": {
+        "level_tolerance_db": 3,
+        "level_saturation_db": 15,
+        "tone_tolerance_db": 3,
+        "tone_saturation_db": 12,
+        "crossfade_ms": 10,
+        "mismatch_crossfade_ms": 80,
+        "bridge_lead_ms": 150
+      },
+      "pause": {
+        "min_s": 0.2,
+        "target_s": 0.35,
+        "max_s": 0.8
+      },
+      "gap": {
+        "saturation_s": 8,
+        "cutaway_s": 3
+      },
+      "cadence": {
+        "min_segment_s": 1.5,
+        "max_same_framing_run": 3,
+        "max_alternation_run": 4,
+        "metronome_cv": 0.12,
+        "max_cuts_per_minute": 18
+      },
+      "punch_in_steps": [
+        1.1,
+        1.15,
+        1.2,
+        1.25
+      ]
+    },
+    "vlog_fast": {
+      "description": "Fast vlog or short-form talking head; tight pauses, frequent reframes.",
+      "weights": {
+        "visual_pop": 0.3,
+        "audio_edge": 0.18,
+        "speech_integrity": 0.22,
+        "pause_rhythm": 0.12,
+        "motion_integrity": 0.1,
+        "time_gap": 0.08
+      },
+      "thresholds": {
+        "clean_below": 25,
+        "treat_at": 45,
+        "reject_at": 75,
+        "style_min_pop": 0.5,
+        "component_treat_at": 0.6
+      },
+      "visual": {
+        "min_scale_change": 0.12,
+        "pop_saturation": 0.06,
+        "static_floor": 0.25,
+        "reframe_effectiveness": 0.85,
+        "angle_rule_deg": 30,
+        "max_subject_height": 1.0
+      },
+      "audio": {
+        "level_tolerance_db": 3,
+        "level_saturation_db": 15,
+        "tone_tolerance_db": 3,
+        "tone_saturation_db": 12,
+        "crossfade_ms": 10,
+        "mismatch_crossfade_ms": 80,
+        "bridge_lead_ms": 150
+      },
+      "pause": {
+        "min_s": 0.06,
+        "target_s": 0.15,
+        "max_s": 0.4
+      },
+      "gap": {
+        "saturation_s": 8,
+        "cutaway_s": 3
+      },
+      "cadence": {
+        "min_segment_s": 0.4,
+        "max_same_framing_run": 2,
+        "max_alternation_run": 3,
+        "metronome_cv": 0.15,
+        "max_cuts_per_minute": 45
+      },
+      "punch_in_steps": [
+        1.08,
+        1.12,
+        1.18,
+        1.25
+      ]
+    },
+    "stylistic": {
+      "description": "Deliberate jump-cut style (rhythmic, visible); use with intent stylistic.",
+      "weights": {
+        "visual_pop": 0.3,
+        "audio_edge": 0.18,
+        "speech_integrity": 0.22,
+        "pause_rhythm": 0.12,
+        "motion_integrity": 0.1,
+        "time_gap": 0.08
+      },
+      "thresholds": {
+        "clean_below": 25,
+        "treat_at": 45,
+        "reject_at": 75,
+        "style_min_pop": 0.6,
+        "component_treat_at": 0.6
+      },
+      "visual": {
+        "min_scale_change": 0.15,
+        "pop_saturation": 0.06,
+        "static_floor": 0.25,
+        "reframe_effectiveness": 0.85,
+        "angle_rule_deg": 30,
+        "max_subject_height": 1.0
+      },
+      "audio": {
+        "level_tolerance_db": 3,
+        "level_saturation_db": 15,
+        "tone_tolerance_db": 3,
+        "tone_saturation_db": 12,
+        "crossfade_ms": 10,
+        "mismatch_crossfade_ms": 80,
+        "bridge_lead_ms": 150
+      },
+      "pause": {
+        "min_s": 0.12,
+        "target_s": 0.25,
+        "max_s": 0.6
+      },
+      "gap": {
+        "saturation_s": 8,
+        "cutaway_s": 3
+      },
+      "cadence": {
+        "min_segment_s": 0.25,
+        "max_same_framing_run": 3,
+        "max_alternation_run": 4,
+        "metronome_cv": 0.05,
+        "max_cuts_per_minute": 90
+      },
+      "punch_in_steps": [
+        1.1,
+        1.15,
+        1.2,
+        1.25
+      ]
+    }
+  }
+}
