@@ -15,7 +15,7 @@ OMNIEDIT STUDIO is a collection of Claude skills and local tools for video-editi
 
 ## Video-editing skills
 
-The repository includes nine independent skills. Install only the skills you need.
+The repository includes independent skills. Install only the skills you need.
 
 | Skill | What it helps with |
 |---|---|
@@ -159,6 +159,13 @@ The evidence report includes technical checks such as duration, frame rate, fram
 - The EDL validator checks structure and timing contracts; a valid EDL does not guarantee a good edit.
 - The renderer executes only the operations it supports. Unsupported instructions are rejected rather than silently ignored.
 - Always review the rendered video and listen to the complete output before using or publishing it.
+
+## Safety, security and contributing
+
+- [Security policy](SECURITY.md)
+- [Contributing guidelines](CONTRIBUTING.md)
+- [Safety rules and usage limits](docs/SAFETY_AND_USAGE_LIMITS.md)
+- [Community contribution rules](docs/COMMUNITY_CONTRIBUTIONS.md)
 
 ## More information
 

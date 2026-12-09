@@ -2,17 +2,18 @@
 
 Local, read-only media inspection and analysis. Requires FFmpeg and FFprobe on PATH.
 Install with `python -m pip install -e './media[test]'`. Optional visual and motion metrics:
-`python -m pip install -e './media[vision,test]'`.
+`python -m pip install -e './media[vision,test]'`. Python 3.11 or newer is recommended for the whole toolchain; this package declares `requires-python = ">=3.10"`.
 
-Run from the repository root (the CLI requires an explicit output path):
+After installation, commands work from any directory; `--output` is required:
 
 ```bash
 python -m media.annotate input.mp4 --output evidence.json
+media-annotate input.mp4 --output evidence.json
 python -m media.annotate input.mp4 --output evidence.json --visual --motion
 omniedit-media measure-cuts input.mp4 --cuts cuts.json --output measures.json
 ```
 
-The evidence command writes a JSON evidence pack validated against `schemas/evidence.schema.json`.
+The `media-annotate` console script is an alias of `python -m media.annotate`. The evidence command writes a JSON evidence pack validated against `schemas/evidence.schema.json`.
 It contains normalized FFprobe metadata, candidate scene boundaries, audio loudness/silence/clipping/onset/rough-tempo metrics, and optional sampled-frame and optical-flow measurements. The source is never modified.
 
 ## Measuring cut sides
