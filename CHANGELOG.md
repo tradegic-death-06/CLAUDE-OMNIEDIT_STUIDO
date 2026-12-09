@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-09 — Render fix
+
+- Fix: `omniedit-render render` crashed after rendering (exit 1, traceback) for any EDL containing a transition, because the report held tuple dictionary keys. Reports and worker payloads now use `"from->to"` keys.
+
 ## 2026-12-07 — Merged follow-up work (PRs #15–#21)
 
 - PR #15 — Use bare skill names for scaffold distributions.

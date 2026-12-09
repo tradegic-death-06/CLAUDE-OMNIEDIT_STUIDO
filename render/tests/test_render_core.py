@@ -370,3 +370,45 @@ def test_feature_matrix_is_generated_from_renderer_code():
     content = readme.read_text(encoding="utf-8")
     expected = "<!-- FEATURE_MATRIX_START -->\n" + feature_matrix_markdown() + "\n<!-- FEATURE_MATRIX_END -->"
     assert expected in content
+
+
+def test_cli_render_with_transition_prints_valid_json_and_exits_zero(tmp_path, capsys):
+    from omniedit_render.cli import main
+    first = make_media(tmp_path / "first.mp4", duration=3, frequency=440)
+    second = make_media(tmp_path / "second.mp4", duration=3, frequency=880)
+    edl = {"schema_version": "1.1", "project": {"title": "transition"},
+           "frame_rate": 25, "timeline_duration_seconds": 5.5,
+           "sources": [{"id": "a", "uri": str(first), "duration_seconds": 3, "media_type": "video"},
+                       {"id": "b", "uri": str(second), "duration_seconds": 3, "media_type": "video"}],
+           "clips": [
+               {"id": "a1", "source_id": "a", "source_in_seconds": 0, "source_out_seconds": 3,
+                "timeline_start_seconds": 0, "track": "V1"},
+               {"id": "b1", "source_id": "b", "source_in_seconds": 0, "source_out_seconds": 3,
+                "timeline_start_seconds": 2.5, "track": "V1"},
+           ],
+           "transitions": [{"id": "t1", "type": "crossfade", "from_clip_id": "a1",
+                            "to_clip_id": "b1", "duration_seconds": 0.5}]}
+    edl_path = tmp_path / "edl.json"
+    edl_path.write_text(json.dumps(edl), encoding="utf-8")
+    code = main(["render", str(edl_path), "--output", str(tmp_path / "out.mp4")])
+    report = json.loads(capsys.readouterr().out)
+    assert code == 0
+    assert report["passed"]
+    assert report["render_plan"]["transitions"]["a1->b1"]["type"] == "crossfade"
+
+
+def test_worker_dispatch_payload_is_json_serializable_with_transition(tmp_path):
+    first = make_media(tmp_path / "first.mp4", duration=3)
+    second = make_media(tmp_path / "second.mp4", duration=3, frequency=880)
+    edl = {"schema_version": "1.1", "project": {"title": "t"}, "frame_rate": 25,
+           "sources": [{"id": "a", "uri": str(first), "duration_seconds": 3, "media_type": "video"},
+                       {"id": "b", "uri": str(second), "duration_seconds": 3, "media_type": "video"}],
+           "clips": [{"id": "a1", "source_id": "a", "source_in_seconds": 0, "source_out_seconds": 3,
+                      "timeline_start_seconds": 0, "track": "V1"},
+                     {"id": "b1", "source_id": "b", "source_in_seconds": 0, "source_out_seconds": 3,
+                      "timeline_start_seconds": 2.5, "track": "V1"}],
+           "transitions": [{"id": "t1", "type": "dissolve", "from_clip_id": "a1",
+                            "to_clip_id": "b1", "duration_seconds": 0.5}]}
+    seen = {}
+    WorkerBackend(lambda payload: seen.update(payload=payload) or {"queued": True}).execute(edl, tmp_path / "o.mp4")
+    json.dumps(seen["payload"], allow_nan=False)
