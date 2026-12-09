@@ -1,6 +1,6 @@
 # Video Editing
 
-This collection contains nine independent Claude skills for video-editing analysis and editorial planning. Their current Python tools primarily operate on user-supplied annotations, timelines, project metadata, and structured asset descriptions.
+This collection contains independent Claude skills for video-editing analysis and editorial planning. Their current Python tools primarily operate on user-supplied annotations, timelines, project metadata, and structured asset descriptions.
 
 ## Skills
 
@@ -18,7 +18,7 @@ This collection contains nine independent Claude skills for video-editing analys
 
 ## Scope and limitations
 
-These skills are editorial decision-support tools, not an automated video editor. They do not collectively decode source footage, perform computer-vision or audio-understanding analysis, alter an NLE timeline, render a finished edit, or export a video. Analysis must be based on the evidence supplied to the tools and reviewed against the actual footage and sound by an editor.
+These skills are editorial decision-support tools, not an automated video editor. They do not collectively decode source footage, perform computer-vision or audio-understanding analysis, alter an NLE timeline, render a finished edit, or export a video. Separate local tools can probe media and render supported EDLs; see the [Media tools guide](../media/README.md) and [Render tools guide](../render/README.md). Analysis must be based on the evidence supplied to the tools and reviewed against the actual footage and sound by an editor.
 
 ## Validation
 
