@@ -13,6 +13,8 @@ DOC_PATHS = (
     "README.md", "CONTRIBUTING.md", "STATUS.md", "CHANGELOG.md", "SECURITY.md",
     "video-editing/README.md", "animation/README.md", "media/README.md",
     "brain/README.md", "render/README.md", "perception/README.md",
+    "docs/COMMUNITY_CONTRIBUTIONS.md", "docs/ISEKAI_HARVEST.md", "docs/OWNER_SETUP_CHECKLIST.md",
+    "docs/SAFETY_AND_USAGE_LIMITS.md",
 )
 COMMAND_RE = re.compile(r"\b(?:omniedit-[a-z-]+|media-annotate)\b")
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
@@ -258,3 +260,9 @@ def test_package_names_are_ignored_only_in_package_context():
 def test_repository_documentation_is_consistent():
     errors = validate_docs(ROOT)
     assert not errors, "\n".join(errors)
+
+
+def test_every_markdown_file_in_docs_is_covered_by_the_checks():
+    listed = {path for path in DOC_PATHS if path.startswith("docs/")}
+    found = {f"docs/{path.name}" for path in (ROOT / "docs").glob("*.md")}
+    assert found == listed, f"add or remove these in DOC_PATHS: {sorted(found ^ listed)}"
