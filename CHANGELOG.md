@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-10 — Community trust model
+
+- Document in `docs/COMMUNITY_CONTRIBUTIONS.md` that no tool reads `community/` today, that validator success is not approval, how provenance is reviewed, and how community data must be treated if a tool ever consumes it.
+
 ## 2026-12-10 — Audit follow-up
 
 - Add `tools/test_end_to_end.py`: one happy path through media evidence, skill retrieval, EDL validation, render, verify, evidence contact sheet and a check that both source clips appear in the right order in the finished file.
