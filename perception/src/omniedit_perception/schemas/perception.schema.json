@@ -1,0 +1,350 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omniedit.local/perception/perception.schema.json",
+  "title": "Perception bundle report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source",
+    "duration_seconds",
+    "limitations",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source": {
+      "type": "string"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "container": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "video": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "audio_stream": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "scene_cuts": {
+      "type": "array"
+    },
+    "frames": {
+      "type": "object",
+      "required": [
+        "frame_count",
+        "cell_size",
+        "labels_drawn",
+        "sheets"
+      ],
+      "properties": {
+        "requested_every_seconds": {
+          "type": "number"
+        },
+        "effective_every_seconds": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "frame_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cell_size": {
+          "type": "object",
+          "required": [
+            "width",
+            "height"
+          ]
+        },
+        "labels_drawn": {
+          "type": "boolean"
+        },
+        "sheets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "file",
+              "start_seconds",
+              "end_seconds",
+              "columns",
+              "rows",
+              "cells"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "start_seconds": {
+                "type": "number"
+              },
+              "end_seconds": {
+                "type": "number"
+              },
+              "columns": {
+                "type": "integer"
+              },
+              "rows": {
+                "type": "integer"
+              },
+              "cells": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "index",
+                    "time_seconds",
+                    "reason",
+                    "row",
+                    "col",
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "properties": {
+                    "index": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "time_seconds": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "reason": {
+                      "enum": [
+                        "interval",
+                        "requested",
+                        "scene_start"
+                      ]
+                    },
+                    "row": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "col": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "x": {
+                      "type": "integer"
+                    },
+                    "y": {
+                      "type": "integer"
+                    },
+                    "width": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "height": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              },
+              "subtitles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "start_seconds",
+                    "end_seconds",
+                    "text"
+                  ],
+                  "properties": {
+                    "start_seconds": {
+                      "type": "number"
+                    },
+                    "end_seconds": {
+                      "type": "number"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "required": [
+        "available",
+        "waveform",
+        "spectrograms",
+        "loudness",
+        "rms_dbfs",
+        "peak_dbfs",
+        "clipped_sample_ratio",
+        "silence_regions",
+        "onset_count",
+        "tempo_estimate_bpm",
+        "level_timeline",
+        "level_jumps"
+      ],
+      "properties": {
+        "available": {
+          "const": true
+        },
+        "waveform": {
+          "type": "string"
+        },
+        "spectrograms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "file",
+              "start_seconds",
+              "end_seconds",
+              "frequency_axis_drawn",
+              "frequency_scale"
+            ]
+          }
+        },
+        "loudness": {
+          "type": "object",
+          "required": [
+            "integrated_lufs",
+            "loudness_range_lu",
+            "true_peak_dbtp"
+          ],
+          "properties": {
+            "integrated_lufs": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "loudness_range_lu": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "true_peak_dbtp": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "rms_dbfs": {
+          "type": "number"
+        },
+        "peak_dbfs": {
+          "type": "number"
+        },
+        "clipped_sample_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "silence_regions": {
+          "type": "array"
+        },
+        "onset_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tempo_estimate_bpm": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "level_timeline": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "time_seconds",
+              "rms_dbfs"
+            ]
+          }
+        },
+        "level_jumps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "time_seconds",
+              "from_dbfs",
+              "to_dbfs",
+              "delta_db"
+            ]
+          }
+        }
+      }
+    },
+    "subtitles": {
+      "type": "object",
+      "required": [
+        "cue_count",
+        "cues"
+      ],
+      "properties": {
+        "cue_count": {
+          "type": "integer"
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "start_seconds",
+              "end_seconds",
+              "text"
+            ],
+            "properties": {
+              "start_seconds": {
+                "type": "number"
+              },
+              "end_seconds": {
+                "type": "number"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

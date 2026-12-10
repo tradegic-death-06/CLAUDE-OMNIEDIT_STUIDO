@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOC_PATHS = (
     "README.md", "CONTRIBUTING.md", "STATUS.md", "CHANGELOG.md", "SECURITY.md",
     "video-editing/README.md", "animation/README.md", "media/README.md",
-    "brain/README.md", "render/README.md",
+    "brain/README.md", "render/README.md", "perception/README.md",
 )
 COMMAND_RE = re.compile(r"\b(?:omniedit-[a-z-]+|media-annotate)\b")
 MARKDOWN_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
@@ -114,6 +114,7 @@ def check_python_versions(root: Path, package_readmes: dict[str, str] | None = N
     """Ensure stated Python versions meet each package's declared requires-python floor."""
     package_readmes = package_readmes or {
         "media": "media/README.md", "brain": "brain/README.md", "render": "render/README.md",
+        "perception": "perception/README.md",
     }
     errors: list[str] = []
     for package, relative_readme in package_readmes.items():
