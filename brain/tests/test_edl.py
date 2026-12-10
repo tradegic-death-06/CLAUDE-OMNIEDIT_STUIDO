@@ -257,3 +257,56 @@ def test_edl_11_requires_explicit_font_file_for_text_and_titles():
     del doc["title_clips"][0]["style"]["font_file"]
     found = codes(doc)
     assert "INVALID_TITLE_TEXT" in found
+
+
+def speed_doc(speed, next_start, transition=None, declared=12):
+    """Clip C01 (source 0-4, given speed) followed by C02 on the same track."""
+    doc = copy.deepcopy(EXAMPLE)
+    doc["schema_version"] = "1.1"
+    doc["timeline_duration_seconds"] = declared
+    doc["clips"] = [
+        {"id": "C01", "source_id": "camera-b", "source_in_seconds": 0, "source_out_seconds": 4,
+         "timeline_start_seconds": 0, "track": "V1", "speed": speed},
+        {"id": "C02", "source_id": "camera-a", "source_in_seconds": 0, "source_out_seconds": 4,
+         "timeline_start_seconds": next_start, "track": "V1"}]
+    if transition is not None:
+        doc["transitions"] = [{"id": "T1", "type": "dissolve", "from_clip_id": "C01", "to_clip_id": "C02",
+                               "duration_seconds": transition}]
+    return doc
+
+
+def test_sped_up_clip_with_transition_has_no_false_overlap():
+    # 4 s of source at 2x occupies 2 s; a 0.5 s dissolve into C02 means C02 starts at 1.5 s.
+    assert validate_edl(speed_doc(2, 1.5, transition=0.5)) == []
+
+
+def test_slowed_clip_that_now_runs_into_the_next_clip_is_reported():
+    # 4 s of source at 0.5x occupies 8 s, so a clip starting at 5 s really overlaps it.
+    assert "SAME_TRACK_OVERLAP" in codes(speed_doc(0.5, 5))
+    assert "SAME_TRACK_OVERLAP" not in codes(speed_doc(0.5, 8))
+
+
+def test_timeline_duration_check_uses_the_sped_up_length():
+    assert "TIMELINE_DURATION_TOO_SHORT" not in codes(speed_doc(2, 2, declared=6))
+    assert "TIMELINE_DURATION_TOO_SHORT" in codes(speed_doc(0.5, 8, declared=10))
+
+
+def test_speed_ramp_span_integrates_the_ramp():
+    from omniedit_brain.edl import _timeline_span
+    ramp = {"mode": "ramp", "keyframes": [{"time_seconds": 0, "speed": 1}, {"time_seconds": 2, "speed": 2}]}
+    assert _timeline_span(0, 2, ramp) == pytest.approx(2 * 0.6931471805599453, rel=1e-6)
+    flat = {"mode": "ramp", "keyframes": [{"time_seconds": 0, "speed": 2}, {"time_seconds": 2, "speed": 2}]}
+    assert _timeline_span(0, 2, flat) == pytest.approx(1.0)
+
+
+def test_malformed_speed_falls_back_to_source_span_and_is_reported_elsewhere():
+    from omniedit_brain.edl import _timeline_span
+    assert _timeline_span(0, 4, "fast") == 4
+    assert _timeline_span(0, 4, {"mode": "ramp", "keyframes": [{"time_seconds": 3, "speed": 1}, {"time_seconds": 1, "speed": 2}]}) == 4
+    assert "INVALID_SPEED" in codes(speed_doc(-1, 5))
+
+
+def test_speed_is_only_a_timeline_feature_from_edl_11():
+    doc = speed_doc(0.5, 5)
+    doc["schema_version"] = "1.0"
+    assert "SAME_TRACK_OVERLAP" not in codes(doc)

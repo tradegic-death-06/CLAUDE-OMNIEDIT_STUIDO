@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-10 — EDL speed overlap fix
+
+- Fix: the EDL 1.1 validator ignored clip `speed` when computing where a clip ends, so a sped-up clip followed by a transition reported a false `SAME_TRACK_OVERLAP`, and a slowed clip that really ran into the next one was not caught. Clip length now divides by constant speed or integrates a speed ramp. EDL 1.0 is unchanged.
+
 ## 2026-12-10 — Audit follow-up
 
 - Add `tools/test_end_to_end.py`: one happy path through media evidence, skill retrieval, EDL validation, render, verify, evidence contact sheet and a check that both source clips appear in the right order in the finished file.

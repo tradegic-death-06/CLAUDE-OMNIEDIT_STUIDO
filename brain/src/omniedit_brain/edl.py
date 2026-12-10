@@ -23,6 +23,50 @@ def _finite_number(value: Any) -> bool:
         return False
 
 
+def _timeline_span(source_in: float, source_out: float, speed: Any) -> float:
+    """Seconds a clip occupies on the timeline after its speed change.
+
+    A constant speed divides the source span; a linear speed ramp integrates 1/speed over
+    the span exactly as the renderer plans it. Malformed speeds are reported elsewhere, so
+    they fall back to the unchanged source span here.
+    """
+    span = source_out - source_in
+    if _finite_number(speed):
+        return span / speed if speed > 0 else span
+    if not (isinstance(speed, dict) and speed.get("mode") == "ramp" and isinstance(speed.get("keyframes"), list)):
+        return span
+    points: list[tuple[float, float]] = []
+    for key in speed["keyframes"]:
+        if not isinstance(key, dict) or not _finite_number(key.get("time_seconds")) \
+                or not _finite_number(key.get("speed")) or key["speed"] <= 0 \
+                or (points and key["time_seconds"] <= points[-1][0]) or key["time_seconds"] < 0 \
+                or key["time_seconds"] > span:
+            return span
+        points.append((float(key["time_seconds"]), float(key["speed"])))
+    if len(points) < 2:
+        return span
+
+    def value_at(t: float) -> float:
+        if t <= points[0][0]:
+            return points[0][1]
+        if t >= points[-1][0]:
+            return points[-1][1]
+        for (ta, va), (tb, vb) in zip(points, points[1:]):
+            if ta <= t <= tb:
+                return va + (vb - va) * ((t - ta) / (tb - ta))
+        return points[-1][1]
+
+    bounds = [0.0] + [t for t, _ in points if 0 < t < span] + [span]
+    total = 0.0
+    for left, right in zip(bounds, bounds[1:]):
+        pieces = max(1, math.ceil((right - left) / 0.25))
+        for i in range(pieces):
+            a, b = left + (right - left) * i / pieces, left + (right - left) * (i + 1) / pieces
+            va, vb = value_at(a), value_at(b)
+            total += (b - a) / va if abs(vb - va) < 1e-9 else (b - a) * math.log(vb / va) / (vb - va)
+    return total
+
+
 def _issue(code: str, path: str, message: str) -> dict[str, str]:
     return {"code": code, "path": path, "message": message}
 
@@ -129,7 +173,7 @@ def validate_edl(document: Any) -> list[dict[str, str]]:
             issues.append(_issue("INVALID_TRACK", path + ".track", "track must be non-empty text"))
             track = "V1"
         if _finite_number(timeline_start) and _finite_number(source_in) and _finite_number(source_out) and source_out > source_in:
-            end = timeline_start + (source_out - source_in)
+            end = timeline_start + _timeline_span(source_in, source_out, clip.get("speed") if document.get("schema_version") == "1.1" else None)
             if not math.isfinite(end):
                 issues.append(_issue("TIME_OVERFLOW", path, "Calculated clip end must be finite"))
             else:
