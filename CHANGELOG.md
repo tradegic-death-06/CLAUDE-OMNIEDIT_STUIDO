@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-10 — Docs checks cover docs/
+
+- The documentation consistency test now also checks the four files in `docs/` (links, commands, skill counts, Python versions) and fails if a new `docs/*.md` is not listed.
+
 ## 2026-12-10 — Audit follow-up
 
 - Add `tools/test_end_to_end.py`: one happy path through media evidence, skill retrieval, EDL validation, render, verify, evidence contact sheet and a check that both source clips appear in the right order in the finished file.
