@@ -11,6 +11,7 @@ OMNIEDIT STUDIO is a collection of Claude skills and local tools for video-editi
 - **Measure cut points:** compare audio levels and silence around cut times, with optional face-position descriptors.
 - **Prepare an edit plan:** organize source clips, timing, tracks, rationale, and evidence in a validated Editorial Decision List (EDL).
 - **Render supported edits:** execute supported EDL operations with FFmpeg and check the resulting file.
+- **Let Claude look and listen:** turn a video into timestamped contact sheets, waveform and spectrogram pictures and loudness numbers with `omniedit-perceive`, so a review can rest on what the footage and sound look like, not only on metadata.
 - **Review technical reports:** inspect media measurements, render verification results, and a frame contact sheet.
 
 ## Video-editing skills

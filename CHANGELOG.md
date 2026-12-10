@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-10 — Perception bundles
+
+- Add `perception/` (`omniedit-perceive`): contact sheets with time labels, waveform and spectrogram pictures, EBU R128 loudness, per-second level line, level jumps and optional SRT/VTT subtitles in one reviewable bundle. Separate package; not a skill.
+
 ## 2026-12-09 — Render fix
 
 - Fix: `omniedit-render render` crashed after rendering (exit 1, traceback) for any EDL containing a transition, because the report held tuple dictionary keys. Reports and worker payloads now use `"from->to"` keys.
