@@ -2,6 +2,12 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-10 — Audit follow-up
+
+- Add `tools/test_end_to_end.py`: one happy path through media evidence, skill retrieval, EDL validation, render, verify, evidence contact sheet and a check that both source clips appear in the right order in the finished file.
+- Document the renderer's real safety behaviour and its limits in `render/README.md`.
+- Remove stale "prepared locally" wording from the Cutaways and B-Roll status file.
+
 ## 2026-12-10 — Perception bundles
 
 - Add `perception/` (`omniedit-perceive`): contact sheets with time labels, waveform and spectrogram pictures, EBU R128 loudness, per-second level line, level jumps and optional SRT/VTT subtitles in one reviewable bundle. Separate package; not a skill.

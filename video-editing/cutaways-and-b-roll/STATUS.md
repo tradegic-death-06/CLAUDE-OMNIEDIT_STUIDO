@@ -2,7 +2,7 @@
 
 ## Current state
 
-- Implementation: present in the baseline repository; the current validation-infrastructure changes are prepared locally and require publication verification.
+- Implementation: merged to `main`; its tests run in the per-skill CI matrix (`.github/workflows/video-editing-tests.yml`).
 - Scope: `video-editing/cutaways-and-b-roll/` only.
 - Public documentation: `README.md`.
 - Operational instructions and executable examples: `SKILL.md`.
@@ -17,7 +17,7 @@
 - CLI: JSON output generated and parsed; Markdown output generated and checked.
 - Packaging: wheel built successfully with `pip wheel --no-deps --no-build-isolation`.
 - Installed-wheel smoke test: package imported and embedded documentary profile behavior verified.
-- GitHub Actions: repository-wide dynamic skill-test matrix added; its run for the revised repository has not yet been observed.
+- GitHub Actions: the repository-wide dynamic skill-test matrix runs this skill's suite on every pull request.
 
 ## Known boundaries
 
