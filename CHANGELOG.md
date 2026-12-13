@@ -6,6 +6,10 @@ All notable repository changes are documented here.
 
 - Document in `docs/COMMUNITY_CONTRIBUTIONS.md` that no tool reads `community/` today, that validator success is not approval, how provenance is reviewed, and how community data must be treated if a tool ever consumes it.
 
+## 2026-12-10 — Docs checks cover docs/
+
+- The documentation consistency test now also checks the four files in `docs/` (links, commands, skill counts, Python versions) and fails if a new `docs/*.md` is not listed.
+
 ## 2026-12-10 — EDL speed overlap fix
 
 - Fix: the EDL 1.1 validator ignored clip `speed` when computing where a clip ends, so a sped-up clip followed by a transition reported a false `SAME_TRACK_OVERLAP`, and a slowed clip that really ran into the next one was not caught. Clip length now divides by constant speed or integrates a speed ramp. EDL 1.0 is unchanged.
