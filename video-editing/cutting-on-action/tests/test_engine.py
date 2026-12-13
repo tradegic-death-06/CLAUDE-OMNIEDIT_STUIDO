@@ -70,7 +70,8 @@ def test_missing_optional_metadata_uses_neutral_prior():
 
 def test_candidate_limit():
     data = load("matched_action.json")
-    data["shots"][0]["action_events"] *= 5
+    first = data["shots"][0]["action_events"][0]
+    data["shots"][0]["action_events"] = [dict(first, event_id=f"w{i}", frame=30 + i) for i in range(5)]
     data["analysis_options"]["maximum_candidates"] = 2
     assert len(analyze(data)["transitions"][0]["candidates"]) == 2
 
