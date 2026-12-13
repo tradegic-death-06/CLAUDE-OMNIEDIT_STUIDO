@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-10 — Community trust model
+
+- Document in `docs/COMMUNITY_CONTRIBUTIONS.md` that no tool reads `community/` today, that validator success is not approval, how provenance is reviewed, and how community data must be treated if a tool ever consumes it.
+
 ## 2026-12-10 — Docs checks cover docs/
 
 - The documentation consistency test now also checks the four files in `docs/` (links, commands, skill counts, Python versions) and fails if a new `docs/*.md` is not listed.
