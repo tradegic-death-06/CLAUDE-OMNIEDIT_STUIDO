@@ -4,8 +4,9 @@ A dependency-free Python tool for evaluating **metadata-described action continu
 
 ## Features
 - Match action observations across adjacent shots using shared action and subject identifiers.
-- Compare action phase, normalized subject position, motion vector and scalar velocity.
-- Rank candidate cut points with an explicit weighted score.
+- Compare action phase, subject position, screen direction (angle between motion vectors), relative speed, picture room around the cut, the phase the cut falls in and the framing change.
+- Rank candidate cut points with an explicit weighted score, a grade (strong, workable, weak) and a confidence that reflects missing measurements.
+- State the exact cut-out and cut-in frames and list actions that have no partner in the next shot.
 - Report shot-local frame offsets, transition status and continuity diagnostics.
 - Export JSON or Markdown reports from the command line.
 

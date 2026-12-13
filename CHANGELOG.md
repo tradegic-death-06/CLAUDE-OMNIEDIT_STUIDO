@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-13 — Cutting on Action 2.0
+
+- Rebuild `video-editing/cutting-on-action` (skill 8): strict input validation; seven scored components (phase, position, screen direction by vector angle, relative velocity, picture room, cut phase, framing change); missing data lowers confidence instead of scoring a neutral 0.7; grades, exact cut-out and cut-in frames, and unpaired-action reporting. Fix the input JSON Schema, which nested `analysis_options` inside `shots` and could not resolve its `$ref`. The recommended-cut count now counts only workable or better transitions. Adds references and 37 tests.
+
 ## 2026-12-13 — Multicam Editing skill
 
 - Add `video-editing/multicam-editing` (skill 12): scores every angle switch in a multicamera programme for sync error and drift, wrong-speaker coverage, 30 and 180 degree breaches, eyeline, hold, camera colour and audio matching and missing footage; prescribes numbered fixes with scored replacement angles; flags late speaker changes, ping-pong cutting, drift, angle overuse and long stretches without a wide. Annotations in, report out; it does not read footage.

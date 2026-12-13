@@ -3,139 +3,99 @@
 The engine analyses supplied frame-level observations; it does not decode video.
 """
 from __future__ import annotations
-from dataclasses import dataclass
-from math import hypot
+
 from typing import Any
 
-PHASE_ORDER = {"preparation": 0, "initiation": 1, "movement": 2, "contact": 3,
-               "follow_through": 4, "recovery": 5, "completion": 6}
+from . import scoring
+from .validation import validate_input
 
-@dataclass(frozen=True)
-class Observation:
-    event_id: str
-    action_id: str
-    phase: str
-    frame: int
-    position: tuple[float, float] | None = None
-    motion: tuple[float, float] | None = None
-    velocity: float | None = None
-    subject_id: str = "subject_1"
+SCHEMA_VERSION = "2.0"
+LIMITATIONS = (
+    "The analysis works from supplied observations; it does not decode video or track subjects.",
+    "Scores are heuristic rankings of how well two views of one action line up, not perceptual truth.",
+    "Components with no data are left out of the score and lower the confidence; they are never counted as agreement.",
+    "Frame offsets are shot-local and ignore timecode, handles, retiming and variable frame rate.",
+    "Sound, performance and eyeline are not measured; review each candidate in the footage.",
+)
 
-@dataclass(frozen=True)
-class Shot:
-    shot_id: str
-    duration_frames: int
-    observations: tuple[Observation, ...]
 
-def _vector(value: Any, name: str):
-    if value is None:
+def _unpaired(left: dict[str, Any], right: dict[str, Any]) -> list[dict[str, Any]]:
+    """Actions seen on only one side, and actions seen on both sides with different subjects."""
+    lk = {(e["action_id"], e["subject_id"]) for e in left["events"]}
+    rk = {(e["action_id"], e["subject_id"]) for e in right["events"]}
+    notes = []
+    for action, subject in sorted(lk ^ rk):
+        side = left["shot_id"] if (action, subject) in lk else right["shot_id"]
+        other = {s for a, s in (rk if side == left["shot_id"] else lk) if a == action}
+        notes.append({"action_id": action, "subject_id": subject, "only_in": side,
+                      "reason": "subject_mismatch" if other else "no_matching_action"})
+    return notes
+
+
+def _candidate(left: dict[str, Any], a: dict[str, Any], right: dict[str, Any], b: dict[str, Any],
+               fps: float, intent: str, min_room: float) -> dict[str, Any] | None:
+    ph, m = scoring.phase(a, b, intent)
+    if ph is None:
         return None
-    if not isinstance(value, (list, tuple)) or len(value) != 2:
-        raise ValueError(f"{name} must contain exactly two numeric values")
-    pair = tuple(float(x) for x in value)
-    if any(not (-1e6 < x < 1e6) for x in pair):
-        raise ValueError(f"{name} values are out of range")
-    return pair
+    values: dict[str, float | None] = {"phase": ph}
+    for name, (value, measured) in (("position", scoring.position(a, b)), ("direction", scoring.direction(a, b)),
+                                    ("velocity", scoring.velocity(a, b)), ("room", scoring.room(left, a, right, b, fps, min_room)),
+                                    ("cut_point", scoring.cut_point(a, b, intent)),
+                                    ("framing", scoring.framing(left, right))):
+        values[name] = value
+        m.update(measured)
+    score, weight = scoring.combine(values)
+    offset = b["frame"] - a["frame"]
+    return {
+        "outgoing": {"shot_id": left["shot_id"], "frame": a["frame"], "event_id": a["event_id"]},
+        "incoming": {"shot_id": right["shot_id"], "frame": b["frame"], "event_id": b["event_id"]},
+        "action_id": a["action_id"], "phase_out": a["phase"], "phase_in": b["phase"],
+        "incoming_frame_offset": offset, "offset_seconds": round(offset / fps, 4),
+        "metrics": {"phase_match": m["phase_delta"] == 0, **{k: v for k, v in m.items() if k != "phase_delta"},
+                    "phase_delta": m["phase_delta"]},
+        "components": {k: None if v is None else round(v, 4) for k, v in values.items()},
+        "continuity_score": score, "confidence": weight, "grade": scoring.grade(score),
+        "diagnostics": scoring.diagnostics(values, m, intent),
+        "edit": {"cut_out": {"shot_id": left["shot_id"], "frame": a["frame"]},
+                 "cut_in": {"shot_id": right["shot_id"], "frame": b["frame"]},
+                 "note": "Cut out of the first shot and into the second at these frames; both frames show the same instant of the action."},
+    }
 
-def _parse_shot(raw: dict[str, Any]) -> Shot:
-    sid = str(raw["shot_id"])
-    duration = int(raw["duration_frames"])
-    if duration < 1:
-        raise ValueError(f"{sid}: duration_frames must be positive")
-    observations = []
-    for item in raw.get("action_events", []):
-        phase = item["phase"]
-        if phase not in PHASE_ORDER:
-            raise ValueError(f"Unknown action phase: {phase}")
-        frame = int(item["frame"])
-        if not 0 <= frame < duration:
-            raise ValueError(f"{sid}/{item.get('event_id')}: frame outside shot")
-        velocity = item.get("velocity")
-        if velocity is not None and not 0 <= float(velocity) <= 1e6:
-            raise ValueError("velocity must be between 0 and 1e6")
-        observations.append(Observation(
-            str(item["event_id"]), str(item.get("action_id", item["event_id"])),
-            phase, frame, _vector(item.get("position"), "position"),
-            _vector(item.get("motion_vector"), "motion_vector"),
-            float(velocity) if velocity is not None else None,
-            str(item.get("subject_id", "subject_1"))))
-    if not observations:
-        raise ValueError(f"{sid}: at least one action event is required")
-    return Shot(sid, duration, tuple(observations))
-
-def _distance(a, b):
-    return hypot(a[0]-b[0], a[1]-b[1]) if a is not None and b is not None else None
-
-def _similarity(distance, scale):
-    return max(0.0, 1.0-distance/scale)
 
 def analyze(payload: dict[str, Any]) -> dict[str, Any]:
-    """Return ranked cut candidates for adjacent shots using supplied observations."""
-    fps = float(payload.get("frame_rate", 25))
-    if not 1 <= fps <= 240:
-        raise ValueError("frame_rate must be between 1 and 240")
-    shots = [_parse_shot(x) for x in payload.get("shots", [])]
-    if len(shots) < 2:
-        raise ValueError("At least two shots are required")
-    opts = payload.get("analysis_options", {})
-    intent = opts.get("editorial_intent", "seamless_continuity")
-    if intent not in {"seamless_continuity", "accelerated_action", "dramatic_emphasis"}:
-        raise ValueError("Unsupported editorial_intent")
-    max_candidates = max(1, min(100, int(opts.get("maximum_candidates", 10))))
-    results = []
+    """Return ranked cut candidates for each pair of adjacent shots."""
+    request = validate_input(payload)
+    fps, shots, options = request["frame_rate"], request["shots"], request["options"]
+    intent = options["editorial_intent"]
+    min_room = options.get("min_room_s", scoring.DEFAULT_MIN_ROOM_S[intent])
+    transitions = []
     for left, right in zip(shots, shots[1:]):
         pairs = []
-        for a in left.observations:
-            for b in right.observations:
-                if a.action_id != b.action_id or a.subject_id != b.subject_id:
+        for a in left["events"]:
+            for b in right["events"]:
+                if a["action_id"] != b["action_id"] or a["subject_id"] != b["subject_id"]:
                     continue
-                phase_match = a.phase == b.phase
-                phase_delta = PHASE_ORDER[b.phase] - PHASE_ORDER[a.phase]
-                phase_score = 1.0 if phase_match else (0.65 if phase_delta == 1 else 0.0)
-                if phase_score == 0:
-                    continue
-                pos = _distance(a.position, b.position)
-                motion = _distance(a.motion, b.motion)
-                vel = abs(a.velocity-b.velocity) if a.velocity is not None and b.velocity is not None else None
-                ps = _similarity(pos, 0.35) if pos is not None else 0.7
-                ms = _similarity(motion, 0.5) if motion is not None else 0.7
-                vs = _similarity(vel, 1.0) if vel is not None else 0.7
-                score = 100*(0.35*phase_score + 0.25*ps + 0.25*ms + 0.15*vs)
-                if intent == "accelerated_action":
-                    score = min(100, score + (4 if phase_delta == 1 else 0))
-                elif intent == "dramatic_emphasis" and a.phase in {"contact", "follow_through"}:
-                    score = min(100, score + 3)
-                diagnostics = []
-                if not phase_match:
-                    diagnostics.append("Cut bridges adjacent action phases; inspect frame-level timing.")
-                if pos is not None and pos > 0.35:
-                    diagnostics.append("Subject position changes substantially across the cut.")
-                if motion is not None and motion > 0.5:
-                    diagnostics.append("Motion vector mismatch may create a directional discontinuity.")
-                if vel is not None and vel > 1.0:
-                    diagnostics.append("Velocity mismatch may create a speed jump.")
-                offset = b.frame-a.frame
-                pairs.append({
-                    "outgoing": {"shot_id": left.shot_id, "frame": a.frame, "event_id": a.event_id},
-                    "incoming": {"shot_id": right.shot_id, "frame": b.frame, "event_id": b.event_id},
-                    "action_id": a.action_id, "phase_out": a.phase, "phase_in": b.phase,
-                    "incoming_frame_offset": offset, "offset_seconds": round(offset/fps, 4),
-                    "metrics": {"phase_match": phase_match,
-                        "position_distance": round(pos, 5) if pos is not None else None,
-                        "motion_distance": round(motion, 5) if motion is not None else None,
-                        "velocity_delta": round(vel, 5) if vel is not None else None,
-                        "phase_score": round(phase_score, 4), "position_score": round(ps, 4),
-                        "motion_score": round(ms, 4), "velocity_score": round(vs, 4)},
-                    "continuity_score": round(score, 2), "diagnostics": diagnostics})
-        pairs.sort(key=lambda x: (-x["continuity_score"], x["outgoing"]["frame"], x["incoming"]["frame"]))
-        for rank, item in enumerate(pairs[:max_candidates], 1):
+                candidate = _candidate(left, a, right, b, fps, intent, min_room)
+                if candidate is not None:
+                    pairs.append(candidate)
+        pairs.sort(key=lambda c: (-c["continuity_score"], c["outgoing"]["frame"], c["incoming"]["frame"]))
+        shown = pairs[:options["maximum_candidates"]]
+        for rank, item in enumerate(shown, 1):
             item["rank"] = rank
-        results.append({"transition": f"{left.shot_id}->{right.shot_id}",
-            "candidate_count": len(pairs), "candidates": pairs[:max_candidates],
-            "status": "candidates_found" if pairs else "no_corresponding_action"})
-    return {"project_id": payload.get("project_id", "untitled"), "frame_rate": fps,
+        best = pairs[0]["continuity_score"] if pairs else None
+        status = "no_corresponding_action" if not pairs else \
+            "candidates_found" if best >= scoring.WORKABLE_AT else "weak_candidates_only"
+        transitions.append({"transition": f"{left['shot_id']}->{right['shot_id']}", "candidate_count": len(pairs),
+                            "candidates": shown, "status": status, "best_score": best,
+                            "unpaired_actions": _unpaired(left, right)})
+    recommended = sum(t["status"] == "candidates_found" for t in transitions)
+    return {
+        "schema_version": SCHEMA_VERSION, "project_id": request["project_id"], "frame_rate": fps,
         "editorial_intent": intent, "analysis_method": "metadata_driven_action_correspondence",
-        "video_decoding_performed": False, "transitions": results,
-        "summary": {"transition_count": len(results),
-            "transitions_with_candidates": sum(r["candidate_count"] > 0 for r in results),
-            "recommended_cut_count": sum(bool(r["candidates"]) for r in results)}}
+        "video_decoding_performed": False, "transitions": transitions,
+        "summary": {"transition_count": len(transitions),
+                    "transitions_with_candidates": sum(t["candidate_count"] > 0 for t in transitions),
+                    "recommended_cut_count": recommended,
+                    "weak_only_count": sum(t["status"] == "weak_candidates_only" for t in transitions),
+                    "no_action_count": sum(t["status"] == "no_corresponding_action" for t in transitions)},
+        "limitations": list(LIMITATIONS)}
