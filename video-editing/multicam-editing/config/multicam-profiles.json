@@ -1,0 +1,40 @@
+{
+  "profiles": {
+    "interview_panel": {
+      "description": "Interview, panel or two-person conversation covered by fixed cameras."
+    },
+    "live_music": {
+      "description": "Concert or live performance: fast cuts, tight sync, speaker logic mostly off.",
+      "hold": {
+        "min_hold_s": 0.6,
+        "max_hold_s": 15.0
+      },
+      "program": {
+        "ping_pong_hold_s": 0.8,
+        "max_angle_share": 0.7,
+        "wide_reset_s": 60.0
+      },
+      "speaker": {
+        "reaction_s": 4.0,
+        "declared_reaction_s": 10.0,
+        "saturation_s": 12.0
+      }
+    },
+    "lecture_event": {
+      "description": "Lecture, keynote or ceremony: long holds, one speaker, steady audio.",
+      "hold": {
+        "min_hold_s": 3.0,
+        "max_hold_s": 45.0
+      },
+      "program": {
+        "ping_pong_hold_s": 4.0,
+        "max_angle_share": 0.75,
+        "wide_reset_s": 180.0
+      },
+      "speaker": {
+        "reaction_s": 3.0,
+        "declared_reaction_s": 8.0
+      }
+    }
+  }
+}

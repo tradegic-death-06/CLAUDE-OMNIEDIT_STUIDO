@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-13 — Multicam Editing skill
+
+- Add `video-editing/multicam-editing` (skill 12): scores every angle switch in a multicamera programme for sync error and drift, wrong-speaker coverage, 30 and 180 degree breaches, eyeline, hold, camera colour and audio matching and missing footage; prescribes numbered fixes with scored replacement angles; flags late speaker changes, ping-pong cutting, drift, angle overuse and long stretches without a wide. Annotations in, report out; it does not read footage.
+
 ## 2026-12-10 — EDL speed overlap fix
 
 - Fix: the EDL 1.1 validator ignored clip `speed` when computing where a clip ends, so a sped-up clip followed by a transition reported a false `SAME_TRACK_OVERLAP`, and a slowed clip that really ran into the next one was not caught. Clip length now divides by constant speed or integrates a speed ramp. EDL 1.0 is unchanged.
