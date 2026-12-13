@@ -50,6 +50,12 @@
       "package": "match_cut"
     },
     {
+      "name": "multicam-editing",
+      "path": "video-editing/multicam-editing",
+      "distribution": "multicam-editing",
+      "package": "multicam_editing"
+    },
+    {
       "name": "pacing-and-rhythm",
       "path": "video-editing/pacing-and-rhythm",
       "distribution": "pacing-and-rhythm",

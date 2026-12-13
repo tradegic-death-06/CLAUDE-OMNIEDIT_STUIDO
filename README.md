@@ -31,6 +31,7 @@ The repository includes independent skills. Install only the skills you need.
 | [Cutaways and B-Roll](video-editing/cutaways-and-b-roll/SKILL.md) | Selecting and assessing supporting footage using supplied asset information |
 | [Jump Cut](video-editing/jump-cut/SKILL.md) | Judging cuts inside one camera setup: glitch risk, which part causes it, fixes with numbers, and cadence problems, from supplied measurements |
 | [Continuity Editing](video-editing/continuity-editing/SKILL.md) | Judging cuts inside a scene for 180 degree, screen-direction, eyeline, action, prop, light and sound continuity: error risk, fixes with numbers and scene findings, from supplied annotations |
+| [Multicam Editing](video-editing/multicam-editing/SKILL.md) | Judging angle switches in a multicamera programme for sync drift, wrong-speaker coverage, 180 and 30 degree breaches, camera mismatch and ping-pong rhythm: ranked cuts with replacement angles, resync windows and grade fixes, from supplied annotations |
 
 Browse the [Video Editing collection](video-editing/README.md) for more detail.
 

@@ -17,6 +17,7 @@ This collection contains independent Claude skills for video-editing analysis an
 | **Cutaways and B-Roll** | Assess supporting footage using supplied A-roll and asset metadata, with relevance, continuity, coverage, integrity, and placement reports. | [SKILL.md](./cutaways-and-b-roll/SKILL.md) |
 | **Jump Cut** | Score cuts made inside one camera setup for glitch risk by picture, speech, room tone, pause, motion and time gap; rank fixes with numbers and flag cadence problems, from supplied measurements. | [SKILL.md](./jump-cut/SKILL.md) |
 | **Continuity Editing** | Score cuts inside a scene for axis crossings, screen-direction reversals, eyeline and action mismatches, and prop, wardrobe, light, sound and time-of-day breaks; rank fixes with numbers and flag unstable scenes, from supplied annotations. | [SKILL.md](./continuity-editing/SKILL.md) |
+| **Multicam Editing** | Score angle switches in a multicamera programme for sync error and drift, wrong-speaker coverage, 30 and 180 degree breaches, eyeline, hold, camera and audio matching and footage gaps; suggest replacement angles, resync windows and grade fixes and flag late speaker changes, ping-pong and drift, from supplied annotations. | [SKILL.md](./multicam-editing/SKILL.md) |
 
 ## Scope and limitations
 

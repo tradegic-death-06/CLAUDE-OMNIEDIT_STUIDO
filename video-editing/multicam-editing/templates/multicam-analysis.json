@@ -1,0 +1,177 @@
+{
+  "project": "Founders interview",
+  "intent": "conversation",
+  "frame": {
+    "fps": 25,
+    "width": 1920,
+    "height": 1080
+  },
+  "angles": [
+    {
+      "id": "cam1",
+      "label": "Wide two-shot",
+      "shot_size": "wide",
+      "subjects": [
+        "host",
+        "guest"
+      ],
+      "axis_side": "A",
+      "camera_angle_deg": 0,
+      "sync": {
+        "method": "timecode"
+      },
+      "color": {
+        "temp_k": 5600,
+        "exposure_ev": 0.0,
+        "color_space": "rec709"
+      },
+      "audio": {
+        "source_id": "mix",
+        "room_tone_db": -52
+      }
+    },
+    {
+      "id": "cam2",
+      "label": "Host close",
+      "shot_size": "close",
+      "subjects": [
+        "host"
+      ],
+      "axis_side": "A",
+      "camera_angle_deg": 30,
+      "look": "right",
+      "sync": {
+        "method": "waveform"
+      },
+      "color": {
+        "temp_k": 5650,
+        "exposure_ev": 0.1,
+        "color_space": "rec709"
+      },
+      "audio": {
+        "source_id": "mix",
+        "room_tone_db": -52
+      }
+    },
+    {
+      "id": "cam3",
+      "label": "Guest close",
+      "shot_size": "close",
+      "subjects": [
+        "guest"
+      ],
+      "axis_side": "A",
+      "camera_angle_deg": 330,
+      "look": "left",
+      "sync": {
+        "method": "clap",
+        "drift_ppm": 50
+      },
+      "color": {
+        "temp_k": 5500,
+        "exposure_ev": 0.0,
+        "color_space": "rec709"
+      },
+      "audio": {
+        "source_id": "mix",
+        "room_tone_db": -51
+      }
+    },
+    {
+      "id": "cam4",
+      "label": "Guest close, far side",
+      "shot_size": "close",
+      "subjects": [
+        "guest"
+      ],
+      "axis_side": "B",
+      "camera_angle_deg": 20,
+      "look": "right",
+      "sync": {
+        "method": "manual",
+        "uncertainty_ms": 150
+      },
+      "color": {
+        "temp_k": 4600,
+        "exposure_ev": -0.8,
+        "color_space": "log"
+      },
+      "audio": {
+        "source_id": "cam4-onboard",
+        "room_tone_db": -40
+      },
+      "available": [
+        {
+          "start": 0,
+          "end": 14
+        }
+      ]
+    }
+  ],
+  "speech": [
+    {
+      "start": 0,
+      "end": 6,
+      "speaker_id": "host"
+    },
+    {
+      "start": 6.2,
+      "end": 14,
+      "speaker_id": "guest"
+    },
+    {
+      "start": 14,
+      "end": 20,
+      "speaker_id": "host"
+    },
+    {
+      "start": 20.4,
+      "end": 30,
+      "speaker_id": "guest"
+    }
+  ],
+  "segments": [
+    {
+      "id": "s1",
+      "angle": "cam1",
+      "start": 0,
+      "end": 4
+    },
+    {
+      "id": "s2",
+      "angle": "cam2",
+      "start": 4,
+      "end": 8
+    },
+    {
+      "id": "s3",
+      "angle": "cam3",
+      "start": 8,
+      "end": 14
+    },
+    {
+      "id": "s4",
+      "angle": "cam2",
+      "start": 14,
+      "end": 20
+    },
+    {
+      "id": "s5",
+      "angle": "cam4",
+      "start": 20,
+      "end": 24
+    },
+    {
+      "id": "s6",
+      "angle": "cam3",
+      "start": 24,
+      "end": 25.0
+    },
+    {
+      "id": "s7",
+      "angle": "cam3",
+      "start": 25.0,
+      "end": 30
+    }
+  ]
+}

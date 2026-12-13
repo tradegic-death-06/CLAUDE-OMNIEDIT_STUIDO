@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-13 — Multicam Editing skill
+
+- Add `video-editing/multicam-editing` (skill 12): scores every angle switch in a multicamera programme for sync error and drift, wrong-speaker coverage, 30 and 180 degree breaches, eyeline, hold, camera colour and audio matching and missing footage; prescribes numbered fixes with scored replacement angles; flags late speaker changes, ping-pong cutting, drift, angle overuse and long stretches without a wide. Annotations in, report out; it does not read footage.
+
 ## 2026-12-10 — Community trust model
 
 - Document in `docs/COMMUNITY_CONTRIBUTIONS.md` that no tool reads `community/` today, that validator success is not approval, how provenance is reviewed, and how community data must be treated if a tool ever consumes it.

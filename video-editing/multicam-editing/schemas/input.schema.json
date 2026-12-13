@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omniedit.local/multicam-editing/input.schema.json",
+  "title": "Multicam analysis request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "angles",
+    "segments"
+  ],
+  "properties": {
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "intent": {
+      "enum": [
+        "conversation",
+        "performance",
+        "presentation"
+      ]
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fps": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 16,
+          "maximum": 16384
+        }
+      }
+    },
+    "frame_rate": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 240
+    },
+    "angles": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shot_size": {
+            "enum": [
+              "extreme_wide",
+              "wide",
+              "medium_wide",
+              "medium",
+              "medium_close",
+              "close",
+              "extreme_close"
+            ]
+          },
+          "subjects": {
+            "type": "array",
+            "maxItems": 64,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "primary_subject": {
+            "type": "string",
+            "minLength": 1
+          },
+          "axis_side": {
+            "enum": [
+              "A",
+              "B",
+              "N"
+            ]
+          },
+          "camera_angle_deg": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "look": {
+            "enum": [
+              "left",
+              "right",
+              "camera"
+            ]
+          },
+          "sync": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method"
+            ],
+            "properties": {
+              "method": {
+                "enum": [
+                  "timecode",
+                  "waveform",
+                  "clap",
+                  "manual"
+                ]
+              },
+              "uncertainty_ms": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60000
+              },
+              "drift_ppm": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "reference_time_s": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "available": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start",
+                "end"
+              ],
+              "properties": {
+                "start": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "color": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "temp_k": {
+                "type": "number",
+                "minimum": 1000,
+                "maximum": 20000
+              },
+              "exposure_ev": {
+                "type": "number",
+                "minimum": -10,
+                "maximum": 10
+              },
+              "color_space": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "audio": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "room_tone_db": {
+                "type": "number",
+                "minimum": -120,
+                "maximum": 6
+              },
+              "source_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "annotation_confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "speech": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "start",
+          "end",
+          "speaker_id"
+        ],
+        "properties": {
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "speaker_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "angle",
+          "start",
+          "end"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "angle": {
+            "type": "string",
+            "minLength": 1
+          },
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "audio_source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "covers": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "reaction",
+                "audio_bridge",
+                "graded",
+                "sync_checked",
+                "cutaway"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

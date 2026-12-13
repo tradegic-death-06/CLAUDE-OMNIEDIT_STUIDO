@@ -1,0 +1,452 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://omniedit.local/multicam-editing/report.schema.json",
+  "title": "Multicam analysis report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "intent",
+    "profile",
+    "frame",
+    "angle_count",
+    "segment_count",
+    "transition_count",
+    "summary",
+    "program",
+    "transitions",
+    "warnings",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intent": {
+      "enum": [
+        "conversation",
+        "performance",
+        "presentation"
+      ]
+    },
+    "profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frame": {
+      "type": "object"
+    },
+    "angle_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "segment_count": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "transition_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "verdict_counts",
+        "scored_cuts",
+        "mean_risk",
+        "components_at_fault",
+        "highest_risk",
+        "speaker_turns",
+        "speaker_turns_late",
+        "speaker_turns_missed"
+      ],
+      "properties": {
+        "verdict_counts": {
+          "type": "object"
+        },
+        "scored_cuts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mean_risk": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "components_at_fault": {
+          "type": "object"
+        },
+        "highest_risk": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object"
+          }
+        },
+        "speaker_turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speaker_turns_late": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "speaker_turns_missed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "program": {
+      "type": "object",
+      "required": [
+        "duration_s",
+        "angle_usage",
+        "speaker_events",
+        "findings"
+      ],
+      "properties": {
+        "duration_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "angle_usage": {
+          "type": "object"
+        },
+        "speaker_events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "time",
+              "speaker",
+              "shown",
+              "lag_s"
+            ]
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "code",
+              "severity",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "severity": {
+                "enum": [
+                  "info",
+                  "warning"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "from_segment",
+          "to_segment",
+          "from_angle",
+          "to_angle",
+          "cut_time",
+          "covers",
+          "measures",
+          "components",
+          "adjusted_components",
+          "not_applicable",
+          "risk",
+          "confidence",
+          "verdict",
+          "reasons",
+          "diagnostics",
+          "treatments"
+        ],
+        "properties": {
+          "from_segment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to_segment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from_angle": {
+            "type": "string",
+            "minLength": 1
+          },
+          "to_angle": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cut_time": {
+            "type": "number",
+            "minimum": 0
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "reaction",
+                "audio_bridge",
+                "graded",
+                "sync_checked",
+                "cutaway"
+              ]
+            }
+          },
+          "measures": {
+            "type": "object"
+          },
+          "components": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sync": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "speaker_match": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "angle_rule": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "axis": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "eyeline": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "hold": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "color": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "audio": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "availability": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "adjusted_components": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "sync": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "speaker_match": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "angle_rule": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "axis": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "eyeline": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "hold": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "color": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "audio": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "availability": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "not_applicable": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "risk": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "verdict": {
+            "enum": [
+              "no_switch",
+              "clean",
+              "acceptable",
+              "insufficient_annotation",
+              "needs_treatment",
+              "reject"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "diagnostics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "severity": {
+                  "enum": [
+                    "info",
+                    "warning"
+                  ]
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "treatments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "priority",
+                "type",
+                "component",
+                "reason",
+                "parameters"
+              ],
+              "properties": {
+                "priority": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "component": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "parameters": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

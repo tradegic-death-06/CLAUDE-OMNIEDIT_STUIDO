@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multicam-editing"
+version = "1.0.0"
+description = "Multicam analysis: sync, speaker coverage, angle rules, camera matching and programme rhythm across angle switches."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest", "jsonschema"]
+
+[project.scripts]
+multicam-editing = "multicam_editing.engine:main"
+
+[tool.setuptools.packages.find]
+include = ["multicam_editing*"]
