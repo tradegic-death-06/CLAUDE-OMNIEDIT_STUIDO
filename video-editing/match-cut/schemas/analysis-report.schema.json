@@ -2,10 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "required": [
+    "schema_version",
     "title",
     "profile",
     "candidate_count",
-    "candidates"
+    "candidates",
+    "summary",
+    "limitations"
   ],
   "properties": {
     "title": {
@@ -22,6 +25,24 @@
       "items": {
         "$ref": "match-candidate.schema.json"
       }
+    },
+    "schema_version": {
+      "const": "2.0"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "verdict_counts",
+        "mean_score",
+        "best_boundary"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
-  }
+  },
+  "additionalProperties": false
 }

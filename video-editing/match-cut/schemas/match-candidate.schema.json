@@ -3,9 +3,16 @@
   "type": "object",
   "required": [
     "boundary",
+    "left_shot_id",
+    "right_shot_id",
     "overall_score",
     "confidence",
+    "verdict",
+    "match_kind",
+    "strong_dimensions",
+    "critical_failures",
     "dimensions",
+    "adjustments",
     "diagnostics"
   ],
   "properties": {
@@ -27,6 +34,54 @@
     },
     "diagnostics": {
       "type": "array"
+    },
+    "left_shot_id": {
+      "type": "string"
+    },
+    "right_shot_id": {
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "strong_match",
+        "workable",
+        "weak_match",
+        "critical_mismatch",
+        "insufficient_evidence",
+        "contrast_by_design"
+      ]
+    },
+    "match_kind": {
+      "enum": [
+        "continuity",
+        "graphic",
+        "conceptual",
+        null
+      ]
+    },
+    "strong_dimensions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "critical_failures": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "adjustments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "parameters",
+          "reason"
+        ]
+      }
     }
-  }
+  },
+  "additionalProperties": false
 }

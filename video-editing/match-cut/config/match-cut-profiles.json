@@ -1,10 +1,13 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "defaults": {
     "minimum_confidence": 0.35,
     "weak_threshold": 0.45,
     "strong_threshold": 0.78,
-    "numeric_tolerance": 0.35
+    "numeric_tolerance": 0.35,
+    "critical_floor": 0.3,
+    "strong_dimension": 0.75,
+    "minimum_outgoing_s": 1.0
   },
   "profiles": {
     "balanced": {
@@ -18,7 +21,8 @@
         "direction": 0.9,
         "conceptual": 0.8,
         "audio": 0.6
-      }
+      },
+      "critical": []
     },
     "strict_continuity": {
       "weights": {
@@ -31,7 +35,12 @@
         "direction": 1.5,
         "conceptual": 0.2,
         "audio": 0.5
-      }
+      },
+      "critical": [
+        "action",
+        "direction",
+        "eyeline"
+      ]
     },
     "expressive_match": {
       "weights": {
@@ -44,7 +53,10 @@
         "direction": 0.6,
         "conceptual": 1.5,
         "audio": 0.8
-      }
+      },
+      "critical": [
+        "graphic"
+      ]
     },
     "audio_led": {
       "weights": {
@@ -57,7 +69,10 @@
         "direction": 0.4,
         "conceptual": 0.8,
         "audio": 2
-      }
+      },
+      "critical": [
+        "audio"
+      ]
     }
   }
 }
