@@ -1,6 +1,7 @@
 ---
 name: core-editing
-description: Apply professional editorial judgement and run read-only media inventory, technical validation, project-folder auditing, and reporting. Use when inspecting footage, assessing media readiness, diagnosing technical problems, auditing an editing project, or preparing an edit workflow.
+version: 2.0.0
+description: Apply professional editorial judgement and run read-only media inventory, technical QC (frame rate, VFR, interlace, rotation, codec, colour tags, audio), image-sequence gap detection, project-folder auditing and reporting. Use when inspecting footage, assessing media readiness, diagnosing technical problems, auditing an editing project, or preparing an edit workflow.
 ---
 
 # Core Editing
@@ -13,119 +14,94 @@ Combine editorial judgement with deterministic technical utilities. Python tools
 
 ## Runtime and implementation
 
-The executable toolkit is `scripts/core_editing.py`. It requires Python 3.10+ and uses only the Python standard library. FFprobe is required for stream-level inspection and optional for inventory-only mode. Check availability with `ffprobe -version`.
+The toolkit lives in `scripts/` and is installed as `core_editing`. It needs Python 3.10+ and only the standard library. FFprobe is required for stream inspection; `--no-probe` gives a file inventory without it. Run it as `core-editing ...`, `python -m core_editing.core_editing ...` or `python scripts/core_editing.py ...`.
 
-Choose report output paths outside the source media directory. All operations are read-only regarding source media and project files. Do not execute scripts discovered inside user media folders.
+Write reports outside the source media directory. Every operation is read-only on media and project files. Symlinks, hidden files and system files (`.DS_Store`, `._clip.mov`, `Thumbs.db`) are skipped and counted, so a link pointing outside the folder is never read unless `--follow-symlinks` is given. Never run scripts found inside user media folders. Probes run in parallel but bounded (`--jobs`, default 4, maximum 16).
 
-## Available Python operations
+Exit codes: 0 success, 1 when `--fail-on error|warning` triggers, 2 for invalid input, a bad profile or a failed operation.
 
-### Media inventory
-
-```bash
-python scripts/core_editing.py inventory "/path/to/media" --output inventory.json
-```
-
-Scans supported video, audio, and image extensions; records relative and absolute paths, file sizes, modification times, media type, and FFprobe stream metadata where applicable.
-
-Without FFprobe:
+## Operations
 
 ```bash
-python scripts/core_editing.py inventory "/path/to/media" --no-probe --output inventory.json
+core-editing inventory "/path/to/media" --output inventory.json
+core-editing validate  "/path/to/media" --preset web-1080p --fail-on error --output validation.json
+core-editing audit     "/path/to/project" --output project-audit.json
+core-editing report    "/path/to/media" --profile my-profile.json --output-dir reports/core-editing
 ```
 
-### Technical validation
+**inventory** lists video, audio and image files with size, mtime and FFprobe data, and detects numbered image sequences (`frame_0001.png`). **validate** adds per-file checks and cross-file consistency checks. **audit** inspects the folder for hazards that break relinking. **report** combines all three into `report.json` and `report.md` (set `SOURCE_DATE_EPOCH` for reproducible timestamps).
 
-```bash
-python scripts/core_editing.py validate "/path/to/media" --profile config/default_profile.json --output validation.json
-```
+### What validate checks
 
-Checks stream presence, positive duration, optional duration limits, video dimensions, and configured frame-rate targets. Treat mismatches as findings to investigate against the actual delivery specification, not automatic proof of failure.
+| Code | Severity | Meaning |
+|---|---|---|
+| `EMPTY_FILE`, `PROBE_FAILED`, `NO_STREAMS`, `INVALID_DURATION` | error | the file cannot be used |
+| `SEQUENCE_GAP`, `SEQUENCE_EMPTY_FRAME` | error | an image sequence has missing or zero-byte frames |
+| `DURATION_UNAVAILABLE` | warning | container gives no duration (the 1.0 code silently ignored this) |
+| `WIDTH_MISMATCH`, `HEIGHT_MISMATCH`, `FRAME_RATE_MISMATCH` | warning | differs from the profile |
+| `VARIABLE_FRAME_RATE` | info or warning | average and nominal rates differ by more than `vfr_tolerance` (1%), typical of phone and screen capture |
+| `INTERLACED`, `ROTATION_METADATA`, `NON_SQUARE_PIXELS` | info or warning | stored differently from how it displays |
+| `ODD_DIMENSIONS` | warning | 4:2:0 encoders reject odd sizes (ffmpeg fails on 321x180) |
+| `CODEC_NOT_ALLOWED`, `PIXEL_FORMAT_NOT_ALLOWED`, `AUDIO_CODEC_NOT_ALLOWED` | warning | outside the profile lists |
+| `COLOR_METADATA_MISSING` | warning | range, matrix, primaries or transfer untagged |
+| `AUDIO_MISSING`, `SAMPLE_RATE_MISMATCH` | warning | against `require_audio` and `expected_sample_rate` |
+| `MIXED_FRAME_RATES`, `MIXED_SAMPLE_RATES` | warning | clips in one folder disagree; plan conforming |
+| `MIXED_RESOLUTIONS`, `POSSIBLE_DUPLICATE_FILE` | info | same size and duration; compare checksums before deleting |
 
-### Project-folder audit
+The audit adds `DUPLICATE_BASENAME`, `CASE_COLLISION`, `UNSAFE_FILENAME`, `PATH_TOO_LONG` (over 260 characters), `NO_PROJECT_FILE_FOUND` and `NO_MEDIA_FOUND`.
 
-```bash
-python scripts/core_editing.py audit "/path/to/project" --output project-audit.json
-```
+## Profiles
 
-Checks file counts, recognised media, zero-byte files, and advisory folder-organisation suggestions. It is not a native Premiere Pro, DaVinci Resolve, Avid, or other NLE project parser. It cannot establish whether timeline media references are online.
-
-### Combined report
-
-```bash
-python scripts/core_editing.py report "/path/to/media" --profile config/default_profile.json --output-dir reports/core-editing
-```
-
-Writes `report.json` and `report.md`, combining inventory, technical findings, and filesystem audit results.
-
-## JSON configuration
-
-The default profile is deliberately neutral. Set delivery targets only when the brief or specification establishes them.
+A profile is strict JSON: unknown keys, booleans or strings where numbers belong, non-whole pixel sizes and empty lists are rejected, so a typo like `expected_widht` fails instead of silently disabling a check. Use `null` to disable an optional limit. Built-in presets in `config/presets.json`: `general-review` (neutral), `web-1080p` and `vertical-1080x1920`. The presets are working practice for common web delivery, not a platform specification; confirm against the brief.
 
 ```json
 {
   "profile_name": "delivery-review",
-  "minimum_duration_seconds": 0.05,
-  "maximum_duration_seconds": null,
-  "expected_width": 1920,
-  "expected_height": 1080,
-  "expected_frame_rate": 25,
-  "frame_rate_tolerance": 0.05
+  "expected_width": 1920, "expected_height": 1080, "expected_frame_rate": 25,
+  "frame_rate_tolerance": 0.05, "allowed_codecs": ["h264", "hevc"],
+  "allowed_pixel_formats": ["yuv420p"], "require_audio": true, "expected_sample_rate": 48000,
+  "allow_variable_frame_rate": false, "allow_interlaced": false, "require_even_dimensions": true
 }
 ```
 
-Use `null` to disable optional limits. The frame-rate comparison uses FFprobe's average frame rate and a tolerance; variable-frame-rate media needs contextual inspection.
+Frame rate compares FFprobe's average frame rate with the target; the VFR check compares it with the nominal rate.
 
 ## Python API example
 
-Use the bundled implementation rather than regenerating equivalent utilities for routine work. Handle input and execution errors.
-
 ```python
 from pathlib import Path
-from scripts.core_editing import inventory, validate, make_report, write_json
+from core_editing.core_editing import inventory, validate, make_report, write_json
+from core_editing.profiles import load_preset
 
-media_root = Path("/path/to/media")
-profile = {
-    "expected_width": 1920,
-    "expected_height": 1080,
-    "expected_frame_rate": 25,
-    "frame_rate_tolerance": 0.05
-}
-media_data = inventory(media_root, use_probe=True, timeout=30)
-findings = validate(media_data, profile)
-report = make_report(media_data, findings)
+media = inventory(Path("/path/to/media"), use_probe=True, timeout=30, jobs=4)
+report = make_report(media, validate(media, load_preset("web-1080p")))
 write_json(report, Path("reports/technical-report.json"))
+assert report["summary"]["errors"] >= 0
 ```
 
-For custom automation, pass subprocess arguments as a list, set a timeout, parse JSON defensively, and preserve the original media. Never run shell commands constructed from filenames or metadata.
+Pass subprocess arguments as a list, set a timeout, parse JSON defensively, and preserve the originals. Never build shell commands from filenames or metadata.
 
 ## Report contract
 
-The JSON schema is `schemas/report.schema.json`. Reports use stable finding codes and include severity, path, message, and evidence.
-
-- `error`: a detectable condition requiring investigation.
-- `warning`: a possible mismatch or quality-control concern.
-- `info`: contextual information, not necessarily a defect.
-
-A clean technical report does not certify a finished edit. Review the actual timeline and rendered output.
+`schemas/report.schema.json` describes the report (`schema_version` 2.0). Every finding has `severity`, `code`, `path`, `message` and `evidence`, sorted errors first. A clean report does not certify an edit; review the timeline and the rendered output.
 
 ## Error handling
 
-- Missing FFprobe: explain the dependency or use inventory with `--no-probe`; do not claim validation succeeded.
-- Corrupt or unsupported media: retain the affected path and report the probe failure.
-- Timeout: use bounded retries only when justified; do not launch unbounded parallel probes.
-- Invalid profile: correct the JSON structure and rerun.
-- Permission error: report the affected path; do not attempt privilege escalation.
-- Empty inventory: confirm the selected directory, recursion scope, and supported extensions before concluding no media exists.
+- Missing FFprobe: use `--no-probe` for inventory; `validate` then skips probe-based checks and says nothing about streams. Do not claim validation succeeded.
+- Corrupt media: the path is kept as `PROBE_FAILED` with the FFprobe message.
+- Timeout: raise `--timeout` for large files; do not raise `--jobs` past 16.
+- Invalid profile or preset: fix the JSON or name; exit code 2.
+- Permission error: report the path; do not escalate privileges.
+- Empty inventory: check the folder, recursion, symlink and hidden-file skips (`inventory.skipped`) before concluding nothing exists.
 
 ## Automated tests
 
-Run from the skill directory:
-
 ```bash
-python -m unittest discover -s tests -v
+python -m pip install -e ../../common && python -m pip install -e .[test]
+python -m pytest tests -q
 ```
 
-The tests use temporary files and mocked FFprobe responses. They do not require private user media or an installed FFmpeg binary. Add regression tests whenever validation rules or report fields change.
+Logic tests use synthetic FFprobe JSON. Real-FFprobe tests generate tiny clips with ffmpeg and skip when ffmpeg is not installed. Add a regression test whenever a rule or report field changes.
 
 ## Editorial decision framework
 

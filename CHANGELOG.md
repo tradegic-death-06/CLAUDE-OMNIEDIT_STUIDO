@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-14 — Core Editing 2.0
+
+- Rebuild `video-editing/core-editing` (skill 1): strict profile validation (typos like `expected_widht` and bool or string numbers are rejected instead of ignored or crashing); unparsable durations are reported instead of silently skipped; new checks for variable frame rate, interlacing, display rotation, pixel aspect, odd dimensions, codec, pixel format, colour tags, audio presence and sample rate; cross-file checks for mixed frame rates, sample rates, resolutions and possible duplicates; image-sequence gap and empty-frame detection; hidden files such as `._clip.mov` and symlinks no longer probed or followed by default; audit adds duplicate names, case collisions, unsafe names and over-long paths; `--fail-on`, `--preset`, `--jobs`, reproducible timestamps via `SOURCE_DATE_EPOCH`; `report` honours `--no-probe`. Adds a real report schema and 60 tests (7 before), including ffmpeg end-to-end tests.
+
 ## 2026-12-14 — Cutaways and B-Roll 2.0
 
 - Rebuild `video-editing/cutaways-and-b-roll` (skill 9): inserts are planned as windows that straddle edit points with a lead and tail, instead of one box at the first edit point; the profile hold range is honoured (the old duration code reduced to `min(high, source)` and ignored the low bound); missing continuity or provenance data lowers confidence instead of scoring as agreement; an integrity gate blocks allegations without verified actual or archive footage, restricted rights and watermarks; strict validation (unknown fields, booleans, numeric strings, overlapping A-roll); variety evaluated in timeline order; stemmed relevance with synonyms; findings with severities and `--fail-on`; treatments and confidence. Breaking changes to `claim_type`, footage flags, `--profiles` and the report shape. Adds references and 81 tests.

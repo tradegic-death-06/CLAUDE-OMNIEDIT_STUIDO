@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "core-editing"
-version = "1.0.0"
-description = "Read-only media inventory, technical validation and project audit"
+version = "2.0.0"
+description = "Read-only media inventory, technical QC, image-sequence gap detection and project audit"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
@@ -18,3 +18,6 @@ packages = ["core_editing"]
 
 [tool.setuptools.package-dir]
 core_editing = "scripts"
+
+[project.optional-dependencies]
+test = ["pytest", "jsonschema"]
