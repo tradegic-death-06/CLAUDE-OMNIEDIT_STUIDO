@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cutaways-and-b-roll"
-version = "1.0.0"
-description = "Metadata-driven editorial planning for cutaways and B-roll"
+version = "2.0.0"
+description = "Cutaway and B-roll planning: edit-point windows, scored candidates, integrity gate, gaps and treatments."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
