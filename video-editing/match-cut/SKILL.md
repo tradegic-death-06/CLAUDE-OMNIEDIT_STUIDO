@@ -1,109 +1,76 @@
 ---
 name: match-cut
-description: Compare adjacent shots for annotated graphic, compositional, action, subject, eyeline, colour, conceptual, and audio correspondence. Use when evaluating or designing a match cut.
+version: 2.0.0
+description: Compare adjacent shots for annotated graphic, compositional, action, subject, eyeline, colour, conceptual and audio correspondence; flags critical mismatches an average would hide and returns reframe, grade, flip and phase adjustments.
 ---
-# Match Cut — Advanced Editorial Intelligence
 
-## Editorial taxonomy
+# Match Cut
 
-A match cut links adjacent shots through a meaningful correspondence. It can preserve perceptual continuity or create conspicuous thematic juxtaposition. Keep these dimensions distinct:
-- **Graphic/form:** shape, contour, geometry and visual mass.
-- **Composition:** framing, subject placement, scale, balance and spatial layout.
-- **Match on action:** aligned movement phase; often discussed alongside match cuts but also treated as a separate continuity device.
-- **Subject/object:** recurring identity or deliberately related subject class.
-- **Eyeline:** gaze vector and/or target relationship; not synonymous with POV or shot/reverse-shot.
-- **Colour:** dominant palette correspondence.
-- **Directional:** screen direction and movement vectors.
-- **Conceptual/associative:** human-annotated thematic or semantic relationship; never infer symbolism from labels.
-- **Audio:** sonic motif, timbre/rhythm or source correspondence. Not equivalent to J/L cuts, which describe audio-picture timing offsets.
+<!-- import_package: match_cut -->
 
-A match can be seamless or deliberately disruptive. High similarity is not inherently better.
+## Purpose
 
-## Workflow
+A match cut joins two shots through something they share: a shape, a position and size on screen, a phase of movement, a gaze, a palette, an idea or a sound. The viewer feels the link, so the cut carries meaning or hides itself. The craft is knowing which correspondence you are building and making it exact: a wheel that becomes a clock only works if the circle lands in the same place at the same size at the same moment.
 
-1. Order shots exactly as edited; identify each candidate boundary.
-2. Annotate verified features: IDs, normalized centre/scale, shape tags, palette, action phase, motion/gaze vectors, framing, semantic tags and audio motifs.
-3. Flag intentional contrast and record the editorial purpose.
-4. Run a named scoring profile; inspect per-dimension scores, confidence and reason codes.
-5. Compare the aggregate with critical dimensions. Never allow a weighted score to conceal a key mismatch.
-6. Review action frame-by-frame; verify eyeline geography, screen direction and the 180-degree axis in playback.
-7. Audition audio in context. Audio motif correspondence is not proof of a valid sound bridge.
-8. Generate JSON/Markdown reports and make the final editorial decision by human review.
+This skill scores every adjacent boundary on nine annotated dimensions, names the kind of match it found (continuity, graphic or conceptual), refuses to let a good average hide a failed critical dimension, and returns concrete adjustments to the incoming shot. It analyses annotations, not footage. It does not choose the shots, grade, retime or build the transition, and a match can be intentionally disruptive, so a high score is not automatically better.
+
+## Editorial workflow
+
+1. Order the shots exactly as edited. Each adjacent pair is one boundary.
+2. Annotate only what you have verified: shape tags, normalised `center` and `scale`, `framing`, `dominant_colours`, `action_phase`, `motion_vector`, `eyeline_vector` and `eyeline_target`, `subject_ids`, `semantic_tags` and `audio_motifs`. Leave a field out rather than guess.
+3. Mark `intentional_contrast` on a shot that is meant to clash and note why.
+4. Choose a profile: `balanced`, `strict_continuity` (action, direction and eyeline are critical), `expressive_match` (graphic is critical), `audio_led` (audio is critical) or your own.
+5. Read the `verdict`, then the dimensions, then `critical_failures`. Do not select a cut from the aggregate alone.
+6. Apply the `adjustments`: reframe the incoming shot, grade it toward the outgoing palette, slip its action phase, or flip it if nothing in frame breaks.
+7. Check action frame by frame, then eyeline geography, screen direction and the 180 degree axis in playback. Audition the sound in context.
 
 ## Input contract
 
-Canonical input: `templates/match-cut-analysis.json`.
-Top level: non-empty `title`, at least two ordered `shots`, optional `context` and positive `frame_rate`.
-Each shot requires a unique `id`; optional `label`, non-negative `time_seconds`, `features` and `intentional_contrast`.
+Top level: a non-empty `title`, at least two ordered `shots` (at most 2000), optional `context` and `frame_rate` (above 0, at most 240). Unknown keys are rejected. Each shot needs a unique `id`; optional `label`, `time_seconds` (non-negative and ordered), `intentional_contrast` (true or false) and `features`. Shared-timeline shots with `start` and `end` are adapted automatically.
 
-Feature annotations:
-- `shape_tags`, `subject_ids`, `semantic_tags`, `audio_motifs`: arrays of non-empty strings.
-- `center`: normalized [x,y] pair in 0..1; `scale`: normalized 0..1.
-- `dominant_colours`: #RRGGBB values.
-- `action_phase`: normalized 0..1.
-- `motion_vector`, `eyeline_vector`: numeric [x,y] pairs.
-- `eyeline_target`, `framing`: explicit labels.
-- `composition`: optional numeric descriptor map, values 0..1.
+Features: `shape_tags`, `subject_ids`, `semantic_tags` and `audio_motifs` (lists of up to 64 non-empty strings); `center` (two numbers from 0 to 1); `scale` and `action_phase` (0 to 1); `composition` (names mapped to 0 to 1); `dominant_colours` (up to 64 `#RRGGBB` values); `motion_vector` and `eyeline_vector` (finite pairs); `eyeline_target` and `framing` (labels; `wide`, `medium`, `close_up` and the other sizes are ordered, so a step between them is measured). Every violation is reported in one error, not only the first. Unknown data is omitted, never counted as a mismatch.
 
-Unknown data is omitted, not treated as a mismatch or zero. Do not fabricate annotations.
+## Executable implementation
 
-## Scoring
-
-Every dimension returns a bounded 0..1 score, status, evidence and reason code. Tag sets use Jaccard similarity. Numeric values use tolerance-based similarity; centres use normalized distance; vectors use angular similarity; colours use nearest RGB palette distance. Eyeline can use vector and/or target labels.
-
-Aggregate = weighted mean of available dimensions only. Confidence = represented configured weight / total configured weight. Missing dimensions therefore do not lower the score, but reduce confidence. Profiles in `config/match-cut-profiles.json` adjust emphasis:
-- `balanced`: general correspondence.
-- `strict_continuity`: action, eyeline and direction.
-- `expressive_match`: graphic, composition and conceptual association.
-- `audio_led`: audio motif correspondence.
-
-Profiles are editorial priorities, not objective standards.
-
-## Python toolkit
+The standard-library package (import `match_cut`; run as `scripts` from the skill directory) needs Python 3.10+ and `omniedit-common` for the CLI helpers.
 
 ```bash
-python -m scripts.report_engine templates/match-cut-analysis.json --settings config/match-cut-profiles.json --profile balanced --format json --output report.json
-python -m scripts.report_engine templates/match-cut-analysis.json --settings config/match-cut-profiles.json --format markdown --output report.md
-python -m unittest discover -s tests -v
-python -m compileall -q scripts tests
+python -m scripts.report_engine templates/match-cut-analysis.json --format markdown
+python -m scripts.report_engine templates/match-cut-analysis.json --profile strict_continuity --fail-on critical
+python -m pytest tests -q
 ```
 
-Programmatic use:
-```python
-import json
-from pathlib import Path
-from scripts.match_engine import analyze_sequence
+`--settings` is optional and merged over the built-in defaults. Exit status: 0 success, 1 when `--fail-on` (`weak` or `critical`) triggers, 2 for invalid input. In Python: `analyze_sequence(sequence, settings, profile_name)`.
 
-sequence=json.loads(Path("templates/match-cut-analysis.json").read_text())
-profiles=json.loads(Path("config/match-cut-profiles.json").read_text())
-report=analyze_sequence(sequence, profiles, "balanced")
-for candidate in report["candidates"]:
-    print(candidate["boundary"], candidate["overall_score"], candidate["confidence"])
-    for name, result in candidate["dimensions"].items():
-        print(name, result["status"], result["score"], result["reason_code"])
-```
+### Scoring and confidence
 
-Annotation example:
-```json
-{"id":"SHOT_B","features":{"shape_tags":["circle","radial"],"center":[0.5,0.48],"scale":0.32,"dominant_colours":["#D98B35"],"action_phase":0.52,"motion_vector":[1,0],"subject_ids":["wheel_B"],"eyeline_target":"clock","semantic_tags":["time"],"audio_motifs":["metallic_tick"]}}
-```
+Each dimension scores 0 to 1 and has a status, evidence and reason code:
 
-## Diagnostics
+- `graphic`, `subject`, `conceptual`, `audio`: Jaccard overlap of the tag sets.
+- `composition`: mean of the centre match (1 within 5 percent of the frame width, 0 from 35 percent), the scale match (0 once the scales differ by 0.35), the framing step (a third off per shot-size step, 0 from three steps) and shared descriptors.
+- `action`: phase closeness (0 at a phase difference of 0.25).
+- `direction` and the eyeline vector: the angle between vectors, 1 within 15 degrees and 0 from 135 degrees, so a 90 degree turn is no longer half a match. Vector length does not matter. `eyeline` also compares targets.
+- `colour`: CIELAB palette distance averaged over both directions, 1 under a difference of 5 and 0 from 50.
 
-- `LOW_EVIDENCE_COVERAGE`: insufficient configured feature weight is annotated.
-- `WEAK_MATCH` / `STRONG_MATCH`: aggregate below/above profile thresholds.
-- `ACTION_PHASE_MISMATCH`: annotated phases differ.
-- `DIRECTION_REVERSAL`: movement vectors oppose.
-- `EYELINE_TARGET_CHANGE`: annotated targets differ.
-- `SUBJECT_ID_CHANGE`: subject identity differs; may be intentional.
-- `INTENTIONAL_CONTRAST`: mismatch may be purposeful.
-- `MISSING_FEATURES`: unavailable dimensions excluded from aggregate.
+The aggregate is the weighted mean of the available dimensions, so missing data never counts as a mismatch. Confidence is the available weight over the total profile weight. Verdicts: `insufficient_evidence` below confidence 0.35; `critical_mismatch` when a profile's critical dimension scores below 0.3; otherwise `strong_match` at 0.78 or more, `workable` from 0.45 and `weak_match` below. A weak or critical verdict on a shot marked `intentional_contrast` becomes `contrast_by_design`. `match_kind` is the group (continuity: action, direction, eyeline, subject; graphic: graphic, composition, colour; conceptual: conceptual, audio) with the most weight in dimensions scoring 0.75 or more.
 
-## Limits
+Diagnostics: `LOW_EVIDENCE_COVERAGE`, `WEAK_MATCH`, `STRONG_MATCH`, `CRITICAL_MISMATCH`, `ACTION_PHASE_MISMATCH`, `DIRECTION_REVERSAL`, `EYELINE_TARGET_CHANGE`, `SUBJECT_ID_CHANGE`, `SHORT_OUTGOING_SHOT` (under 1 s between the two `time_seconds`), `INTENTIONAL_CONTRAST` and `MISSING_FEATURES`.
 
-No raw media is decoded or inspected. Metadata quality governs score quality. Semantic meaning and intent require human annotation. The tool cannot validate screen geography, axis, performance timing, lens distortion, motion blur, colour management, sound perspective or the surrounding sequence. Findings are review prompts, never automatic edit instructions.
+Adjustments: `reframe_incoming` (position offset when the centres differ by more than 0.05 and a scale factor when the sizes differ by more than 10 percent, with a resolution warning above 1.25), `grade_incoming_toward_outgoing` (the palette difference), `flip_incoming_horizontally` (motion reversed by 135 degrees or more) and `slip_incoming_action_phase` (the phase difference).
 
+## Editorial review and safeguards
+
+- Never accept an aggregate over a failed critical dimension; that is why profiles name critical dimensions.
+- A graphic match across different subjects is normal; `SUBJECT_ID_CHANGE` is information, not a fault.
+- Flipping reverses text, logos and geography. Flip only after checking the frame.
+- Audio motif overlap is not a sound bridge; audition it. It is also not a J or L cut.
+- Conceptual and symbolic links come from the annotator, never from the tool. Do not infer meaning from labels.
+- A match that is accurate but sits on a 0.6 s shot is not read by the viewer; hold the outgoing shot about 1 s.
+
+## Limitations
+
+No footage or audio is decoded. Score quality is annotation quality. The tool cannot judge screen geography, the axis, performance timing, lens distortion, motion blur, colour management, sound perspective or the surrounding sequence. The numeric limits (5 and 35 percent, 15 and 135 degrees, colour difference 5 and 50, 0.3 and 0.75 and the weights) are working practice and CIE76 geometry, not standards for editorial quality. Calibrate with `references/scoring-model.md`.
 
 ## Python package installation
 
-Distribution: `match-cut`; import package: `match_cut`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.
+Distribution: `match-cut`; import package: `match_cut`. From this skill directory install the repository's shared foundation first with `python -m pip install -e ../../common`, then this skill with `python -m pip install -e .`.

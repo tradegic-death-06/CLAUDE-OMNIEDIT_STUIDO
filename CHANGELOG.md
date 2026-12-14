@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-14 — Match Cut 2.0
+
+- Rebuild `video-editing/match-cut` (skill 5): strict validation that reports every error at once and no longer crashes on non-numeric `composition`; direction by vector angle (a 90 degree turn is no longer half a match); tighter centre matching; symmetric CIELAB palette distance (the old one-way RGB check scored a palette that contained a red as identical to red-green-blue); the `framing` label is now used; per-profile critical dimensions so an average cannot hide a failed one; verdicts, match kind and concrete reframe, grade, flip and phase adjustments; documented diagnostics `EYELINE_TARGET_CHANGE` and `SUBJECT_ID_CHANGE` are now actually emitted; `--settings` optional; `--fail-on`. Adds a sequence schema and 93 tests.
+
 ## 2026-12-13 — Cutting on Action 2.0
 
 - Rebuild `video-editing/cutting-on-action` (skill 8): strict input validation; seven scored components (phase, position, screen direction by vector angle, relative velocity, picture room, cut phase, framing change); missing data lowers confidence instead of scoring a neutral 0.7; grades, exact cut-out and cut-in frames, and unpaired-action reporting. Fix the input JSON Schema, which nested `analysis_options` inside `shots` and could not resolve its `$ref`. The recommended-cut count now counts only workable or better transitions. Adds references and 37 tests.

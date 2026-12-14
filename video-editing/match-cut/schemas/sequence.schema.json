@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Match cut request",
+  "type": "object",
+  "required": [
+    "title",
+    "shots"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "context": {
+      "type": "string"
+    },
+    "frame_rate": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 240
+    },
+    "duration": {
+      "type": "number",
+      "minimum": 0
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2000,
+      "items": {
+        "$ref": "shot.schema.json"
+      }
+    }
+  }
+}
