@@ -2,6 +2,10 @@
 
 All notable repository changes are documented here.
 
+## 2026-12-14 — Cutaways and B-Roll 2.0
+
+- Rebuild `video-editing/cutaways-and-b-roll` (skill 9): inserts are planned as windows that straddle edit points with a lead and tail, instead of one box at the first edit point; the profile hold range is honoured (the old duration code reduced to `min(high, source)` and ignored the low bound); missing continuity or provenance data lowers confidence instead of scoring as agreement; an integrity gate blocks allegations without verified actual or archive footage, restricted rights and watermarks; strict validation (unknown fields, booleans, numeric strings, overlapping A-roll); variety evaluated in timeline order; stemmed relevance with synonyms; findings with severities and `--fail-on`; treatments and confidence. Breaking changes to `claim_type`, footage flags, `--profiles` and the report shape. Adds references and 81 tests.
+
 ## 2026-12-14 — Match Cut 2.0
 
 - Rebuild `video-editing/match-cut` (skill 5): strict validation that reports every error at once and no longer crashes on non-numeric `composition`; direction by vector angle (a 90 degree turn is no longer half a match); tighter centre matching; symmetric CIELAB palette distance (the old one-way RGB check scored a palette that contained a red as identical to red-green-blue); the `framing` label is now used; per-profile critical dimensions so an average cannot hide a failed one; verdicts, match kind and concrete reframe, grade, flip and phase adjustments; documented diagnostics `EYELINE_TARGET_CHANGE` and `SUBJECT_ID_CHANGE` are now actually emitted; `--settings` optional; `--fail-on`. Adds a sequence schema and 93 tests.

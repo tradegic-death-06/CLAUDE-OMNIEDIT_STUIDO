@@ -1,8 +1,515 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/cutaways-and-b-roll/report.schema.json",
   "title": "Cutaways and B-roll report",
   "type": "object",
-  "required": ["project", "summary", "recommendations", "coverage_gaps", "unused_assets", "editorial_warnings", "methodology"],
-  "properties": {"project": {"type": "object"}, "summary": {"type": "object", "required": ["a_roll_segments", "b_roll_assets", "recommendation_count", "coverage_gap_count"]}, "recommendations": {"type": "array", "items": {"type": "object", "required": ["asset_id", "a_roll_segment", "editorial_purpose", "score", "score_breakdown", "placement_start", "placement_end", "warnings"]}}, "coverage_gaps": {"type": "array"}, "unused_assets": {"type": "array", "items": {"type": "string"}}, "editorial_warnings": {"type": "array", "items": {"type": "string"}}, "methodology": {"type": "object"}},
-  "additionalProperties": true
+  "required": [
+    "schema_version",
+    "project",
+    "summary",
+    "segments",
+    "timeline",
+    "findings",
+    "blocked",
+    "duplicates",
+    "unused_assets",
+    "methodology"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0"
+    },
+    "project": {
+      "type": "object",
+      "required": [
+        "title",
+        "profile"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "a_roll_segments",
+        "b_roll_assets",
+        "windows",
+        "windows_filled",
+        "inserts",
+        "window_coverage",
+        "mean_confidence",
+        "segment_status",
+        "errors",
+        "warnings"
+      ]
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "segment_id",
+          "status",
+          "cover_ratio",
+          "windows"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "covered",
+              "thin",
+              "partial",
+              "uncovered",
+              "blocked_only",
+              "protected",
+              "no_inserts_planned"
+            ]
+          },
+          "windows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "window_id",
+                "segment_id",
+                "start",
+                "end",
+                "length",
+                "required",
+                "selected",
+                "alternatives",
+                "blocked",
+                "gap"
+              ],
+              "properties": {
+                "window_id": {
+                  "type": "string"
+                },
+                "segment_id": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "number"
+                },
+                "end": {
+                  "type": "number"
+                },
+                "length": {
+                  "type": "number"
+                },
+                "edit_points": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "selected": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "asset_id",
+                        "window_id",
+                        "segment_id",
+                        "start",
+                        "end",
+                        "hold",
+                        "score",
+                        "confidence",
+                        "grade",
+                        "components",
+                        "treatments",
+                        "warnings"
+                      ],
+                      "properties": {
+                        "asset_id": {
+                          "type": "string"
+                        },
+                        "window_id": {
+                          "type": "string"
+                        },
+                        "segment_id": {
+                          "type": "string"
+                        },
+                        "start": {
+                          "type": "number"
+                        },
+                        "end": {
+                          "type": "number"
+                        },
+                        "hold": {
+                          "type": "number"
+                        },
+                        "source_in": {
+                          "type": "number"
+                        },
+                        "source_out": {
+                          "type": "number"
+                        },
+                        "score": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "confidence": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "grade": {
+                          "enum": [
+                            "strong",
+                            "usable",
+                            "weak"
+                          ]
+                        },
+                        "critical": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "covers_edit_points": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "components": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          }
+                        },
+                        "treatments": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        },
+                        "treatment_notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "warnings": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "shot_type": {
+                          "type": "string"
+                        },
+                        "relevance_detail": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "alternatives": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "asset_id",
+                      "window_id",
+                      "segment_id",
+                      "start",
+                      "end",
+                      "hold",
+                      "score",
+                      "confidence",
+                      "grade",
+                      "components",
+                      "treatments",
+                      "warnings"
+                    ],
+                    "properties": {
+                      "asset_id": {
+                        "type": "string"
+                      },
+                      "window_id": {
+                        "type": "string"
+                      },
+                      "segment_id": {
+                        "type": "string"
+                      },
+                      "start": {
+                        "type": "number"
+                      },
+                      "end": {
+                        "type": "number"
+                      },
+                      "hold": {
+                        "type": "number"
+                      },
+                      "source_in": {
+                        "type": "number"
+                      },
+                      "source_out": {
+                        "type": "number"
+                      },
+                      "score": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "confidence": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "grade": {
+                        "enum": [
+                          "strong",
+                          "usable",
+                          "weak"
+                        ]
+                      },
+                      "critical": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "covers_edit_points": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      },
+                      "components": {
+                        "type": "object",
+                        "additionalProperties": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        }
+                      },
+                      "treatments": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "treatment_notes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "warnings": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "shot_type": {
+                        "type": "string"
+                      },
+                      "relevance_detail": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                },
+                "rejected": {
+                  "type": "array"
+                },
+                "blocked": {
+                  "type": "array"
+                },
+                "gap": {
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "window_id",
+          "segment_id",
+          "start",
+          "end",
+          "hold",
+          "score",
+          "confidence",
+          "grade",
+          "components",
+          "treatments",
+          "warnings"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "window_id": {
+            "type": "string"
+          },
+          "segment_id": {
+            "type": "string"
+          },
+          "start": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "hold": {
+            "type": "number"
+          },
+          "source_in": {
+            "type": "number"
+          },
+          "source_out": {
+            "type": "number"
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "grade": {
+            "enum": [
+              "strong",
+              "usable",
+              "weak"
+            ]
+          },
+          "critical": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "covers_edit_points": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "components": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "treatments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "treatment_notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shot_type": {
+            "type": "string"
+          },
+          "relevance_detail": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "error"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "blocked": {
+      "type": "array"
+    },
+    "duplicates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_ids",
+          "kind",
+          "basis"
+        ]
+      }
+    },
+    "unused_assets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "methodology": {
+      "type": "object",
+      "required": [
+        "weights",
+        "metadata_only",
+        "limitations"
+      ]
+    }
+  }
 }

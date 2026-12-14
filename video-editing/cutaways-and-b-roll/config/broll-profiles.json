@@ -1,0 +1,173 @@
+{
+  "schema_version": "2.0",
+  "profiles": {
+    "default": {
+      "minimum_score": 50,
+      "strong_score": 75,
+      "coverage_threshold": 60,
+      "max_candidates": 3,
+      "hold_min": 2.0,
+      "hold_max": 5.0,
+      "edit_lead": 0.4,
+      "edit_tail": 0.6,
+      "max_cover_ratio": 0.6,
+      "reuse_gap_seconds": 30,
+      "max_uncovered_seconds": 20,
+      "critical_floor": 0.25,
+      "min_insert_gap": 1.0,
+      "critical": [
+        "relevance",
+        "hold_fit"
+      ],
+      "weights": {
+        "relevance": 0.3,
+        "purpose_fit": 0.18,
+        "continuity": 0.12,
+        "provenance": 0.12,
+        "variety": 0.1,
+        "hold_fit": 0.1,
+        "technical": 0.08
+      }
+    },
+    "documentary": {
+      "minimum_score": 55,
+      "strong_score": 75,
+      "coverage_threshold": 65,
+      "max_candidates": 3,
+      "hold_min": 2.5,
+      "hold_max": 6.5,
+      "edit_lead": 0.5,
+      "edit_tail": 0.8,
+      "max_cover_ratio": 0.65,
+      "reuse_gap_seconds": 30,
+      "max_uncovered_seconds": 25,
+      "critical_floor": 0.25,
+      "min_insert_gap": 1.0,
+      "critical": [
+        "relevance",
+        "hold_fit"
+      ],
+      "weights": {
+        "relevance": 0.3,
+        "purpose_fit": 0.14,
+        "continuity": 0.14,
+        "provenance": 0.18,
+        "variety": 0.06,
+        "hold_fit": 0.1,
+        "technical": 0.08
+      }
+    },
+    "interview": {
+      "minimum_score": 50,
+      "strong_score": 75,
+      "coverage_threshold": 60,
+      "max_candidates": 3,
+      "hold_min": 2.0,
+      "hold_max": 5.0,
+      "edit_lead": 0.4,
+      "edit_tail": 0.6,
+      "max_cover_ratio": 0.45,
+      "reuse_gap_seconds": 30,
+      "max_uncovered_seconds": 45,
+      "critical_floor": 0.25,
+      "min_insert_gap": 1.0,
+      "critical": [
+        "relevance",
+        "hold_fit"
+      ],
+      "weights": {
+        "relevance": 0.3,
+        "purpose_fit": 0.18,
+        "continuity": 0.16,
+        "provenance": 0.1,
+        "variety": 0.08,
+        "hold_fit": 0.1,
+        "technical": 0.08
+      }
+    },
+    "cinematic": {
+      "minimum_score": 50,
+      "strong_score": 75,
+      "coverage_threshold": 60,
+      "max_candidates": 3,
+      "hold_min": 3.0,
+      "hold_max": 8.0,
+      "edit_lead": 0.6,
+      "edit_tail": 1.0,
+      "max_cover_ratio": 0.5,
+      "reuse_gap_seconds": 30,
+      "max_uncovered_seconds": 40,
+      "critical_floor": 0.25,
+      "min_insert_gap": 1.0,
+      "critical": [
+        "relevance",
+        "hold_fit"
+      ],
+      "weights": {
+        "relevance": 0.24,
+        "purpose_fit": 0.16,
+        "continuity": 0.18,
+        "provenance": 0.08,
+        "variety": 0.14,
+        "hold_fit": 0.12,
+        "technical": 0.08
+      }
+    },
+    "commercial": {
+      "minimum_score": 55,
+      "strong_score": 75,
+      "coverage_threshold": 60,
+      "max_candidates": 3,
+      "hold_min": 1.2,
+      "hold_max": 4.0,
+      "edit_lead": 0.3,
+      "edit_tail": 0.4,
+      "max_cover_ratio": 0.8,
+      "reuse_gap_seconds": 20,
+      "max_uncovered_seconds": 8,
+      "critical_floor": 0.25,
+      "min_insert_gap": 1.0,
+      "critical": [
+        "relevance",
+        "hold_fit"
+      ],
+      "weights": {
+        "relevance": 0.28,
+        "purpose_fit": 0.2,
+        "continuity": 0.1,
+        "provenance": 0.1,
+        "variety": 0.08,
+        "hold_fit": 0.1,
+        "technical": 0.14
+      }
+    },
+    "fast_paced": {
+      "minimum_score": 50,
+      "strong_score": 75,
+      "coverage_threshold": 60,
+      "max_candidates": 3,
+      "hold_min": 0.8,
+      "hold_max": 3.0,
+      "edit_lead": 0.25,
+      "edit_tail": 0.35,
+      "max_cover_ratio": 0.85,
+      "reuse_gap_seconds": 15,
+      "max_uncovered_seconds": 6,
+      "critical_floor": 0.25,
+      "min_insert_gap": 1.0,
+      "critical": [
+        "relevance",
+        "hold_fit"
+      ],
+      "weights": {
+        "relevance": 0.26,
+        "purpose_fit": 0.18,
+        "continuity": 0.08,
+        "provenance": 0.08,
+        "variety": 0.16,
+        "hold_fit": 0.16,
+        "technical": 0.08
+      }
+    }
+  }
+}
