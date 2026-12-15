@@ -4,11 +4,11 @@ import os
 import pytest
 
 from conftest import make_clip, needs_ffmpeg
-from core_editing.audit import audit
-from core_editing.core_editing import main
-from core_editing.report import make_report, write_markdown
-from core_editing.scan import find_sequences, inventory, now_unix, walk
-from core_editing.checks import validate
+from scripts.audit import audit
+from scripts.core_editing import main
+from scripts.report import make_report, write_markdown
+from scripts.scan import find_sequences, inventory, now_unix, walk
+from scripts.checks import validate
 
 
 def touch(path, data=b"x"):

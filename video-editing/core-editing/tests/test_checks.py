@@ -1,8 +1,8 @@
 import pytest
 
 from conftest import astream, item, meta, vstream
-from core_editing.checks import check_consistency, check_file, validate
-from core_editing.profiles import DEFAULTS, load_preset, validate_profile
+from scripts.checks import check_consistency, check_file, validate
+from scripts.profiles import DEFAULTS, load_preset, validate_profile
 
 
 def codes(findings): return [f.code for f in findings]

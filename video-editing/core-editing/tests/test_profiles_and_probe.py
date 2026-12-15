@@ -3,8 +3,8 @@ import json
 import pytest
 
 from conftest import astream, meta, vstream
-from core_editing.probe import summarise
-from core_editing.profiles import DEFAULTS, ProfileError, load_preset, load_profile, validate_profile
+from scripts.probe import summarise
+from scripts.profiles import DEFAULTS, ProfileError, load_preset, load_profile, validate_profile
 
 
 @pytest.mark.parametrize("raw,match", [
@@ -81,7 +81,7 @@ def test_rotation_and_bit_depth():
 
 def test_presets_file_equals_embedded_presets(tmp_path):
     from conftest import ROOT_DIR
-    from core_editing.profiles import PRESETS
+    from scripts.profiles import PRESETS
     data = json.loads((ROOT_DIR / "config" / "presets.json").read_text())
     assert data["presets"] == PRESETS
     assert load_preset("web-1080p", ROOT_DIR / "config" / "presets.json") == load_preset("web-1080p")
