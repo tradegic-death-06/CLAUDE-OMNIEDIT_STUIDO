@@ -1,9 +1,139 @@
 {
- "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://example.org/omnieedit/smash-cut/analysis-report.schema.json","type":"object",
- "required":["schema_version","project","profile","shot_count","transition_count","summary","transitions","limitations"],
- "properties":{
-  "schema_version":{"const":"1.1"},"project":{"type":"string"},"profile":{"type":"string"},"shot_count":{"type":"integer","minimum":2},"transition_count":{"type":"integer","minimum":1},
-  "summary":{"type":"object","required":["strong_candidates","moderate_candidates","weak_candidates","insufficient_annotation","mean_score","mean_confidence"],"properties":{"strong_candidates":{"type":"integer","minimum":0},"moderate_candidates":{"type":"integer","minimum":0},"weak_candidates":{"type":"integer","minimum":0},"insufficient_annotation":{"type":"integer","minimum":0},"mean_score":{"type":"number","minimum":0,"maximum":100},"mean_confidence":{"type":"number","minimum":0,"maximum":1}},"additionalProperties":false},
-  "transitions":{"type":"array","items":{"$ref":"transition.schema.json"}},"limitations":{"type":"array","items":{"type":"string"}}
- },"additionalProperties":false
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://example.org/omniedit/smash-cut/analysis-report.schema.json",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "project",
+  "profile",
+  "shot_count",
+  "transition_count",
+  "summary",
+  "ranking",
+  "transitions",
+  "findings",
+  "limitations"
+ ],
+ "properties": {
+  "schema_version": {
+   "const": "2.0"
+  },
+  "project": {
+   "type": "string"
+  },
+  "profile": {
+   "type": "string"
+  },
+  "shot_count": {
+   "type": "integer",
+   "minimum": 2
+  },
+  "transition_count": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "frame_rate": {
+   "type": [
+    "number",
+    "null"
+   ]
+  },
+  "summary": {
+   "type": "object",
+   "required": [
+    "strong_candidates",
+    "moderate_candidates",
+    "weak_candidates",
+    "insufficient_annotation",
+    "mean_score",
+    "mean_confidence",
+    "strong_per_minute"
+   ],
+   "properties": {
+    "strong_candidates": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "moderate_candidates": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "weak_candidates": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "insufficient_annotation": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "mean_score": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 100
+    },
+    "mean_confidence": {
+     "type": "number",
+     "minimum": 0,
+     "maximum": 1
+    },
+    "strong_per_minute": {
+     "type": "number",
+     "minimum": 0
+    }
+   },
+   "additionalProperties": false
+  },
+  "ranking": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "from_shot",
+     "to_shot",
+     "cut_time",
+     "score"
+    ]
+   }
+  },
+  "transitions": {
+   "type": "array",
+   "items": {
+    "$ref": "transition.schema.json"
+   }
+  },
+  "findings": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "code",
+     "severity",
+     "message"
+    ],
+    "properties": {
+     "code": {
+      "type": "string"
+     },
+     "severity": {
+      "enum": [
+       "info",
+       "warning",
+       "error"
+      ]
+     },
+     "message": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "limitations": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ },
+ "additionalProperties": false
 }

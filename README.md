@@ -26,7 +26,7 @@ The repository includes independent skills. Install only the skills you need.
 | [Emotional Beat Building](video-editing/emotional-beat-building/SKILL.md) | Structuring editor-defined emotional beats and their progression |
 | [J-Cut and L-Cut](video-editing/j-cut-l-cut/SKILL.md) | Picture and audio timing, pre-laps, post-laps, and sound bridges |
 | [Match Cut](video-editing/match-cut/SKILL.md) | Matching or contrasting composition, movement, subject, colour, ideas, and sound |
-| [Smash Cut](video-editing/smash-cut/SKILL.md) | Planning abrupt transitions and deliberate contrast |
+| [Smash Cut](video-editing/smash-cut/SKILL.md) | Scoring abrupt transitions and deliberate contrast, with overuse warnings |
 | [Cutting on Action](video-editing/cutting-on-action/SKILL.md) | Evaluating candidate edit points across an action |
 | [Cutaways and B-Roll](video-editing/cutaways-and-b-roll/SKILL.md) | Selecting and assessing supporting footage using supplied asset information |
 | [Jump Cut](video-editing/jump-cut/SKILL.md) | Judging cuts inside one camera setup: glitch risk, which part causes it, fixes with numbers, and cadence problems, from supplied measurements |
