@@ -1,25 +1,26 @@
 # Smash Cut
 
-A standard-library Python toolkit for evaluating abrupt editorial transitions from annotated shot metadata. It produces explainable tonal, audio, visual, pacing, emotional, and narrative contrast scores, confidence estimates, diagnostic codes, timing alternatives, and JSON/Markdown reports.
+A standard-library Python toolkit that scores abrupt editorial transitions from annotated shot metadata. For every adjacent boundary it returns six contrast components (tonal, audio, visual, pacing, emotion, narrative), the dominant driver, a coverage-aware confidence, diagnostics, treatments and cut-time alternatives. For the whole sequence it warns about overuse, clustering and repeated drivers.
+
+Version 2.0. Missing annotations are left out of the score and lower confidence; they are never counted as "no contrast". Contrast is graded (calm to chaotic scores higher than calm to serious), and the recommendation follows the active profile's threshold.
 
 ## Quick start
 
-Run from this directory:
-
 ```bash
-python -m scripts.smash_cut_engine templates/smash-cut-analysis.json --format json
-python -m scripts.smash_cut_engine templates/smash-cut-analysis.json --profile-name comedy --format markdown --output report.md
-python -m unittest discover -s tests -v
+python -m scripts.smash_cut_engine templates/smash-cut-analysis.json --format markdown
+python -m scripts.smash_cut_engine templates/smash-cut-analysis.json --profile-name comedy --fail-on warning
+python -m pytest tests -q
 ```
 
-Python 3.10+; standard library only. No video/audio decoder or third-party dependency is required.
+Python 3.10 or newer, no third-party dependency to run (the tests use `pytest`; the schema tests also use `jsonschema`).
 
 ## Profiles
 
-Built-in profiles: `balanced`, `comedy`, `drama`, and `trailer`. Use `--profile-name`; use `--profiles-config` for another profile catalogue. A standalone JSON profile object supplied with `--profile` takes precedence. All six weights must be finite, non-negative, and have a positive sum.
+`balanced`, `comedy`, `drama` and `trailer` are built in and also listed in `config/smash-cut-profiles.json`. A profile sets the six weights, the strong-candidate threshold and the guides for setup and payoff length, loudness shock, strong cuts per minute and minimum spacing. Pass `--profile FILE` for your own object; any key you omit comes from `balanced`.
 
-See [SKILL.md](SKILL.md) for the data contract, interpretation, and editorial workflow.
+## More
 
+[SKILL.md](SKILL.md) has the input contract, scoring rules, diagnostics and editorial safeguards. `references/` explains the craft, the scoring model, how to annotate and how to calibrate the numbers against your own work. [STATUS.md](STATUS.md) lists what is implemented and what is not.
 
 ## Python package installation
 

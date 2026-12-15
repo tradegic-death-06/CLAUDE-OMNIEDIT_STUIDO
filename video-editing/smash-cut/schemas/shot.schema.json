@@ -1,13 +1,165 @@
 {
- "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://example.org/omnieedit/smash-cut/shot.schema.json","title":"Annotated shot metadata","type":"object","required":["id","start","end"],
- "properties":{
-  "id":{"type":"string","minLength":1},"start":{"type":"number","minimum":0},"end":{"type":"number","exclusiveMinimum":0},
-  "mood":{"type":"string","minLength":1},"tone":{"type":"string","minLength":1},"context":{"type":"string","minLength":1},
-  "emotion":{"enum":["anger","fear","joy","sadness","surprise","disgust","calm","tension","humour","absurdity","seriousness","neutral"]},
-  "energy":{"type":"number","minimum":0},"brightness":{"type":"number","minimum":0,"maximum":1},"visual_density":{"type":"number","minimum":0,"maximum":1},
-  "shot_scale":{"type":"string"},"framing":{"type":"string"},"colour":{"type":"string"},"composition":{"type":"string"},"visual_motif":{"type":"string"},
-  "sound_state":{"type":"string"},"loudness_db":{"type":"number"},"audio_intensity":{"type":"number","minimum":0},"audio_motif":{"type":"string"},
-  "narrative_function":{"type":"string"},"intended_impact":{"type":"string"},"rhythm_rate":{"type":"number","minimum":0},"rhythm_pattern":{"type":"string"},"pause_before":{"type":"number","minimum":0},
-  "annotation_confidence":{"type":"number","minimum":0,"maximum":1},"annotations":{"type":"object"}
- },"additionalProperties":true
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://example.org/omniedit/smash-cut/shot.schema.json",
+ "title": "Annotated shot metadata",
+ "type": "object",
+ "required": [
+  "id",
+  "start",
+  "end"
+ ],
+ "properties": {
+  "id": {
+   "type": "string",
+   "minLength": 1
+  },
+  "start": {
+   "type": "number",
+   "minimum": 0
+  },
+  "end": {
+   "type": "number",
+   "exclusiveMinimum": 0
+  },
+  "emotion": {
+   "enum": [
+    "absurdity",
+    "anger",
+    "calm",
+    "disgust",
+    "fear",
+    "humour",
+    "joy",
+    "neutral",
+    "sadness",
+    "seriousness",
+    "surprise",
+    "tension"
+   ]
+  },
+  "annotations": {
+   "type": "object"
+  },
+  "energy": {
+   "type": "number",
+   "minimum": 0
+  },
+  "brightness": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "visual_density": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "loudness_db": {
+   "type": "number"
+  },
+  "rhythm_rate": {
+   "type": "number",
+   "minimum": 0
+  },
+  "annotation_confidence": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "pause_before": {
+   "type": "number",
+   "minimum": 0
+  },
+  "audio_intensity": {
+   "type": "number",
+   "minimum": 0
+  },
+  "audio_motif": {
+   "type": "string",
+   "minLength": 1
+  },
+  "colour": {
+   "type": "string",
+   "minLength": 1
+  },
+  "composition": {
+   "type": "string",
+   "minLength": 1
+  },
+  "context": {
+   "type": "string",
+   "minLength": 1
+  },
+  "framing": {
+   "type": "string",
+   "minLength": 1
+  },
+  "intended_impact": {
+   "type": "string",
+   "minLength": 1
+  },
+  "mood": {
+   "type": "string",
+   "minLength": 1
+  },
+  "narrative_function": {
+   "type": "string",
+   "minLength": 1
+  },
+  "rhythm_pattern": {
+   "type": "string",
+   "minLength": 1
+  },
+  "scene": {
+   "type": "string",
+   "minLength": 1
+  },
+  "shot_scale": {
+   "type": "string",
+   "minLength": 1
+  },
+  "sound_state": {
+   "type": "string",
+   "minLength": 1
+  },
+  "tone": {
+   "type": "string",
+   "minLength": 1
+  },
+  "visual_motif": {
+   "type": "string",
+   "minLength": 1
+  },
+  "start_seconds": {
+   "type": "number"
+  },
+  "end_seconds": {
+   "type": "number"
+  },
+  "time_seconds": {
+   "type": "number"
+  },
+  "duration": {
+   "type": "number"
+  },
+  "duration_seconds": {
+   "type": "number"
+  },
+  "frame_rate": {
+   "type": "number"
+  },
+  "tags": {
+   "type": "array"
+  },
+  "features": {
+   "type": "object"
+  },
+  "audio": {
+   "type": [
+    "object",
+    "null"
+   ]
+  }
+ },
+ "additionalProperties": false
 }

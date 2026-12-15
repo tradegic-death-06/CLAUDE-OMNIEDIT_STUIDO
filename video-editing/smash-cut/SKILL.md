@@ -1,88 +1,97 @@
 ---
 name: smash-cut
-version: 1.1.0
-description: Analyse abrupt editorial transitions through explainable tonal, emotional, visual, audio, pacing, and narrative contrast.
+version: 2.0.0
+description: Score every adjacent cut for abrupt tonal, audio, visual, pacing, emotional and narrative contrast from annotations; separates "no data" from "no contrast", ranks candidates, and returns timing alternatives, treatments and sequence-level overuse warnings.
 ---
 
 # Smash Cut
 
-A smash cut is an abrupt cut whose impact comes from meaningful contrast between adjoining shots or sequences. It is not synonymous with fast cutting. It may move from quiet to loud, loud to silence, calm to chaotic, serious to comic, intimate to expansive, or one narrative expectation to its reversal. Audio discontinuity is optional: visual, tonal, emotional, or narrative contrast can carry the transition without a sound shock.
+<!-- import_package: smash_cut -->
 
-This skill analyses supplied shot annotations and measurements. It does not decode footage, measure a waveform, infer emotion, or predict audience response.
+## Purpose
+
+A smash cut gets its force from contrast: a quiet shot against a loud one, calm against chaos, a serious setup against a comic payoff, an expectation against its reversal. Speed is not the point; a fast cut between two similar shots is just a fast cut. The craft is choosing which contrast carries the cut (sound, picture, mood, performance, story), giving the audience an expectation to break, and then not using the trick so often that it stops working.
+
+This skill scores each adjacent boundary on six contrast components, says which one is doing the work, refuses to treat missing annotations as "no contrast", and returns concrete treatments and alternative cut points. It also looks across the whole sequence for overuse and clustering. It analyses annotations, not footage. It does not choose the cut, decode media, measure loudness or judge whether the joke lands, and a high score is not automatically better.
 
 ## Editorial workflow
 
-1. Define the intended audience effect: surprise, comic reversal, tension, fear, relief, absurdity, or emotional rupture.
-2. Record shot boundaries and annotate relevant visual, audio, tonal, emotional, and narrative attributes.
-3. Validate chronological order, non-overlap, unique IDs, units, ranges, and labels.
-4. Inspect component breakdown, reasons, confidence, and diagnostics—not only the aggregate score.
-5. Compare a straight cut and alternate cut points; check performance timing, readability, sound level, dialogue, continuity, and accessibility.
-6. Review in the NLE in full scene context. Treat the report as decision support, not an automated edit decision.
+1. Decide the intended effect first: surprise, comic reversal, fear, relief, absurdity or emotional rupture. The profile (`balanced`, `comedy`, `drama`, `trailer`) should match it.
+2. Order the shots as edited and annotate only what you have verified. Leave a field out rather than guess; a missing field lowers confidence and is left out of the score.
+3. Run the analysis and read, in order: the verdict, the `dominant_component`, the component values, the diagnostics, then the findings. Do not choose a cut from the score alone.
+4. Check the setup. If `SHORT_SETUP` appears, the audience may not have an expectation yet, so there is nothing to break. If `SHORT_PAYOFF` appears, hold the incoming shot longer.
+5. Try the `timing_options`. Negative offsets stay inside the outgoing shot. Positive offsets need handle on the outgoing shot's tail and are flagged `needs_handle`.
+6. Apply the `treatments`: room tone before silence, loudness matching, a single dominant contrast, holds.
+7. Watch the cut in context at real speed and at normal listening level. Then read the sequence `findings` and thin out repeated shocks.
 
 ## Input contract
 
-The input is a JSON object with at least two chronologically ordered, non-overlapping shots. Each shot requires unique non-empty `id`, finite numeric `start` and `end` in seconds, with `end > start`. Optional fields:
+Top level: optional non-empty `project` (default "Untitled") and optional `frame_rate` (above 0, at most 1000), plus at least two `shots`. Shots must be chronological, non-overlapping and have unique non-empty `id`. A gap between shots is allowed and is reported as `GAP_BETWEEN_SHOTS`; the cut time is the end of the outgoing shot. Shots from the shared timeline contract (`start_seconds`, `end_seconds`, `time_seconds`, `tags`, `features`, `audio`) are adapted by `scripts/common_adapter.py`.
 
-- Tonal/contextual: `mood`, `tone`, `context`.
-- Human-authored emotional annotation: `emotion` (anger, fear, joy, sadness, surprise, disgust, calm, tension, humour, absurdity, seriousness, neutral), `intended_impact`.
-- Visual: `shot_scale`, `framing`, `colour`, `composition`, `visual_motif`, `brightness`, `visual_density`.
-- Audio: `sound_state`, `loudness_db`, `audio_intensity`, `audio_motif`, `pause_before`.
-- Rhythm/narrative: `energy`, `rhythm_rate`, `rhythm_pattern`, `narrative_function`.
-- Reliability: `annotation_confidence` from 0 to 1 and optional `annotations` object.
+Each shot has `start` and `end` in seconds (`end` above `start`). Unknown keys are rejected, so a typo such as `loudnes_db` is an error instead of silently ignored. Problems are reported together (the first problem of every shot, up to 20), not one at a time.
 
-`brightness` and `visual_density` are normalised 0–1 annotations. Loudness readings must use one consistent measurement convention; do not mix sample peak, integrated LUFS, and arbitrary meter readings. Audio silence and loudness are compared only when supplied.
+| Group | Fields |
+| --- | --- |
+| Tonal | `mood`, `tone`, `context` (text, compared word by word) |
+| Emotion | `emotion` (one of anger, fear, joy, sadness, surprise, disgust, calm, tension, humour, absurdity, seriousness, neutral), `intended_impact` |
+| Visual | `shot_scale` (extreme_wide to extreme_close_up, plus aliases such as `cu`, `ws`), `framing`, `colour`, `composition`, `visual_motif`, `brightness` and `visual_density` (0 to 1) |
+| Audio | `sound_state` (`silence` and its synonyms are recognised), `loudness_db`, `audio_intensity`, `audio_motif`, `pause_before` (seconds) |
+| Rhythm and story | `energy`, `rhythm_rate`, `rhythm_pattern`, `narrative_function` |
+| Reliability | `annotation_confidence` (0 to 1), `annotations` (object) |
 
-## CLI
+`audio_intensity` and `energy` are read on a 0 to 10 scale (larger values are treated as 10); `rhythm_rate` and `pause_before` must not be negative; `scene` is accepted as a label. Numbers must be real numbers: booleans, numeric strings and NaN are rejected. Text is normalised to lowercase. Use one loudness convention (for example integrated LUFS) throughout; never mix peak, LUFS and meter readings.
+
+## Executable implementation
+
+Standard library only, Python 3.10 or newer. Run from the skill directory, or install the package (import `smash_cut`).
 
 ```bash
-python -m scripts.smash_cut_engine templates/smash-cut-analysis.json --format json
-python -m scripts.smash_cut_engine templates/smash-cut-analysis.json --profile-name trailer --format markdown --output report.md
+python -m scripts.smash_cut_engine templates/smash-cut-analysis.json --format markdown
+python -m scripts.smash_cut_engine templates/smash-cut-analysis.json --profile-name drama --fail-on warning
+python -m scripts.smash_cut_engine my-shots.json --profile my-profile.json --output report.json
+python -m pytest tests -q
 ```
 
-Use a custom profile JSON with `--profile custom-profile.json`, or select `balanced|comedy|drama|trailer` using `--profile-name`. To use another catalogue, pass `--profiles-config path/to/profiles.json`.
-
-## Python API
+Options: `--profile-name balanced|comedy|drama|trailer`, `--profile FILE` (one profile object, overrides the name), `--profiles-config FILE` (another catalogue), `--format json|markdown`, `--output FILE`, `--fail-on none|warning`. The built-in profiles are embedded, so the CLI works from any directory. Exit status: 0 success, 1 when `--fail-on warning` and any warning exists, 2 for invalid input.
 
 ```python
-import json
-from pathlib import Path
 from scripts.smash_cut_engine import analyze, markdown_report
-
-sequence = json.loads(Path("templates/smash-cut-analysis.json").read_text())
-profile = {
-    "smash_cut_threshold": 52,
-    "weights": {"tonal": .18, "audio": .20, "visual": .16,
-                "pacing": .12, "emotion": .18, "narrative": .16},
-    "timing_offsets": [-.25, 0, .25]
-}
-report = analyze(sequence, profile)
-Path("report.md").write_text(markdown_report(report))
+report = analyze(sequence, {"smash_cut_threshold": 52, "loudness_shock_lu": 15})
+print(markdown_report(report))
 ```
 
-## Scoring and confidence
+A profile given as a dict is merged over `balanced`. Weights must cover exactly the six components and sum to more than 0.
 
-Each component is normalised to 0–1. The weighted mean is scaled to 0–100. Default weights: tonal 18%, audio 18%, visual 16%, pacing 14%, emotion 18%, narrative 16%; default threshold 55. Profiles change weights and threshold for broad editorial priorities. These are transparent heuristics, not calibrated audience-response probabilities.
+### Scoring and confidence
 
-Confidence is an annotation-coverage indicator multiplied by the lower supplied annotation-confidence value of the adjacent shots. It is not confidence that a cut will succeed. Sparse annotations can produce `insufficient_annotation` even where the provisional score is high.
+Each component scores 0 to 1, or is `None` when neither shot carries the needed fields.
 
-- `strong_candidate`: score meets the configured threshold.
-- `moderate_candidate`: score is at least 65% of the threshold.
-- `weak_candidate`: lower contrast signal.
-- `insufficient_annotation`: annotation confidence is below 0.25.
+- `tonal`: one minus the word overlap of `mood`, `tone` and `context`, averaged over the fields both shots have. "empty room" to "empty hall" is a partial change; "calm" to "chaotic" is a full one.
+- `visual`: shot-scale steps (three steps, wide to close-up, is a full jump), then framing, colour, composition, motif, brightness and density. The value is half the mean and half the largest single signal, so one large discontinuity is not diluted by matching fields.
+- `audio`: silence boundaries score 0.85. A loudness change scores its size over 24 dB, an intensity change over 10, an annotated pause over 2 seconds, and a change of `audio_motif` up to 0.5; the largest signal wins. Other state changes (`music_and_crowd` to `music`) are compared word by word and capped at 0.65.
+- `pacing`: the largest of the shot-length ratio on a log scale (a 6 to 1 ratio is a full score), the energy difference over 10, the `rhythm_rate` difference over 4 and a change of `rhythm_pattern` up to 0.5.
+- `emotion`: the distance between the two emotions on rough valence and arousal coordinates, so calm to surprise is a bigger jump than anger to fear.
+- `narrative`: a setup function followed by a reversal, twist, payoff, punchline, reveal or shock scores 1.0; any other change of function 0.5; a change of `intended_impact` scores at least 0.5.
 
-Reports include component values, reason codes, diagnostic warnings, recommendations, and cut-time alternatives constrained to the outgoing shot. Timing alternatives are seconds-based suggestions; conform them to sequence frame rate and source handles in the NLE.
+The score is the weighted mean over the components that are present, renormalised to 0 to 100. Missing data is never counted as zero contrast, so a sparsely annotated pair is not under-scored. `coverage` is the weight share that is present. `confidence` is coverage multiplied by the lowest `annotation_confidence` of the two shots (absent counts as 1). Verdicts: `insufficient_annotation` below confidence 0.25; `strong_candidate` at or above the profile threshold; `moderate_candidate` from the threshold times `moderate_ratio`; otherwise `weak_candidate`. The recommendation text uses the same profile threshold.
 
-## Editorial distinctions and quality gates
+Diagnostics: `LOW_ANNOTATION_CONFIDENCE`, `NO_EXPLICIT_CONTRAST`, `DIFFUSE_CONTRAST` (strong, but nothing dominates), `AUDIO_SHOCK_REVIEW`, `LOUDNESS_SHOCK` (change at or above the profile limit), `VISUAL_ONLY_DISCONTINUITY`, `EMOTION_WITHOUT_NARRATIVE_CUE`, `SHORT_SETUP`, `SHORT_PAYOFF` and `GAP_BETWEEN_SHOTS`.
 
-A smash cut describes abrupt editorial contrast. J-cuts and L-cuts describe audio-picture timing offsets; the concepts are independent and can coexist. A match cut uses perceptible correspondence across a cut; a sequence may combine correspondence with abrupt contrast.
+Sequence findings: `no_strong_candidate`, `smash_cut_overuse` (strong cuts per minute above the profile guide, judged only for 20 s or more), `strong_cuts_close`, `same_driver_repeated` (three strong cuts in a row driven by the same component) and `low_annotation_coverage`.
 
-Check motivation, setup/payoff, legibility, sound control, dialogue intelligibility, performance timing, repetition, and accessibility. Avoid relying on an excessive loudness spike as the sole source of impact.
+## Editorial review and safeguards
+
+- A smash cut is not a J cut or an L cut. Those offset sound and picture; the two can be combined, and sound can stay continuous across a smash cut.
+- Contrast needs an expectation. Without a held setup there is nothing to subvert.
+- A loudness spike alone is a cheap shock and an accessibility risk. Check dialogue, hearing comfort and platform loudness limits.
+- Several simultaneous contrasts feel like a jolt; one clear contrast usually reads as intent. Treat `DIFFUSE_CONTRAST` as a prompt to choose.
+- Emotion labels are the annotator's judgement. The tool does not read faces or voices.
+- Repeated shocks lose force. The per-minute guides are working practice, not rules.
 
 ## Limitations
 
-The tool does not inspect raw media, decode waveforms, detect scene boundaries, classify faces or emotions, edit timelines, or guarantee audience response. Supply measured or human-annotated metadata and verify every recommendation in the NLE.
-
+No footage or audio is decoded, so score quality is annotation quality. The weights, thresholds, curves and per-minute guides are uncalibrated working heuristics, not audience-response probabilities, and the valence and arousal coordinates are rough approximations. Comedy timing, performance, language, culture and context are not judged. Calibrate against your own cuts with `references/calibration.md`.
 
 ## Python package installation
 
-Distribution: `smash-cut`; import package: `smash_cut`. From this skill directory, install the repository's shared foundation first with `python -m pip install -e ../../common`, then install this skill with `python -m pip install -e .`.
+Distribution: `smash-cut`; import package: `smash_cut`. From this skill directory install the repository's shared foundation first with `python -m pip install -e ../../common`, then this skill with `python -m pip install -e .`.

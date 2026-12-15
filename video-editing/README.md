@@ -12,7 +12,7 @@ This collection contains independent Claude skills for video-editing analysis an
 | **Emotional Beat Building** | Structure and review editor-defined emotional beats, intensity, progression, and transitions. It does not claim to detect private emotional states or audience response. | [SKILL.md](./emotional-beat-building/SKILL.md) |
 | **J-Cut and L-Cut** | Plan and diagnose J-cuts, L-cuts, straight cuts, and other-source bridges from annotated picture/audio timing. | [SKILL.md](./j-cut-l-cut/SKILL.md) |
 | **Match Cut** | Compare annotated correspondence or contrast across graphic, compositional, action, subject, eyeline, colour, conceptual, and audio dimensions. | [SKILL.md](./match-cut/SKILL.md) |
-| **Smash Cut** | Analyze abrupt transitions through annotated tonal, emotional, visual, audio, pacing, and narrative contrast. | [SKILL.md](./smash-cut/SKILL.md) |
+| **Smash Cut** | Score abrupt transitions on graded tonal, emotional, visual, audio, pacing and narrative contrast; ranks candidates, gives timing alternatives and warns about overuse. | [SKILL.md](./smash-cut/SKILL.md) |
 | **Cutting on Action** | Rank candidate edit points using supplied action events, phase, subject identity, position, direction, and velocity. | [SKILL.md](./cutting-on-action/SKILL.md) |
 | **Cutaways and B-Roll** | Plan cutaways and B-roll from A-roll and asset metadata: edit-point windows, scored candidates, an integrity gate for allegations and rights, gaps and treatments. | [SKILL.md](./cutaways-and-b-roll/SKILL.md) |
 | **Jump Cut** | Score cuts made inside one camera setup for glitch risk by picture, speech, room tone, pause, motion and time gap; rank fixes with numbers and flag cadence problems, from supplied measurements. | [SKILL.md](./jump-cut/SKILL.md) |
