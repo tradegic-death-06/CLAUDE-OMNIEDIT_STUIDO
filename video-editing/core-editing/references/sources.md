@@ -33,3 +33,8 @@ Use current vendor documentation for application-specific behavior. The bundled 
 - Do not present filesystem heuristics as application-level validation.
 - Do not infer creative conclusions from technical metadata.
 - Cite sources only for claims they directly support.
+
+## Technical QC
+
+- FFmpeg documentation, ffprobe: https://ffmpeg.org/ffprobe.html (stream fields used: `avg_frame_rate`, `r_frame_rate`, `field_order`, `sample_aspect_ratio`, `side_data_list`, colour tags).
+- The VFR threshold (1%), the 260-character path limit (the classic Windows `MAX_PATH`) and the preset values are stated in `references/technical-qc.md` and `SKILL.md`; the first and last are working practice, not standards.

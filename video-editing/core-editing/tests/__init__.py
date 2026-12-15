@@ -1,1 +1,0 @@
-"""Core Editing test package."""

@@ -1,34 +1,147 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/core-editing/report.schema.json",
   "title": "Core Editing Report",
   "type": "object",
-  "required": ["report_type", "schema_version", "generated_unix"],
+  "required": [
+    "report_type",
+    "schema_version",
+    "generated_unix",
+    "findings",
+    "summary",
+    "interpretation_boundary"
+  ],
   "properties": {
-    "report_type": {"type": "string"},
-    "schema_version": {"type": "string"},
-    "generated_unix": {"type": "integer"},
+    "report_type": {
+      "const": "core_editing_report"
+    },
+    "schema_version": {
+      "const": "2.0"
+    },
+    "generated_unix": {
+      "type": "integer"
+    },
+    "profile": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
     "summary": {
       "type": "object",
+      "required": [
+        "errors",
+        "warnings",
+        "info"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "errors": {"type": "integer", "minimum": 0},
-        "warnings": {"type": "integer", "minimum": 0},
-        "info": {"type": "integer", "minimum": 0}
+        "errors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "findings": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["severity", "code", "path", "message", "evidence"],
+        "required": [
+          "severity",
+          "code",
+          "path",
+          "message",
+          "evidence"
+        ],
+        "additionalProperties": false,
         "properties": {
-          "severity": {"enum": ["error", "warning", "info"]},
-          "code": {"type": "string"},
-          "path": {"type": "string"},
-          "message": {"type": "string"},
-          "evidence": {"type": "object"}
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z_]+$"
+          },
+          "path": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "object"
+          }
         }
       }
+    },
+    "inventory": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "totals": {
+          "type": "object",
+          "required": [
+            "files",
+            "bytes",
+            "video",
+            "audio",
+            "image"
+          ]
+        },
+        "skipped": {
+          "type": "object"
+        },
+        "image_sequences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pattern",
+              "first",
+              "last",
+              "frames",
+              "missing_count"
+            ]
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "kind",
+              "size_bytes"
+            ]
+          }
+        },
+        "probed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "project_audit": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "interpretation_boundary": {
+      "type": "string"
     }
-  },
-  "additionalProperties": true
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "presets": {
+    "general-review": {},
+    "web-1080p": {
+      "expected_width": 1920, "expected_height": 1080, "allowed_codecs": ["h264", "hevc"],
+      "allowed_pixel_formats": ["yuv420p", "yuv420p10le"], "require_audio": true, "expected_sample_rate": 48000,
+      "allow_interlaced": false, "allow_variable_frame_rate": false, "require_square_pixels": true,
+      "require_color_metadata": true
+    },
+    "vertical-1080x1920": {
+      "expected_width": 1080, "expected_height": 1920, "allowed_codecs": ["h264", "hevc"],
+      "allowed_pixel_formats": ["yuv420p"], "require_audio": true, "expected_sample_rate": 48000,
+      "allow_interlaced": false, "allow_variable_frame_rate": false, "allow_rotation_metadata": false,
+      "require_square_pixels": true
+    }
+  }
+}
